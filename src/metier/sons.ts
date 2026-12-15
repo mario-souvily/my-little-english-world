@@ -30,3 +30,13 @@ function notes(liste: [number, number][], type: OscillatorType = "sine", volume 
 export const sonBravo = () => notes([[660, 0.12], [880, 0.2]], "triangle");
 export const sonEssaieEncore = () => notes([[330, 0.15], [262, 0.2]], "sine", 0.12);
 export const sonFin = () => notes([[523, 0.14], [659, 0.14], [784, 0.14], [1047, 0.35]], "triangle");
+
+/**
+ * Joue une petite mélodie (notes = [fréquence en Hz, durée en s]) et rend une promesse résolue à la fin.
+ * Sert aux comptines (histoires.ts) : l'air est joué, puis la voix DIT les paroles (la synthèse vocale ne chante pas).
+ */
+export function jouerMelodie(liste: [number, number][]): Promise<void> {
+  notes(liste, "triangle", 0.16);
+  const total = liste.reduce((t, [, d]) => t + d * 0.8, 0) + 0.25;
+  return new Promise((fini) => setTimeout(fini, total * 1000));
+}

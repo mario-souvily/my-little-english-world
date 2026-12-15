@@ -54,6 +54,9 @@ export function Carte({ enfant }: { enfant: string }) {
       </div>
 
       {st && <p className="text-[16px] font-bold text-[#1F4E6B] -mt-2 text-center">{st}</p>}
+      <Link href={`/histoires/${enfant}/`} className="titre self-stretch h-[60px] rounded-full bg-[#7E57C2] shadow-[0_6px_0_#4E3496] text-white text-[22px] flex items-center justify-center gap-2">
+        📖 🎵 Stories and songs
+      </Link>
       {motsAppris >= 4 && (
         <Link href={`/revision/${enfant}/`} className="titre self-stretch h-[60px] rounded-full bg-[#F08A3C] shadow-[0_6px_0_#B85F1C] text-white text-[22px] flex items-center justify-center gap-2">
           🔁 Play again <span className="text-[15px] font-bold opacity-90">({motsAppris} words)</span>

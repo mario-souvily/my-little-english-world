@@ -68,3 +68,9 @@
 
 - Après toute modification d'images, fabrique une planche de contrôle (toutes les images avec leur mot) et regarde-la entière : c'est ainsi qu'ont été repérés « merci = fleurs », « towel = panier », « tummy = femme enceinte ».
 - Identifiants des leçons recalculés le 15/12/2026 (leçons de 4 mots) : les étoiles déjà gagnées restent sur « politesse-1 », etc., même si les mots de la leçon ont changé.
+
+## Histoires (ADR-015)
+
+- N'ajoute que des textes du domaine public (avant 1929, date sûre) ou écrits pour l'appli.
+- Chaque image d'une page doit exister pour le couple (mot, catégorie) : vérifie avec un script qui parcourt HISTOIRES (sinon ⭐ s'affiche).
+- `lire()` attend la fin de l'air avant la voix ; le drapeau `quitte` empêche une page quittée de parler.

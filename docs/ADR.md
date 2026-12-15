@@ -170,3 +170,13 @@ Supabase n'est pas créé (création à faire valider par Mario).
 **Non couvert par l'appli (limites assumées)** : chansons, comptines, histoires, interaction avec un adulte ; exposition massive à l'anglais (dessins animés en VO), principal facteur des pays qui réussissent.
 
 **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
+
+## ADR-015 — Histoires et comptines
+
+**Décision** (15/12/2026, demande de Mario après la recherche ADR-014) : écran « Stories and songs » (bouton sur la carte) avec 3 histoires originales « sandwich » (français + mots anglais appris, micro à chaque page) et 3 comptines anglaises du domaine public (Twinkle twinkle 1806, Baa baa black sheep 1744, One two buckle my shoe 1805), dites ligne par ligne, l'air joué en notes avant chaque ligne (`src/contenus/histoires.ts`, `src/composants/Histoires.tsx`).
+
+**Alternatives écartées** : chansons enregistrées (aucun enregistrement libre téléchargeable depuis l'environnement de construction ; les chansons récentes sont protégées) ; faire « chanter » la synthèse vocale (elle ne sait pas).
+
+**Limite** : les comptines sont DITES, pas chantées. Évolution possible : déposer de vrais enregistrements libres ou faits maison dans `public/` et les jouer à la place de la voix.
+
+**NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
