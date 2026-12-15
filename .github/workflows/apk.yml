@@ -1,0 +1,55 @@
+# Construit l'APK Android à chaque envoi sur main (ADR-003) et le publie comme « version de test » :
+# sur le téléphone, ouvre la page Releases du dépôt, télécharge le dernier .apk et installe-le par-dessus.
+# L'APK de test est signé avec la clé de test du dépôt (android/cles/test.keystore) : toujours la même,
+# donc chaque version s'installe par-dessus la précédente.
+name: APK Android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write # pour publier la version (Release) avec l'APK
+
+concurrency:
+  group: apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24 # la CLI Capacitor 9 exige Node 24 ou plus
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21 # Capacitor 9 compile en Java 21
+      - name: Dépendances
+        run: npm ci
+      - name: Export statique Next.js (dossier out/)
+        run: npm run build
+      - name: Copie dans le projet Android
+        run: npx cap sync android
+      - name: APK de test
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - name: Nom du fichier
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk "my-little-english-world-test-${{ github.run_number }}.apk"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: apk-test-${{ github.run_number }}
+          path: my-little-english-world-test-${{ github.run_number }}.apk
+      - name: Publie la version de test
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "test-${{ github.run_number }}" "my-little-english-world-test-${{ github.run_number }}.apk" \
+            --title "Version de test ${{ github.run_number }}" \
+            --notes "APK de test (clé de test). Installe-le par-dessus la version précédente. Commit ${{ github.sha }}." \
+            --prerelease
