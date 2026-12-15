@@ -18,9 +18,24 @@ body {
   color: #123a63;
   font-family: var(--font-texte), system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
+  /* APK Android 15+ : l'appli s'affiche sous la barre d'état ; on laisse la place. */
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  user-select: none;
 }
 
 .titre {
   font-family: var(--font-titre), system-ui, sans-serif;
   font-weight: 800;
 }
+
+@keyframes secoue {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+@keyframes saute {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+.saute { animation: saute 1.6s ease-in-out infinite; }

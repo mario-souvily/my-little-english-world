@@ -72,3 +72,18 @@ créé en phase 3.
 **Évolution prévue** : en phase 3, `stockage.ts` envoie aussi le choix vers Supabase ; les écrans ne changent pas. `enfants.ts` disparaît au profit de l'espace parent.
 
 **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
+
+## ADR-007 — Version 0.3 « fonctionnelle » : tout sur l'appareil, voix du téléphone, images emoji
+
+**Décision** (15/12/2026, demande de Mario : « je veux que l'app soit fonctionnelle pour ce soir ») :
+- parcours complet sans serveur : accueil → rituel du jour → carte des îles → leçon (découverte + jeu « Listen and find ») → bravo ; révision « Play again » ; espace parent ;
+- progrès, compagnon et réglages enregistrés sur l'appareil (`src/donnees/stockage.ts`, ADR-006) ;
+- voix : plugin `@capacitor-community/text-to-speech` dans l'APK (la WebView Android n'a pas speechSynthesis), speechSynthesis sur PC ;
+- images : emoji du système + dessins SVG (couleurs, chiffres, compagnons), `src/contenus/images.ts` ;
+- version PC : zip publié avec chaque version (site statique + `Lancer-My-Little-English-World.cmd`, serveur local port 3333).
+
+**Alternatives écartées pour ce soir** : Supabase (demande la création du projet par Mario, prévu phase 3) ; fichiers audio Piper (phase 4) ; illustrations dessinées (trop longues à produire pour 148 mots).
+
+**Conséquences** : progrès séparés entre téléphone et PC jusqu'à Supabase ; la qualité de la voix dépend du moteur installé sur le téléphone.
+
+**NE PAS REVENIR SUR CE CHOIX sans validation humaine.**

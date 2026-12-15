@@ -1,0 +1,96 @@
+"use client";
+/**
+ * Aujourdhui.tsx — Le rituel du jour, à l'entrée de l'enfant (maquette « Calendrier ») :
+ * « Hello Alessia! Today is Tuesday », la date, le mois, la saison, et « What's the weather like? »
+ * (l'enfant touche le temps qu'il fait ; la phrase est dite). Puis « Let's play! » ouvre la carte.
+ * Montre aussi la série de jours joués (motivation) et le compagnon.
+ */
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { BoutonRetour } from "@/composants/BoutonRetour";
+import { BoutonSon } from "@/composants/BoutonSon";
+import { Compagnon } from "@/composants/Compagnon";
+import { lireCompagnon, lireProgres } from "@/donnees/stockage";
+import { hexDe, type ChoixCompagnon } from "@/metier/compagnons";
+import { direSuite } from "@/metier/voix";
+
+const JOURS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MOIS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const SAISONS: [string, string][] = [["Winter", "❄️"], ["Spring", "🌷"], ["Summer", "☀️"], ["Autumn", "🍂"]];
+const METEO: [string, string, string][] = [["sunny", "☀️", "Sunny"], ["cloudy", "☁️", "Cloudy"], ["rainy", "🌧️", "Rainy"], ["snowy", "❄️", "Snowy"]];
+
+function saison(d: Date): [string, string] {
+  // Saisons « des enfants » (par mois) : décembre, janvier, février = hiver, etc.
+  const m = d.getMonth() + 1;
+  if (m >= 3 && m <= 5) return SAISONS[1];
+  if (m >= 6 && m <= 8) return SAISONS[2];
+  if (m >= 9 && m <= 11) return SAISONS[3];
+  return SAISONS[0];
+}
+
+export function Aujourdhui({ enfant, prenom }: { enfant: string; prenom: string }) {
+  const [compagnon, setCompagnon] = useState<ChoixCompagnon | null>(null);
+  const [date, setDate] = useState<Date | null>(null);
+  const [jours, setJours] = useState(0);
+  const [meteo, setMeteo] = useState<string | null>(null);
+  useEffect(() => {
+    setCompagnon(lireCompagnon(enfant));
+    setDate(new Date());
+    setJours(lireProgres(enfant).jours.length);
+  }, [enfant]);
+  const jour = date ? JOURS[date.getDay()] : "";
+  useEffect(() => {
+    if (!jour) return;
+    const t = setTimeout(() => direSuite([[`Hello ${prenom}!`, "en"], [`Today is ${jour}.`, "en"]]), 400);
+    return () => clearTimeout(t);
+  }, [jour, prenom]);
+  if (!date) return <main className="min-h-screen bg-ciel" />;
+  const [nomSaison, emojiSaison] = saison(date);
+
+  return (
+    <main className="min-h-screen bg-ciel flex flex-col items-center px-5 pt-5 pb-8 gap-4 max-w-[520px] mx-auto w-full">
+      <div className="self-stretch flex items-center justify-between">
+        <BoutonRetour vers="/" />
+        <Link href={`/compagnon/${enfant}/`} aria-label="Changer de compagnon" className="flex items-center gap-2">
+          {compagnon && <Compagnon animal={compagnon.animal} couleur={hexDe(compagnon.couleur)} taille={60} />}
+        </Link>
+        <BoutonSon onClick={() => direSuite([[`Today is ${jour}.`, "en"], [`${date.getDate()} ${MOIS[date.getMonth()]}.`, "en"], [`It's ${nomSaison}.`, "en"]])} />
+      </div>
+      <h1 className="titre text-[38px] leading-none text-encre text-center">Hello {prenom}!</h1>
+      <div className="w-full bg-white rounded-[36px] shadow-[0_8px_0_#CFE3F5] flex flex-col items-center py-5 gap-1">
+        <span className="text-[18px] font-bold text-[#3D5A78]">Today is…</span>
+        <span className="titre text-[44px] leading-none text-corail">{jour}</span>
+        <div className="flex items-center gap-4 mt-2">
+          <span className="titre w-[78px] h-[78px] rounded-[22px] bg-[#FFF1E2] flex items-center justify-center text-[44px] text-encre">{date.getDate()}</span>
+          <span className="flex flex-col">
+            <span className="titre text-[26px] text-encre leading-tight">{MOIS[date.getMonth()]}</span>
+            <span className="titre text-[22px] text-[#2B6CB0]">
+              {emojiSaison} {nomSaison}
+            </span>
+          </span>
+        </div>
+      </div>
+      <p className="titre text-[22px] text-encre">What&apos;s the weather like?</p>
+      <div className="grid grid-cols-4 gap-2 w-full">
+        {METEO.map(([cle, emoji, nom]) => (
+          <button
+            key={cle}
+            type="button"
+            onClick={() => {
+              setMeteo(cle);
+              direSuite([[`It's ${cle}!`, "en"]]);
+            }}
+            className={`rounded-[22px] bg-white py-2 flex flex-col items-center border-4 ${meteo === cle ? "border-[#2B6CB0]" : "border-transparent"} shadow-[0_5px_0_#CFE3F5]`}
+          >
+            <span className="text-[36px]">{emoji}</span>
+            <span className="text-[14px] font-extrabold text-encre">{nom}</span>
+          </button>
+        ))}
+      </div>
+      {jours > 0 && <p className="text-[16px] font-bold text-[#3D5A78]">🔥 {jours} jour{jours > 1 ? "s" : ""} de jeu</p>}
+      <Link href={`/carte/${enfant}/`} className="titre w-full h-[76px] rounded-full bg-feuille shadow-[0_7px_0_#1C6646] text-white text-[30px] flex items-center justify-center mt-1">
+        Let&apos;s play!
+      </Link>
+    </main>
+  );
+}

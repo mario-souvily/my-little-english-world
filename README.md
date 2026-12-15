@@ -14,7 +14,7 @@ Une seule base de code, trois façons de l'ouvrir (ADR-001) :
 
 ## État
 
-Version de test 0.2 : page d'accueil provisoire pour vérifier la chaîne export statique → APK → téléphone.
+Version de test 0.3 : page d'accueil provisoire pour vérifier la chaîne export statique → APK → téléphone.
 Les écrans réels viennent après la phase 2 (identité visuelle et maquettes), validée par Mario.
 
 ## Installer l'APK sur le téléphone

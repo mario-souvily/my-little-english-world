@@ -1,0 +1,32 @@
+/**
+ * sons.ts — Petits sons de jeu (bonne réponse, essaie encore, fin de partie), fabriqués avec WebAudio.
+ * Aucun fichier son : rien à télécharger, rien à licencier. Silencieux si WebAudio est indisponible.
+ */
+let contexte: AudioContext | null = null;
+
+function notes(liste: [number, number][], type: OscillatorType = "sine", volume = 0.18): void {
+  try {
+    contexte ??= new AudioContext();
+    const t0 = contexte.currentTime;
+    let t = t0;
+    for (const [frequence, duree] of liste) {
+      const o = contexte.createOscillator();
+      const g = contexte.createGain();
+      o.type = type;
+      o.frequency.value = frequence;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(volume, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+      o.connect(g).connect(contexte.destination);
+      o.start(t);
+      o.stop(t + duree + 0.02);
+      t += duree * 0.8;
+    }
+  } catch {
+    /* pas de son */
+  }
+}
+
+export const sonBravo = () => notes([[660, 0.12], [880, 0.2]], "triangle");
+export const sonEssaieEncore = () => notes([[330, 0.15], [262, 0.2]], "sine", 0.12);
+export const sonFin = () => notes([[523, 0.14], [659, 0.14], [784, 0.14], [1047, 0.35]], "triangle");

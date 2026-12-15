@@ -41,6 +41,10 @@ jobs:
         run: ./gradlew assembleDebug --no-daemon
       - name: Nom du fichier
         run: cp android/app/build/outputs/apk/debug/app-debug.apk "my-little-english-world-test-${{ github.run_number }}.apk"
+      - name: Version PC (site statique + lanceur Windows)
+        run: |
+          mkdir -p pc-zip/site && cp -r out/. pc-zip/site/ && cp pc/* pc-zip/
+          (cd pc-zip && zip -qr "../my-little-english-world-pc-${{ github.run_number }}.zip" .)
       - uses: actions/upload-artifact@v7
         with:
           name: apk-test-${{ github.run_number }}
@@ -49,7 +53,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "test-${{ github.run_number }}" "my-little-english-world-test-${{ github.run_number }}.apk" \
+          gh release create "test-${{ github.run_number }}" "my-little-english-world-test-${{ github.run_number }}.apk" "my-little-english-world-pc-${{ github.run_number }}.zip" \
             --title "Version de test ${{ github.run_number }}" \
-            --notes "APK de test (clé de test). Installe-le par-dessus la version précédente. Commit ${{ github.sha }}." \
+            --notes "APK de test (clé de test). Installe-le par-dessus la version précédente. Version PC : dézippe le .zip et lance Lancer-My-Little-English-World.cmd. Commit ${{ github.sha }}." \
             --prerelease

@@ -1,19 +1,82 @@
 /**
- * voix.ts — Dire un mot en anglais (PROVISOIRE).
+ * voix.ts — Dire un mot à voix haute, en anglais ou en français.
  *
- * Utilise la synthèse vocale du navigateur quand elle existe (Chrome sur PC). La WebView Android ne la
- * fournit souvent pas : alors rien n'est dit, sans erreur. Les vrais sons (fichiers Piper, voix britannique)
- * remplaceront cette fonction en phase 4 (étude, « Technologies audio »).
+ * DEUX CHEMINS :
+ * - dans l'APK (Android) : le plugin @capacitor-community/text-to-speech utilise la voix du téléphone
+ *   (moteur de synthèse Android, hors ligne si la voix est installée). La WebView Android n'a PAS
+ *   speechSynthesis : sans ce plugin, le téléphone resterait muet.
+ * - sur PC (navigateur) : speechSynthesis du navigateur.
+ * Si aucune voix n'est disponible, rien n'est dit, sans erreur : l'écran reste utilisable.
+ * `dire()` renvoie une promesse résolue quand la phrase est finie : on peut enchaîner français puis anglais.
+ * Un nouvel appel coupe la phrase en cours (l'enfant tape vite).
+ * Plus tard (phase 4) : vrais fichiers sons (Piper, voix britannique) à la place de la synthèse.
  */
-export function dire(texte: string): void {
+export type Langue = "en" | "fr";
+const CODES: Record<Langue, string> = { en: "en-GB", fr: "fr-FR" };
+let jeton = 0; // numéro de la dernière demande : une phrase plus ancienne ne doit plus parler
+
+function estNatif(): boolean {
   try {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(texte);
-    u.lang = "en-GB";
-    u.rate = 0.85;
-    window.speechSynthesis.speak(u);
+    // Capacitor injecte window.Capacitor dans l'APK ; absent dans un navigateur ordinaire.
+    const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
+    return !!cap?.isNativePlatform?.();
   } catch {
-    /* pas de voix disponible : l'écran reste utilisable */
+    return false;
   }
 }
+
+async function direNatif(texte: string, langue: Langue, vitesse: number): Promise<void> {
+  const { TextToSpeech } = await import("@capacitor-community/text-to-speech");
+  try {
+    await TextToSpeech.speak({ text: texte, lang: CODES[langue], rate: vitesse, pitch: 1.05, volume: 1, category: "playback" });
+  } catch {
+    // Voix britannique absente : on essaie l'anglais américain, puis on abandonne en silence.
+    if (langue === "en") await TextToSpeech.speak({ text: texte, lang: "en-US", rate: vitesse, volume: 1, category: "playback" }).catch(() => {});
+  }
+}
+
+function direWeb(texte: string, langue: Langue, vitesse: number): Promise<void> {
+  return new Promise((fini) => {
+    if (!("speechSynthesis" in window)) return fini();
+    const u = new SpeechSynthesisUtterance(texte);
+    u.lang = CODES[langue];
+    u.rate = vitesse;
+    u.pitch = 1.05;
+    const voix = window.speechSynthesis.getVoices();
+    const choisie = voix.find((v) => v.lang === CODES[langue]) ?? voix.find((v) => v.lang.startsWith(langue));
+    if (choisie) u.voice = choisie;
+    u.onend = () => fini();
+    u.onerror = () => fini();
+    window.speechSynthesis.speak(u);
+    setTimeout(fini, 8000); // filet de sécurité : certains navigateurs n'envoient jamais onend
+  });
+}
+
+export async function arreter(): Promise<void> {
+  jeton += 1;
+  try {
+    if (estNatif()) {
+      const { TextToSpeech } = await import("@capacitor-community/text-to-speech");
+      await TextToSpeech.stop();
+    } else if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  } catch {
+    /* rien à arrêter */
+  }
+}
+
+/** Dit une suite de morceaux dans l'ordre, ex. [["bonjour","fr"],["Hello!","en"]]. */
+export async function direSuite(morceaux: [string, Langue][], vitesse = 0.8): Promise<void> {
+  await arreter();
+  const moi = jeton;
+  for (const [texte, langue] of morceaux) {
+    if (moi !== jeton) return;
+    try {
+      if (estNatif()) await direNatif(texte, langue, vitesse);
+      else await direWeb(texte, langue, vitesse);
+    } catch {
+      return;
+    }
+  }
+}
+
+export const dire = (texte: string, langue: Langue = "en", vitesse = 0.8) => direSuite([[texte, langue]], vitesse);

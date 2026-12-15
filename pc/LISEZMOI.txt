@@ -1,0 +1,10 @@
+My Little English World - version PC
+
+1. Dezippe ce dossier ou tu veux (par exemple Documents\my-little-english-world-pc).
+2. Double-clique sur Lancer-My-Little-English-World.cmd.
+   La premiere fois, il telecharge un petit serveur (quelques secondes, Internet necessaire).
+3. Le navigateur s'ouvre sur http://localhost:3333/ (Chrome ou Edge conseille pour la voix anglaise).
+
+Les progres sont enregistres dans ce navigateur, sur ce PC. Ils ne sont pas partages avec le telephone
+(ce sera le cas quand la base de donnees sera branchee).
+Pour une nouvelle version : remplace le dossier "site" et garde le meme port.

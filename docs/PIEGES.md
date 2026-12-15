@@ -23,3 +23,14 @@
 - `voix.ts` utilise la synthèse vocale du navigateur ; la WebView Android ne l'a souvent pas : le téléphone peut rester muet. Ce n'est pas un bug ; les vrais sons arrivent en phase 4.
 - Le bouton « Let's play! » est volontairement désactivé : les leçons ne sont pas encore construites. Ne le branche pas sur un écran factice.
 - Polices Baloo 2 et Nunito : `next/font/google` les télécharge AU BUILD et les embarque ; l'appli n'appelle pas Google à l'exécution.
+
+## Version 0.3
+
+- `AndroidManifest.xml` contient `<queries>` pour `android.intent.action.TTS_SERVICE` : sans lui, Android 11+ cache le moteur de voix au plugin et l'appli est muette. Ne le retire pas.
+- `voix.ts` : un nouvel appel coupe la phrase en cours (jeton). Une promesse du plugin peut rester en attente après un arrêt : c'est sans effet, ne « corrige » pas en attendant la fin.
+- Identifiants de leçons « <catégorie>-<n> » calculés par `vocabulaire.ts` : les progrès en dépendent. Ajoute les nouveaux mots EN FIN de catégorie.
+- `JeuEcoute` porte `data-cible` et `data-en` : ils servent aux tests automatiques (robot qui joue). Garde-les.
+- Les bulles animées (`.saute`) ne sont jamais « stables » pour Playwright : clique avec `force: true` dans les tests.
+- Saisons « par mois » (décembre = hiver), pas astronomiques : c'est ce qu'on apprend aux enfants.
+- body a un padding `env(safe-area-inset-*)` : l'APK s'affiche sous la barre d'état (Android 15+).
+- Barrière parent = multiplication : empêche un enfant d'entrer par hasard, ce n'est pas une protection contre un adulte.

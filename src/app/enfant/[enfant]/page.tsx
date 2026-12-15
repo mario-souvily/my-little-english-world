@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { EcranEnfant } from "@/composants/EcranEnfant";
+import { Aujourdhui } from "@/composants/Aujourdhui";
 import { ENFANTS, enfantDe } from "@/donnees/enfants";
 
 export const dynamicParams = false;
@@ -8,8 +8,7 @@ export function generateStaticParams() {
 }
 
 export default async function Page({ params }: { params: Promise<{ enfant: string }> }) {
-  const { enfant } = await params;
-  const e = enfantDe(enfant);
+  const e = enfantDe((await params).enfant);
   if (!e) notFound();
-  return <EcranEnfant enfant={e.cle} prenom={e.prenom} />;
+  return <Aujourdhui enfant={e.cle} prenom={e.prenom} />;
 }

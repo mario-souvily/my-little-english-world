@@ -18,10 +18,8 @@ export function ChoixCompagnon({ enfant, prenom }: { enfant: string; prenom: str
   const [couleur, setCouleur] = useState<CleCouleur>("pink");
   useEffect(() => {
     const c = lireCompagnon(enfant);
-    if (c) {
-      setAnimal(c.animal);
-      setCouleur(c.couleur);
-    }
+    setAnimal(c.animal);
+    setCouleur(c.couleur);
   }, [enfant]);
   const hex = hexDe(couleur);
 
