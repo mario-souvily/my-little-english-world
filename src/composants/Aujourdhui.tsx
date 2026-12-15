@@ -12,8 +12,13 @@ import { BoutonSon } from "@/composants/BoutonSon";
 import { Compagnon } from "@/composants/Compagnon";
 import { lireCompagnon, lireProgres } from "@/donnees/stockage";
 import { hexDe, type ChoixCompagnon } from "@/metier/compagnons";
-import { direSuite } from "@/metier/voix";
+import { modeConsigne, morceauxConsigne, type ModeConsigne } from "@/metier/consignes";
+import { direSuite, type Langue } from "@/metier/voix";
 
+const JOURS_FR = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+const MOIS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+const SAISONS_FR: Record<string, string> = { Winter: "l'hiver", Spring: "le printemps", Summer: "l'été", Autumn: "l'automne" };
+const METEO_FR: Record<string, string> = { sunny: "Il fait beau !", cloudy: "Il y a des nuages !", rainy: "Il pleut !", snowy: "Il neige !" };
 const JOURS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MOIS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const SAISONS: [string, string][] = [["Winter", "❄️"], ["Spring", "🌷"], ["Summer", "☀️"], ["Autumn", "🍂"]];
@@ -33,17 +38,24 @@ export function Aujourdhui({ enfant, prenom }: { enfant: string; prenom: string 
   const [date, setDate] = useState<Date | null>(null);
   const [jours, setJours] = useState(0);
   const [meteo, setMeteo] = useState<string | null>(null);
+  const [mode, setMode] = useState<ModeConsigne>("fr");
   useEffect(() => {
     setCompagnon(lireCompagnon(enfant));
     setDate(new Date());
-    setJours(lireProgres(enfant).jours.length);
+    const p = lireProgres(enfant);
+    setJours(p.jours.length);
+    setMode(modeConsigne(p));
   }, [enfant]);
   const jour = date ? JOURS[date.getDay()] : "";
   useEffect(() => {
     if (!jour) return;
-    const t = setTimeout(() => direSuite([[`Hello ${prenom}!`, "en"], [`Today is ${jour}.`, "en"]]), 400);
+    // Le jour est du vocabulaire : en français puis en anglais tant que l'enfant débute, puis anglais seul.
+    const d = new Date();
+    const fr: [string, Langue][] = [[`Bonjour ${prenom} ! Aujourd'hui, c'est ${JOURS_FR[d.getDay()]}.`, "fr"]];
+    const en: [string, Langue][] = [[`Hello ${prenom}! Today is ${jour}.`, "en"]];
+    const t = setTimeout(() => direSuite([...(mode === "en" ? [] : fr), ...en, ...morceauxConsigne("meteo", mode)]), 400);
     return () => clearTimeout(t);
-  }, [jour, prenom]);
+  }, [jour, prenom, mode]);
   if (!date) return <main className="min-h-screen bg-ciel" />;
   const [nomSaison, emojiSaison] = saison(date);
 
@@ -60,6 +72,7 @@ export function Aujourdhui({ enfant, prenom }: { enfant: string; prenom: string 
       <div className="w-full bg-white rounded-[36px] shadow-[0_8px_0_#CFE3F5] flex flex-col items-center py-5 gap-1">
         <span className="text-[18px] font-bold text-[#3D5A78]">Today is…</span>
         <span className="titre text-[44px] leading-none text-corail">{jour}</span>
+        {mode !== "en" && <span className="text-[16px] font-bold text-[#3D5A78]">Aujourd&apos;hui, c&apos;est {JOURS_FR[date.getDay()]} {date.getDate()} {MOIS_FR[date.getMonth()]} ({SAISONS_FR[nomSaison]})</span>}
         <div className="flex items-center gap-4 mt-2">
           <span className="titre w-[78px] h-[78px] rounded-[22px] bg-[#FFF1E2] flex items-center justify-center text-[44px] text-encre">{date.getDate()}</span>
           <span className="flex flex-col">
@@ -71,6 +84,7 @@ export function Aujourdhui({ enfant, prenom }: { enfant: string; prenom: string 
         </div>
       </div>
       <p className="titre text-[22px] text-encre">What&apos;s the weather like?</p>
+      {mode !== "en" && <p className="text-[16px] font-bold text-[#3D5A78] -mt-3">Quel temps fait-il ? Touche le bon dessin.</p>}
       <div className="grid grid-cols-4 gap-2 w-full">
         {METEO.map(([cle, emoji, nom]) => (
           <button
@@ -78,7 +92,7 @@ export function Aujourdhui({ enfant, prenom }: { enfant: string; prenom: string 
             type="button"
             onClick={() => {
               setMeteo(cle);
-              direSuite([[`It's ${cle}!`, "en"]]);
+              direSuite(mode === "en" ? [[`It's ${cle}!`, "en"]] : [[METEO_FR[cle], "fr"], [`It's ${cle}!`, "en"]]);
             }}
             className={`rounded-[22px] bg-white py-2 flex flex-col items-center border-4 ${meteo === cle ? "border-[#2B6CB0]" : "border-transparent"} shadow-[0_5px_0_#CFE3F5]`}
           >

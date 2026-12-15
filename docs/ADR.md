@@ -123,3 +123,11 @@ Supabase n'est pas créé (création à faire valider par Mario).
 **Évolution possible** : remplacer une image par une photo = déposer un fichier dans `public/images/mots/` sous le même nom.
 
 **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
+
+## ADR-011 — Consignes en français d'abord, puis en anglais au fil des îles
+
+**Décision** (15/12/2026, validée par Mario) : les mots à apprendre restent en anglais, avec image et traduction française dite ; les consignes (« Écoute le mot, et touche le bon dessin »…) sont dites en français tant que l'enfant a terminé moins de 3 îles, en français puis en anglais de 3 à 7 îles, en anglais seul à partir de 8 (`src/metier/consignes.ts`). Une ligne en français s'affiche sous les titres anglais tant que le mode n'est pas « anglais ».
+
+**Alternatives écartées** : tout en anglais (des enfants de 4-6 ans qui ne lisent pas ne comprendraient pas ce qu'on attend d'elles) ; tout traduit en permanence (elles n'apprendraient jamais les petites phrases de classe).
+
+**NE PAS REVENIR SUR CE CHOIX sans validation humaine.**

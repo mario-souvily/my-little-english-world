@@ -49,3 +49,10 @@
 - La clé d'une image est « catégorie|mot » : « orange » existe en couleur (tache) et en fruit (🍊). Le jeu ne propose jamais deux fois le même mot anglais dans une question.
 - Fourchette et couteau de table n'existent qu'ensemble dans Fluent : le script coupe l'image en deux (DECOUPES). Ne remplace pas par 🍴.
 - Les îles ajoutées ont décalé l'ordre ; les identifiants de leçons de « repas » et « objets » ont changé (personne n'y était arrivé au 15/12/2026).
+
+## Consignes (ADR-011)
+
+- Les seuils (3 et 8 îles terminées) sont dans `consignes.ts` ; une île compte seulement si TOUTES ses leçons ont une étoile.
+- L'accueil n'a pas d'enfant : sa consigne est toujours bilingue.
+- La carte ne dit sa consigne qu'à l'arrivée (`dejaDit`), sinon elle la répéterait à chaque synchronisation.
+- Test de la voix sans téléphone : remplace `speechSynthesis` par un faux qui note les phrases (voir l'historique du 15/12/2026) et vérifie l'ordre français → anglais.

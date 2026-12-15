@@ -12,7 +12,8 @@ import { Compagnon } from "@/composants/Compagnon";
 import { ENFANTS } from "@/donnees/enfants";
 import { lireCompagnon, surChangement } from "@/donnees/stockage";
 import { hexDe, type ChoixCompagnon } from "@/metier/compagnons";
-import { dire } from "@/metier/voix";
+import { morceauxConsigne } from "@/metier/consignes";
+import { direSuite } from "@/metier/voix";
 
 export default function Accueil() {
   const [choix, setChoix] = useState<Record<string, ChoixCompagnon>>({});
@@ -27,8 +28,9 @@ export default function Accueil() {
       <div className="flex flex-col items-center gap-1 mt-6">
         <p className="titre text-[22px] text-[#2B6CB0] tracking-wide">My Little English World</p>
         <h1 className="titre text-[46px] leading-none text-encre text-center">Who&apos;s playing?</h1>
+        <p className="text-[17px] font-bold text-[#3D5A78] mt-1">Qui joue ? Touche ton image.</p>
       </div>
-      <BoutonSon taille={76} onClick={() => dire("Who's playing?")} etiquette="Écouter la question" />
+      <BoutonSon taille={76} onClick={() => direSuite(morceauxConsigne("quiJoue", "bilingue"))} etiquette="Écouter la question" />
       <div className="flex gap-5 flex-wrap justify-center">
         {ENFANTS.map((e) => {
           const c = choix[e.cle];

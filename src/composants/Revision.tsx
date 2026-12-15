@@ -9,17 +9,20 @@ import { LECONS } from "@/contenus/vocabulaire";
 import { enregistrerPartie, lireCompagnon, lireProgres, lireReglagesEnfant } from "@/donnees/stockage";
 import type { ChoixCompagnon } from "@/metier/compagnons";
 import { etoilesPour, questionsRevision, type Question } from "@/metier/jeu";
+import { modeConsigne, type ModeConsigne } from "@/metier/consignes";
 
 export function Revision({ enfant }: { enfant: string }) {
   const [questions, setQuestions] = useState<Question[] | null>(null);
   const [fin, setFin] = useState<number | null>(null);
   const [compagnon, setCompagnon] = useState<ChoixCompagnon | null>(null);
   const [partie, setPartie] = useState(0);
+  const [mode, setMode] = useState<ModeConsigne>("fr");
   useEffect(() => {
     const p = lireProgres(enfant);
     const appris = LECONS.filter((l) => p.lecons[l.id]).flatMap((l) => l.mots);
     setQuestions(appris.length >= 4 ? questionsRevision(appris, p.mots, lireReglagesEnfant(enfant).niveau) : []);
     setCompagnon(lireCompagnon(enfant));
+    setMode(modeConsigne(p));
     setFin(null);
   }, [enfant, partie]);
   const carte = `/carte/${enfant}/`;
@@ -41,13 +44,14 @@ export function Revision({ enfant }: { enfant: string }) {
           key={partie}
           questions={questions}
           ileCle={null}
+          mode={mode}
           onFin={({ resultats, erreurs }) => {
             enregistrerPartie(enfant, resultats);
             setFin(etoilesPour(erreurs));
           }}
         />
       )}
-      {fin !== null && compagnon && <Bravo etoiles={fin} compagnon={compagnon} carte={carte} rejouer={() => setPartie(partie + 1)} />}
+      {fin !== null && compagnon && <Bravo etoiles={fin} mode={mode} compagnon={compagnon} carte={carte} rejouer={() => setPartie(partie + 1)} />}
     </main>
   );
 }

@@ -18,6 +18,7 @@ import { LECONS, ileDe, leconDe, type Mot } from "@/contenus/vocabulaire";
 import { enregistrerPartie, lireCompagnon, lireProgres, lireReglagesCommuns, lireReglagesEnfant } from "@/donnees/stockage";
 import { hexDe, type ChoixCompagnon } from "@/metier/compagnons";
 import { etoilesPour, questionsLecon, type Question } from "@/metier/jeu";
+import { modeConsigne, morceauxConsigne, type ModeConsigne } from "@/metier/consignes";
 import { direSuite } from "@/metier/voix";
 import { JeuEcoute } from "@/composants/JeuEcoute";
 
@@ -29,10 +30,12 @@ export function EcranLecon({ enfant, leconId }: { enfant: string; leconId: strin
   const [etape, setEtape] = useState<Etape>({ nom: "decouverte", i: 0 });
   const [compagnon, setCompagnon] = useState<ChoixCompagnon | null>(null);
   const [direFr, setDireFr] = useState(true);
+  const [mode, setMode] = useState<ModeConsigne>("fr");
   const [partie, setPartie] = useState(0); // change à chaque « Again! » pour repartir de zéro
   useEffect(() => {
     setCompagnon(lireCompagnon(enfant));
     setDireFr(lireReglagesCommuns().direFrancais);
+    setMode(modeConsigne(lireProgres(enfant)));
   }, [enfant]);
 
   const carte = `/carte/${enfant}/`;
@@ -43,9 +46,16 @@ export function EcranLecon({ enfant, leconId }: { enfant: string; leconId: strin
   const direMot = useMemo(() => (m: Mot) => direSuite(direFr ? [[m.fr.replace(/\s*\(.*\)/, ""), "fr"], [m.en, "en"]] : [[m.en, "en"]]), [direFr]);
   useEffect(() => {
     if (!mot) return;
-    const t = setTimeout(() => direMot(mot), 400);
+    // Premier mot : d'abord la consigne (« Écoute bien et répète le mot »), puis le mot ; au premier mot en
+    // mode « fr », on explique aussi la flèche verte.
+    const premier = etape.nom === "decouverte" && etape.i === 0;
+    const t = setTimeout(() => {
+      if (!premier) return void direMot(mot);
+      const motDit: [string, "fr" | "en"][] = direFr ? [[mot.fr.replace(/\s*\(.*\)/, ""), "fr"], [mot.en, "en"]] : [[mot.en, "en"]];
+      void direSuite([...morceauxConsigne("decouverte", mode), ...motDit, ...(mode === "fr" ? morceauxConsigne("suivant", mode) : [])]);
+    }, 400);
     return () => clearTimeout(t);
-  }, [mot, direMot]);
+  }, [mot, direMot, etape, mode, direFr]);
 
   function lancerJeu() {
     const p = lireProgres(enfant);
@@ -84,9 +94,10 @@ export function EcranLecon({ enfant, leconId }: { enfant: string; leconId: strin
               onClick={() => (etape.i + 1 < lecon.mots.length ? setEtape({ nom: "decouverte", i: etape.i + 1 }) : lancerJeu())}
               className="titre flex-1 h-[72px] rounded-full bg-feuille shadow-[0_7px_0_#1C6646] text-white text-[28px] active:translate-y-1 active:shadow-none"
             >
-              {etape.i + 1 < lecon.mots.length ? "Next" : "Let's play!"}
+              {etape.i + 1 < lecon.mots.length ? "Next →" : "Let's play!"}
             </button>
           </div>
+          {mode !== "en" && <p className="text-[15px] font-bold text-[#8A4B14] -mt-2">{etape.i + 1 < lecon.mots.length ? "Écoute, répète, puis touche la flèche verte." : "Touche « Let's play! » pour jouer."}</p>}
           {etape.i > 0 && (
             <button type="button" onClick={() => setEtape({ nom: "decouverte", i: etape.i - 1 })} className="text-[16px] text-[#8A4B14] underline">
               Revoir le mot d&apos;avant
@@ -99,6 +110,7 @@ export function EcranLecon({ enfant, leconId }: { enfant: string; leconId: strin
         <JeuEcoute
           questions={etape.questions}
           ileCle={lecon.ile}
+          mode={mode}
           onFin={({ resultats, erreurs }) => {
             const etoiles = etoilesPour(erreurs);
             enregistrerPartie(enfant, resultats, { id: lecon.id, etoiles });
@@ -111,6 +123,7 @@ export function EcranLecon({ enfant, leconId }: { enfant: string; leconId: strin
         <Bravo
           etoiles={etape.etoiles}
           compagnon={compagnon}
+          mode={mode}
           carte={carte}
           suite={suivante ? `/lecon/${enfant}/${suivante.id}/` : undefined}
           message={suivante ? undefined : "Tu as fini toutes les leçons ! Bravo !"}

@@ -13,9 +13,10 @@ import { ImageMot } from "@/composants/ImageMot";
 import type { Mot } from "@/contenus/vocabulaire";
 import { questionPour, type Question } from "@/metier/jeu";
 import { sonBravo, sonEssaieEncore } from "@/metier/sons";
+import { morceauxConsigne, type ModeConsigne } from "@/metier/consignes";
 import { dire, direSuite } from "@/metier/voix";
 
-export function JeuEcoute({ questions, onFin, ileCle }: { questions: Question[]; ileCle: string | null; onFin: (r: { resultats: { mot: string; ok: boolean }[]; erreurs: number }) => void }) {
+export function JeuEcoute({ questions, onFin, ileCle, mode = "fr" }: { questions: Question[]; ileCle: string | null; mode?: ModeConsigne; onFin: (r: { resultats: { mot: string; ok: boolean }[]; erreurs: number }) => void }) {
   const [file, setFile] = useState<Question[]>(questions);
   const [index, setIndex] = useState(0);
   const [rates, setRates] = useState<string[]>([]); // cartes déjà touchées à tort pour cette question
@@ -27,9 +28,10 @@ export function JeuEcoute({ questions, onFin, ileCle }: { questions: Question[];
 
   useEffect(() => {
     if (!q) return;
-    const t = setTimeout(() => direSuite(index === 0 ? [["Find the…", "en"], [q.mot.en, "en"]] : [[q.mot.en, "en"]]), 350);
+    // Première question : la consigne (français d'abord, puis anglais au fil des îles, consignes.ts), puis le mot.
+    const t = setTimeout(() => direSuite(index === 0 ? [...morceauxConsigne("jeu", mode), [q.mot.en, "en"]] : [[q.mot.en, "en"]]), 350);
     return () => clearTimeout(t);
-  }, [q, index]);
+  }, [q, index, mode]);
 
   if (!q) return null;
   const total = file.length;
@@ -51,7 +53,7 @@ export function JeuEcoute({ questions, onFin, ileCle }: { questions: Question[];
       sonEssaieEncore();
       erreurs.current += 1;
       setRates([...rates, m.en]);
-      setTimeout(() => dire(q.mot.en), 450);
+      setTimeout(() => direSuite([...morceauxConsigne("rate", mode), [q.mot.en, "en"]]), 450);
       // Le mot raté revient une fois en fin de partie, avec d'autres dessins.
       if (!dejaRepose.current.has(q.mot.en)) {
         dejaRepose.current.add(q.mot.en);
@@ -72,7 +74,7 @@ export function JeuEcoute({ questions, onFin, ileCle }: { questions: Question[];
         <h1 className="titre text-[32px] leading-none text-encre">Find the…</h1>
         <BoutonSon taille={64} onClick={() => dire(q.mot.en)} etiquette="Réécouter le mot" />
       </div>
-      <p className="text-[15px] text-[#3D5A78] -mt-3">Touche le bon dessin.</p>
+      {mode !== "en" && <p className="text-[16px] font-bold text-[#3D5A78] -mt-3">Écoute le mot, et touche le bon dessin.</p>}
       <div className={`grid ${colonnes} gap-4 w-full`}>
         {q.choix.map((m) => {
           const bon = gagne === m.en;

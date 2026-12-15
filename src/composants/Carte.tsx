@@ -12,7 +12,8 @@ import { Compagnon } from "@/composants/Compagnon";
 import { ILES, LECONS, estOuverte, prochaineLecon } from "@/contenus/vocabulaire";
 import { lireCompagnon, lireProgres, surChangement, type Progres } from "@/donnees/stockage";
 import { hexDe, type ChoixCompagnon } from "@/metier/compagnons";
-import { dire } from "@/metier/voix";
+import { modeConsigne, morceauxConsigne, sousTitre } from "@/metier/consignes";
+import { dire, direSuite } from "@/metier/voix";
 
 export function Carte({ enfant }: { enfant: string }) {
   const [progres, setProgres] = useState<Progres | null>(null);
@@ -29,9 +30,17 @@ export function Carte({ enfant }: { enfant: string }) {
   useEffect(() => {
     if (progres) cible.current?.scrollIntoView({ block: "center" });
   }, [progres]);
+  const dejaDit = useRef(false);
+  useEffect(() => {
+    if (!progres || dejaDit.current) return;
+    dejaDit.current = true; // la consigne n'est dite qu'à l'arrivée sur la carte, pas à chaque mise à jour
+    const t = setTimeout(() => direSuite(morceauxConsigne("carte", modeConsigne(progres))), 500);
+    return () => clearTimeout(t);
+  }, [progres]);
 
   if (!progres) return <main className="min-h-screen bg-[#BFE6F5]" />;
   const prochaine = prochaineLecon(progres.lecons);
+  const st = sousTitre("carte", modeConsigne(progres));
   const motsAppris = LECONS.filter((l) => progres.lecons[l.id]).reduce((n, l) => n + l.mots.length, 0);
 
   return (
@@ -44,6 +53,7 @@ export function Carte({ enfant }: { enfant: string }) {
         </Link>
       </div>
 
+      {st && <p className="text-[16px] font-bold text-[#1F4E6B] -mt-2 text-center">{st}</p>}
       {motsAppris >= 4 && (
         <Link href={`/revision/${enfant}/`} className="titre self-stretch h-[60px] rounded-full bg-[#F08A3C] shadow-[0_6px_0_#B85F1C] text-white text-[22px] flex items-center justify-center gap-2">
           🔁 Play again <span className="text-[15px] font-bold opacity-90">({motsAppris} words)</span>

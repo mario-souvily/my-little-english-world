@@ -5,17 +5,19 @@ import { useEffect } from "react";
 import { Compagnon } from "@/composants/Compagnon";
 import { hexDe, type ChoixCompagnon } from "@/metier/compagnons";
 import { sonFin } from "@/metier/sons";
+import type { ModeConsigne } from "@/metier/consignes";
 import { direSuite } from "@/metier/voix";
 
-export function Bravo({ etoiles, compagnon, suite, carte, rejouer, message }: { etoiles: number; compagnon: ChoixCompagnon; suite?: string; carte: string; rejouer: () => void; message?: string }) {
+export function Bravo({ etoiles, compagnon, suite, carte, rejouer, message, mode = "fr" }: { etoiles: number; compagnon: ChoixCompagnon; suite?: string; carte: string; rejouer: () => void; message?: string; mode?: ModeConsigne }) {
   useEffect(() => {
     sonFin();
-    const t = setTimeout(() => direSuite([["Great job!", "en"], ["Bravo !", "fr"]]), 700);
+    const t = setTimeout(() => direSuite(mode === "en" ? [["Great job!", "en"]] : [["Bravo !", "fr"], ["Great job!", "en"]]), 700);
     return () => clearTimeout(t);
-  }, []);
+  }, [mode]);
   return (
     <div className="flex flex-col items-center gap-5 w-full pt-6">
       <h1 className="titre text-[48px] leading-none text-encre">Great job!</h1>
+      {mode !== "en" && <p className="text-[18px] font-bold text-[#3D5A78] -mt-3">Bravo !</p>}
       <div className="flex gap-2" aria-label={`${etoiles} étoile${etoiles > 1 ? "s" : ""} sur 3`}>
         {[1, 2, 3].map((i) => (
           <svg key={i} aria-hidden="true" width="64" height="64" viewBox="0 0 24 24" className={i === 2 ? "-mt-3" : ""}>
