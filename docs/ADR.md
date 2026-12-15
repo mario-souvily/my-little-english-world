@@ -131,3 +131,16 @@ Supabase n'est pas créé (création à faire valider par Mario).
 **Alternatives écartées** : tout en anglais (des enfants de 4-6 ans qui ne lisent pas ne comprendraient pas ce qu'on attend d'elles) ; tout traduit en permanence (elles n'apprendraient jamais les petites phrases de classe).
 
 **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
+
+## ADR-012 — Vérifier la prononciation au micro (« Say it! »)
+
+**Décision** (15/12/2026, demande de Mario : savoir si sa fille prononce bien) : dans la découverte, un bouton micro « Say it! » écoute l'enfant et compare ce qui est reconnu au mot attendu (`src/metier/ecoute.ts`, `src/metier/prononciation.ts`, `src/composants/DireLeMot.tsx`).
+- reconnaissance : plugin @capacitor-community/speech-recognition dans l'APK (service du téléphone), SpeechRecognition du navigateur sur PC ;
+- verdict INDULGENT (5 propositions, homophones, 70 % de ressemblance pour un mot, 60 % des mots pour une phrase) ; jamais bloquant : au 3e essai raté, « on continue » ;
+- aucun son conservé : seulement réussi / pas réussi par mot (`progres.oral`), visible dans l'espace parent ; désactivable dans l'espace parent.
+
+**Alternatives écartées** : enregistrer la voix et la rejouer (stockage de voix d'enfant, sans verdict) ; modèle de reconnaissance embarqué (Whisper : APK beaucoup plus lourd, lent sur téléphone) ; notation phonétique fine (les services grand public ne donnent pas de score de prononciation fiable pour des voix d'enfants).
+
+**Limites** : la reconnaissance vocale comprend mal les jeunes enfants ; la voix peut être envoyée au service de reconnaissance (Google) pour transcription — indiqué dans l'espace parent.
+
+**NE PAS REVENIR SUR CE CHOIX sans validation humaine.**

@@ -60,6 +60,8 @@ function FicheEnfant({ cle, prenom }: { cle: string; prenom: string }) {
   const faites = LECONS.filter((l) => p.lecons[l.id]);
   const mots = faites.reduce((n, l) => n + l.mots.length, 0);
   const etoiles = Object.values(p.lecons).reduce((a, b) => a + b, 0);
+  const aDire = Object.entries(p.oral ?? {}).filter(([, s]) => s.ko > s.ok).sort((a, b) => b[1].ko - a[1].ko).slice(0, 8).map(([m]) => m);
+  const bienDits = Object.values(p.oral ?? {}).filter((s) => s.ok > 0).length;
   const rates = Object.entries(p.mots).filter(([, s]) => s.ko > s.ok).sort((a, b) => b[1].ko - a[1].ko).slice(0, 6).map(([m]) => m);
   const choisir = (n: Niveau) => ecrireReglagesEnfant(cle, { niveau: n });
 
@@ -74,6 +76,12 @@ function FicheEnfant({ cle, prenom }: { cle: string; prenom: string }) {
         {p.jours.length > 0 && <> (dernier : {p.jours[p.jours.length - 1].split("-").reverse().join("/")})</>}
       </p>
       {rates.length > 0 && <p className="text-[15px]">À revoir : {rates.join(", ")}</p>}
+      {(bienDits > 0 || aDire.length > 0) && (
+        <p className="text-[15px]">
+          Prononciation : {bienDits} mot{bienDits > 1 ? "s" : ""} bien dit{bienDits > 1 ? "s" : ""}
+          {aDire.length > 0 && <> · à travailler : {aDire.join(", ")}</>}
+        </p>
+      )}
       <div className="flex flex-col gap-1">
         <span className="text-[15px] font-bold">Niveau du jeu</span>
         <div className="flex gap-2">
@@ -102,7 +110,12 @@ function FicheEnfant({ cle, prenom }: { cle: string; prenom: string }) {
 export function EspaceParent() {
   const [ouvert, setOuvert] = useState(false);
   const [direFr, setDireFr] = useState(true);
-  useEffect(() => setDireFr(lireReglagesCommuns().direFrancais), []);
+  const [micro, setMicro] = useState(true);
+  useEffect(() => {
+    const r = lireReglagesCommuns();
+    setDireFr(r.direFrancais);
+    setMicro(r.verifierPrononciation);
+  }, []);
   return (
     <main className="min-h-screen bg-ciel flex flex-col items-center px-5 pt-5 pb-10 gap-4 max-w-[560px] mx-auto w-full">
       <div className="self-stretch flex items-center gap-4">
@@ -117,9 +130,16 @@ export function EspaceParent() {
           <section className="w-full bg-white rounded-[30px] p-5 flex flex-col gap-3 shadow-[0_6px_0_#CFE3F5]">
             <h2 className="titre text-[22px]">Réglages</h2>
             <label className="flex items-center gap-3 text-[16px] font-bold">
-              <input type="checkbox" className="w-6 h-6" checked={direFr} onChange={(e) => { setDireFr(e.target.checked); ecrireReglagesCommuns({ direFrancais: e.target.checked }); }} />
+              <input type="checkbox" className="w-6 h-6" checked={direFr} onChange={(e) => { setDireFr(e.target.checked); ecrireReglagesCommuns({ direFrancais: e.target.checked, verifierPrononciation: micro }); }} />
               Dire aussi le mot en français pendant la découverte
             </label>
+            <label className="flex items-center gap-3 text-[16px] font-bold">
+              <input type="checkbox" className="w-6 h-6" checked={micro} onChange={(e) => { setMicro(e.target.checked); ecrireReglagesCommuns({ direFrancais: direFr, verifierPrononciation: e.target.checked }); }} />
+              Vérifier la prononciation au micro (« Say it! »)
+            </label>
+            <p className="text-[13px] text-[#3D5A78]">
+              Le micro utilise la reconnaissance vocale du téléphone (Google) ou du navigateur : la voix de l&apos;enfant peut être envoyée à ce service pour être transcrite. L&apos;appli ne garde aucun son, seulement « bien dit / pas encore » par mot. Décoche pour ne jamais utiliser le micro.
+            </p>
             <button type="button" onClick={() => direSuite([["Bonjour !", "fr"], ["Hello! How are you?", "en"]])} className="self-start h-12 px-5 rounded-full bg-corail text-white font-extrabold">
               🔊 Tester la voix
             </button>

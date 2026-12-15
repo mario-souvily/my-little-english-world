@@ -62,6 +62,8 @@ export interface Progres {
   mots: Record<string, { ok: number; ko: number }>;
   /** jours où l'enfant a joué (AAAA-MM-JJ), pour la série de jours */
   jours: string[];
+  /** prononciation : pour chaque mot, essais réussis / pas réussis au micro (ecoute.ts, ADR-012) */
+  oral?: Record<string, { ok: number; ko: number }>;
   /** date (ms) de la dernière remise à zéro par un parent : les progrès plus anciens venant du partage sont ignorés */
   remiseAZero?: number;
 }
@@ -93,6 +95,15 @@ export function enregistrerPartie(enfant: string, resultats: { mot: string; ok: 
 }
 
 /** Remise à zéro : on garde la date de remise à zéro pour que le partage ne ramène pas les anciens progrès. */
+/** Enregistre un essai de prononciation (aucun son n'est gardé : seulement réussi / pas réussi). */
+export function enregistrerOral(enfant: string, mot: string, ok: boolean): void {
+  const p = lireProgres(enfant);
+  const oral = { ...(p.oral ?? {}) };
+  const m = oral[mot] ?? { ok: 0, ko: 0 };
+  oral[mot] = ok ? { ...m, ok: m.ok + 1 } : { ...m, ko: m.ko + 1 };
+  ecrire(`mlew.progres.${enfant}`, { ...p, oral });
+}
+
 export const effacerProgres = (enfant: string) => ecrire(`mlew.progres.${enfant}`, { ...PROGRES_VIDE, remiseAZero: Date.now() });
 
 /* ---------- Réglages ---------- */
@@ -110,10 +121,12 @@ export const ecrireReglagesEnfant = (enfant: string, r: ReglagesEnfant) => ecrir
 export interface ReglagesCommuns {
   /** dire aussi le mot en français pendant la découverte */
   direFrancais: boolean;
+  /** proposer le micro « Say it! » pour vérifier la prononciation (ADR-012) */
+  verifierPrononciation: boolean;
 }
 export function lireReglagesCommuns(): ReglagesCommuns {
   const r = lire<ReglagesCommuns>("mlew.reglages");
-  return { direFrancais: r?.direFrancais ?? true };
+  return { direFrancais: r?.direFrancais ?? true, verifierPrononciation: r?.verifierPrononciation ?? true };
 }
 export const ecrireReglagesCommuns = (r: ReglagesCommuns) => ecrire("mlew.reglages", { ...r, maj: Date.now() });
 

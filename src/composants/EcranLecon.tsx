@@ -21,6 +21,7 @@ import { etoilesPour, questionsLecon, type Question } from "@/metier/jeu";
 import { modeConsigne, morceauxConsigne, type ModeConsigne } from "@/metier/consignes";
 import { direSuite } from "@/metier/voix";
 import { JeuEcoute } from "@/composants/JeuEcoute";
+import { DireLeMot } from "@/composants/DireLeMot";
 
 type Etape = { nom: "decouverte"; i: number } | { nom: "jeu"; questions: Question[] } | { nom: "bravo"; etoiles: number };
 
@@ -31,10 +32,12 @@ export function EcranLecon({ enfant, leconId }: { enfant: string; leconId: strin
   const [compagnon, setCompagnon] = useState<ChoixCompagnon | null>(null);
   const [direFr, setDireFr] = useState(true);
   const [mode, setMode] = useState<ModeConsigne>("fr");
+  const [micro, setMicro] = useState(false);
   const [partie, setPartie] = useState(0); // change à chaque « Again! » pour repartir de zéro
   useEffect(() => {
     setCompagnon(lireCompagnon(enfant));
     setDireFr(lireReglagesCommuns().direFrancais);
+    setMicro(lireReglagesCommuns().verifierPrononciation);
     setMode(modeConsigne(lireProgres(enfant)));
   }, [enfant]);
 
@@ -52,10 +55,10 @@ export function EcranLecon({ enfant, leconId }: { enfant: string; leconId: strin
     const t = setTimeout(() => {
       if (!premier) return void direMot(mot);
       const motDit: [string, "fr" | "en"][] = direFr ? [[mot.fr.replace(/\s*\(.*\)/, ""), "fr"], [mot.en, "en"]] : [[mot.en, "en"]];
-      void direSuite([...morceauxConsigne("decouverte", mode), ...motDit, ...(mode === "fr" ? morceauxConsigne("suivant", mode) : [])]);
+      void direSuite([...morceauxConsigne("decouverte", mode), ...motDit, ...(micro ? morceauxConsigne("micro", mode) : []), ...(mode === "fr" ? morceauxConsigne("suivant", mode) : [])]);
     }, 400);
     return () => clearTimeout(t);
-  }, [mot, direMot, etape, mode, direFr]);
+  }, [mot, direMot, etape, mode, direFr, micro]);
 
   function lancerJeu() {
     const p = lireProgres(enfant);
@@ -87,6 +90,7 @@ export function EcranLecon({ enfant, leconId }: { enfant: string; leconId: strin
             <span className="titre text-[52px] leading-none text-encre text-center">{mot.en}</span>
             <span className="text-[20px] text-[#8A4B14] font-bold">{mot.fr}</span>
           </button>
+          {micro && <DireLeMot enfant={enfant} mot={mot.en} mode={mode} />}
           <div className="flex items-center gap-4 w-full">
             <BoutonSon taille={72} onClick={() => direSuite([[mot.en, "en"]], 0.6)} etiquette="Écouter lentement" />
             <button
@@ -97,7 +101,7 @@ export function EcranLecon({ enfant, leconId }: { enfant: string; leconId: strin
               {etape.i + 1 < lecon.mots.length ? "Next →" : "Let's play!"}
             </button>
           </div>
-          {mode !== "en" && <p className="text-[15px] font-bold text-[#8A4B14] -mt-2">{etape.i + 1 < lecon.mots.length ? "Écoute, répète, puis touche la flèche verte." : "Touche « Let's play! » pour jouer."}</p>}
+          {mode !== "en" && <p className="text-[15px] font-bold text-[#8A4B14] -mt-2">{etape.i + 1 < lecon.mots.length ? (micro ? "Écoute, dis le mot au micro, puis touche la flèche verte." : "Écoute, répète, puis touche la flèche verte.") : "Touche « Let's play! » pour jouer."}</p>}
           {etape.i > 0 && (
             <button type="button" onClick={() => setEtape({ nom: "decouverte", i: etape.i - 1 })} className="text-[16px] text-[#8A4B14] underline">
               Revoir le mot d&apos;avant

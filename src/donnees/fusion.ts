@@ -29,8 +29,13 @@ export function fusionnerProgres(a: Progres | null, b: Progres | null): Progres 
     const x = mots[m] ?? { ok: 0, ko: 0 };
     mots[m] = { ok: Math.max(x.ok, s.ok), ko: Math.max(x.ko, s.ko) };
   }
+  const oral: NonNullable<Progres["oral"]> = { ...(a.oral ?? {}) };
+  for (const [m, s] of Object.entries(b.oral ?? {})) {
+    const x = oral[m] ?? { ok: 0, ko: 0 };
+    oral[m] = { ok: Math.max(x.ok, s.ok), ko: Math.max(x.ko, s.ko) };
+  }
   const jours = [...new Set([...(a.jours ?? []), ...(b.jours ?? [])])].sort().slice(-60);
-  return { lecons, mots, jours, ...(ra ? { remiseAZero: ra } : {}) };
+  return { lecons, mots, jours, oral, ...(ra ? { remiseAZero: ra } : {}) };
 }
 
 export function fusionner(local: Instantane, distant: Instantane | null): Instantane {

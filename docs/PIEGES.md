@@ -56,3 +56,10 @@
 - L'accueil n'a pas d'enfant : sa consigne est toujours bilingue.
 - La carte ne dit sa consigne qu'à l'arrivée (`dejaDit`), sinon elle la répéterait à chaque synchronisation.
 - Test de la voix sans téléphone : remplace `speechSynthesis` par un faux qui note les phrases (voir l'historique du 15/12/2026) et vérifie l'ordre français → anglais.
+
+## Micro (ADR-012)
+
+- `ecoute.ts` coupe la voix de l'appli AVANT d'écouter : sinon le téléphone reconnaît sa propre voix.
+- Chrome récent expose `SpeechRecognition` sans préfixe : un test qui ne simule que `webkitSpeechRecognition` utilise le vrai service et échoue. Simule les deux.
+- Ne rends pas `prononciation.ts` plus sévère sans essai réel avec les enfants (tests : `npx tsx tests/prononciation.test.ts`).
+- La permission RECORD_AUDIO et la déclaration `RecognitionService` viennent du manifeste du plugin (fusion automatique au build).
