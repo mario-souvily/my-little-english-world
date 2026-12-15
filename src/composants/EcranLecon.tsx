@@ -72,7 +72,7 @@ export function EcranLecon({ enfant, leconId }: { enfant: string; leconId: strin
           </div>
           <button type="button" onClick={() => direMot(mot)} aria-label="Réécouter" className="w-full bg-white rounded-[40px] shadow-[0_10px_0_#F6D2B2] flex flex-col items-center gap-3 py-8 px-4">
             <span className="h-[170px] flex items-center justify-center">
-              <ImageMot en={mot.en} taille={170} />
+              <ImageMot en={mot.en} cat={mot.cat} taille={170} />
             </span>
             <span className="titre text-[52px] leading-none text-encre text-center">{mot.en}</span>
             <span className="text-[20px] text-[#8A4B14] font-bold">{mot.fr}</span>

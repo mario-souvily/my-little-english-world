@@ -7,7 +7,7 @@
  * - chaque mot de la leçon est demandé une fois ; un mot raté revient à la fin (une seule fois de plus) ;
  * - au niveau « grand », 2 mots déjà appris dans les leçons précédentes s'ajoutent (révision).
  * Les intrus viennent de la même île d'abord (plus difficile à distinguer), puis de tout le vocabulaire.
- * Deux mots ayant la même image ne sont jamais proposés ensemble.
+ * Deux mots ayant la même image, ou le même mot anglais, ne sont jamais proposés ensemble.
  */
 import { imageDe } from "@/contenus/images";
 import { LECONS, TOUS_LES_MOTS, ileDe, type Lecon, type Mot } from "@/contenus/vocabulaire";
@@ -27,7 +27,7 @@ export function melanger<T>(liste: T[]): T[] {
   return r;
 }
 
-const signature = (m: Mot) => JSON.stringify(imageDe(m.en));
+const signature = (m: Mot) => JSON.stringify(imageDe(m.en, m.cat));
 
 export function nombreDeChoix(niveau: Niveau, ileCle: string | null): number {
   if (niveau === "petit") return 2;
@@ -39,12 +39,14 @@ export function nombreDeChoix(niveau: Niveau, ileCle: string | null): number {
 export function questionPour(mot: Mot, n: number, ileCle: string | null): Question {
   const proches = ileCle ? (ileDe(ileCle)?.lecons.flatMap((l) => l.mots) ?? []) : [];
   const vus = new Set([signature(mot)]);
+  const motsVus = new Set([mot.en.toLowerCase()]); // jamais deux fois le même mot anglais (orange couleur / fruit)
   const intrus: Mot[] = [];
   for (const m of [...melanger(proches), ...melanger(TOUS_LES_MOTS)]) {
     if (intrus.length >= n - 1) break;
     const s = signature(m);
-    if (vus.has(s)) continue;
+    if (vus.has(s) || motsVus.has(m.en.toLowerCase())) continue;
     vus.add(s);
+    motsVus.add(m.en.toLowerCase());
     intrus.push(m);
   }
   return { mot, choix: melanger([mot, ...intrus]) };

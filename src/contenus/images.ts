@@ -1,16 +1,21 @@
 /**
  * images.ts — L'image de chaque mot, par mot anglais (tel qu'écrit dans contenus/vocabulaire-decouverte.json).
  *
- * Trois sortes d'images (voir ImageMot.tsx) :
+ * Sortes d'images (voir ImageMot.tsx) :
+ * - "fichier" : image 3D réaliste (Fluent Emoji 3D, MIT) dans public/images/mots/, PRIORITAIRE ; elle est
+ *   fabriquée à partir de l'emoji choisi ci-dessous (scripts/images/generer_images.py, ADR-009) ;
  * - "couleur" : une grosse tache de la couleur ;
  * - "chiffre" : le chiffre et autant de points à compter ;
- * - "emoji"   : un emoji (police du système : Noto sur Android, Segoe sur Windows ; aucun fichier à télécharger).
+ * - "emoji"   : secours si l'image 3D manque : un emoji (police du système : Noto sur Android, Segoe sur Windows ; aucun fichier à télécharger).
  * Les 9 animaux des compagnons sont dessinés avec Compagnon.tsx pour rester cohérents avec l'écran de choix.
+ * PIÈGE : un même mot anglais dans deux catégories (orange) : ajoute son image dans PAR_CATEGORIE.
  * PIÈGE : un mot ajouté au vocabulaire sans image ici s'affiche avec ⭐ (voir imageDe) — ajoute-le.
  */
 import type { CleAnimal } from "@/metier/compagnons";
+import { IMAGES_3D } from "@/contenus/images-3d";
 
 export type Image =
+  | { type: "fichier"; valeur: string }
   | { type: "emoji"; valeur: string }
   | { type: "couleur"; valeur: string }
   | { type: "chiffre"; valeur: number }
@@ -31,25 +36,43 @@ const EMOJIS: Record<string, string> = {
   "My name is…": "🙋", "What's your name?": "❓🙂", "I am four.": "4️⃣", "How old are you?": "🎂", "How are you?": "🤗", "I'm fine!": "😄",
   bird: "🐦", horse: "🐴", cow: "🐮", duck: "🦆", mouse: "🐭",
   bread: "🍞", water: "💧", milk: "🥛", apple: "🍎", banana: "🍌", cheese: "🧀", egg: "🥚", cake: "🎂", spoon: "🥄",
-  fork: "🍴", knife: "🔪", plate: "🍽️", cup: "☕", glass: "🥤", bowl: "🥣", breakfast: "🥐", lunch: "🥪", dinner: "🍝",
+  fork: "🍴", knife: "🔪", plate: "🍽️", cup: "☕", glass: "🥤", bowl: "🥣", breakfast: "🥐", lunch: "☀️🍽️", dinner: "🌙🍽️",
   house: "🏠", door: "🚪", window: "🪟", table: "🪑🟫", chair: "🪑", bed: "🛏️", lamp: "💡", bath: "🛁", toothbrush: "🪥",
   towel: "🧺", key: "🔑", clock: "🕰️",
   bag: "🎒", ball: "⚽", book: "📖", doll: "🪆", pencil: "✏️", "teddy bear": "🧸", car: "🚗", phone: "📱", box: "📦",
   hat: "🎩", shoes: "👟", coat: "🧥",
   head: "🙂", eyes: "👀", nose: "👃", mouth: "👄", ears: "👂", hair: "💇", hands: "🙌", fingers: "🖐️", arms: "💪",
   legs: "🦵", feet: "🦶", tummy: "🤰",
-  mummy: "👩", daddy: "👨", sister: "👧", brother: "👦", baby: "👶", grandma: "👵", grandpa: "👴", family: "👨‍👩‍👧‍👧", friend: "🧑‍🤝‍🧑",
+  mummy: "👩", daddy: "👨", sister: "👧", brother: "👦", baby: "👶", grandma: "👵", grandpa: "👴", family: "👩👨👧👧", friend: "🫂",
   day: "🏙️", night: "🌃", morning: "🌄", sun: "☀️", moon: "🌙", star: "⭐", today: "📅", tomorrow: "➡️📅", yesterday: "⬅️📅",
   sunny: "☀️", rainy: "🌧️", cloudy: "☁️", snowy: "❄️", windy: "🌬️", hot: "🥵", cold: "🥶", rainbow: "🌈",
   happy: "😀", sad: "😢", angry: "😠", scared: "😱", tired: "😴", hungry: "🍽️😋", thirsty: "🥤😮",
   eat: "😋🍎", drink: "🥤", sleep: "😴", play: "🧩", "wash my hands": "🧼🙌", "brush my teeth": "🪥😁", "go to school": "🏫",
   run: "🏃", jump: "🤸", sing: "🎤",
+  pear: "🍐", strawberry: "🍓", grapes: "🍇", cherry: "🍒", lemon: "🍋", pineapple: "🍍", watermelon: "🍉", peach: "🍑", kiwi: "🥝",
+  carrot: "🥕", tomato: "🍅", potato: "🥔", cucumber: "🥒", broccoli: "🥦", corn: "🌽", peas: "🫛", onion: "🧅", lettuce: "🥬",
+  pepper: "🫑", mushroom: "🍄", pumpkin: "🎃",
+  butter: "🧈", rice: "🍚", pasta: "🍝", meat: "🥩", chicken: "🍗", soup: "🍲", pizza: "🍕", sandwich: "🥪", chips: "🍟",
+  juice: "🧃", tea: "🍵", biscuit: "🍪", chocolate: "🍫", "ice cream": "🍦", sweets: "🍬", honey: "🍯",
+  "T-shirt": "👕", trousers: "👖", dress: "👗", socks: "🧦", scarf: "🧣", gloves: "🧤", boots: "👢",
+  bus: "🚌", train: "🚆", plane: "✈️", boat: "⛵", bike: "🚲", tractor: "🚜", "fire engine": "🚒", helicopter: "🚁", rocket: "🚀",
 };
 
-export function imageDe(en: string): Image {
+/** Mots écrits pareil dans deux catégories (ex. « orange », la couleur et le fruit) : image selon la catégorie. */
+const PAR_CATEGORIE: Record<string, Record<string, string>> = {
+  fruits: { orange: "🍊" },
+};
+
+/** `avec3d = false` : l'image « source » (emoji ou dessin), utilisée par scripts/images/lister-emojis.ts. */
+export function imageDe(en: string, categorie?: string, avec3d = true): Image {
   const cle = en; // les clés sont écrites exactement comme dans le vocabulaire
-  if (cle in COULEURS_MOTS) return { type: "couleur", valeur: COULEURS_MOTS[cle] };
+  if (cle in COULEURS_MOTS && categorie !== "fruits") return { type: "couleur", valeur: COULEURS_MOTS[cle] };
   if (cle in CHIFFRES) return { type: "chiffre", valeur: CHIFFRES[cle] };
+  // Image 3D réaliste fabriquée par scripts/images/generer_images.py (ADR-009), si elle existe.
+  const fichier = categorie && avec3d ? IMAGES_3D[`${categorie}|${cle}`] : undefined;
+  if (fichier) return { type: "fichier", valeur: `/images/mots/${fichier}` };
+  const special = categorie ? PAR_CATEGORIE[categorie]?.[cle] : undefined;
+  if (special) return { type: "emoji", valeur: special };
   if (cle in ANIMAUX_DESSINES) return { type: "animal", valeur: ANIMAUX_DESSINES[cle][0], couleur: ANIMAUX_DESSINES[cle][1] };
   return { type: "emoji", valeur: EMOJIS[cle] ?? "⭐" };
 }

@@ -5,8 +5,8 @@
 import { Compagnon } from "@/composants/Compagnon";
 import { imageDe } from "@/contenus/images";
 
-export function ImageMot({ en, taille = 120 }: { en: string; taille?: number }) {
-  const img = imageDe(en);
+export function ImageMot({ en, cat, taille = 120 }: { en: string; cat?: string; taille?: number }) {
+  const img = imageDe(en, cat);
   if (img.type === "couleur")
     return <span aria-hidden="true" className="block rounded-full border-[6px] border-[#E3E8EF]" style={{ width: taille * 0.78, height: taille * 0.78, background: img.valeur }} />;
   if (img.type === "chiffre")
@@ -20,6 +20,9 @@ export function ImageMot({ en, taille = 120 }: { en: string; taille?: number }) 
         </span>
       </span>
     );
+  if (img.type === "fichier")
+    // eslint-disable-next-line @next/next/no-img-element -- export statique : images déjà à la bonne taille (256 px, webp)
+    return <img src={img.valeur} alt="" aria-hidden="true" width={taille} height={taille} draggable={false} className="select-none" style={{ width: taille, height: taille, objectFit: "contain" }} />;
   if (img.type === "animal") return <Compagnon animal={img.valeur} couleur={img.couleur} taille={taille} />;
   return (
     <span aria-hidden="true" className="leading-none select-none" style={{ fontSize: img.valeur.length > 3 ? taille * 0.42 : taille * 0.66 }}>

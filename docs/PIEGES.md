@@ -42,3 +42,10 @@
 - Une remise à zéro écrit `remiseAZero` (date) : sans elle, le partage ramènerait les anciens progrès depuis l'autre appareil.
 - Le PC (http://localhost:3333) et l'APK sont deux « appareils » différents : chacun doit être relié avec le code famille.
 - Tests : `tests/fusion.test.ts` (npx tsx) et `tests/partage-deux-appareils.py` (Playwright, base simulée).
+
+## Images et catégories (ADR-009)
+
+- `src/contenus/images-3d.ts` est GÉNÉRÉ : après un ajout de mot, relance `lister-emojis.ts` puis `generer_images.py` (mode d'emploi en tête du script).
+- La clé d'une image est « catégorie|mot » : « orange » existe en couleur (tache) et en fruit (🍊). Le jeu ne propose jamais deux fois le même mot anglais dans une question.
+- Fourchette et couteau de table n'existent qu'ensemble dans Fluent : le script coupe l'image en deux (DECOUPES). Ne remplace pas par 🍴.
+- Les îles ajoutées ont décalé l'ordre ; les identifiants de leçons de « repas » et « objets » ont changé (personne n'y était arrivé au 15/12/2026).

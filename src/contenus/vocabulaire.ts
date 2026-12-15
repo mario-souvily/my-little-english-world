@@ -16,6 +16,8 @@ import brut from "../../contenus/vocabulaire-decouverte.json";
 export interface Mot {
   en: string;
   fr: string;
+  /** catégorie (île) du mot : sert à choisir l'image quand un mot existe dans deux catégories (orange) */
+  cat: string;
 }
 export interface Lecon {
   id: string;
@@ -38,9 +40,15 @@ const TITRES_EN: Record<string, [string, string, string]> = {
   couleurs: ["Colours", "#A77BE0", "🎨"],
   chiffres: ["Numbers", "#5BA8F0", "🔢"],
   animaux: ["Animals", "#5CC08A", "🐾"],
-  repas: ["Food", "#F5A65B", "🍎"],
+  fruits: ["Fruit", "#F25C54", "🍓"],
+  legumes: ["Vegetables", "#43A047", "🥕"],
+  aliments: ["Food", "#F5A65B", "🍞"],
+  gouter: ["Snack time", "#EC407A", "🍪"],
+  repas: ["At the table", "#8D6E63", "🍽️"],
   maison: ["Home", "#E07A5F", "🏠"],
   objets: ["My things", "#4DB6AC", "🎒"],
+  vetements: ["Clothes", "#7E57C2", "👕"],
+  transports: ["Let's go!", "#29B6F6", "🚗"],
   corps: ["My body", "#F28AB2", "🙌"],
   famille: ["Family", "#9575CD", "👨‍👩‍👧‍👧"],
   temps: ["Day and night", "#5C6BC0", "🌙"],
@@ -67,7 +75,7 @@ export const ILES: Ile[] = [...brut.categories]
       titreFr: c.titre,
       couleur,
       emoji,
-      lecons: decouper(c.mots).map((mots, i) => ({ id: `${c.cle}-${i + 1}`, ile: c.cle, numero: i + 1, mots })),
+      lecons: decouper(c.mots.map((m) => ({ en: m.en, fr: m.fr, cat: c.cle }))).map((mots, i) => ({ id: `${c.cle}-${i + 1}`, ile: c.cle, numero: i + 1, mots })),
     };
   });
 

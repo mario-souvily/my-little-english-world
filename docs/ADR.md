@@ -110,3 +110,16 @@ code voit les progrès (prénoms + progrès seulement).
 Supabase n'est pas créé (création à faire valider par Mario).
 
 **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
+
+## ADR-009 — Images réalistes 3D (Fluent Emoji 3D, Microsoft, MIT) et 20 catégories
+
+**Décision** (15/12/2026, demandes de Mario : catégories d'aliments, « de vraies images » pour fruits, légumes, couverts, objets) :
+- vocabulaire porté à 202 mots en 20 îles : fruits, légumes, aliments, goûter et boissons, à table (couverts et repas), vêtements, transports ajoutés ;
+- chaque mot a une image 3D réaliste fabriquée par `scripts/images/generer_images.py` depuis les Fluent Emoji 3D (MIT, licence copiée dans `public/images/mots/`) ; webp 256 px, 1,4 Mo en tout, embarqué dans l'APK (marche hors ligne) ;
+- couleurs et chiffres restent dessinés (tache de couleur, chiffre + points à compter).
+
+**Alternatives écartées** : photos (Unsplash, Pexels, Wikimedia) — pas téléchargeables depuis l'environnement de construction, licences et styles hétérogènes, fonds chargés qui gênent un enfant de 4 ans ; jeu de données Fruits-360 (photos réelles) — ne couvre que fruits et légumes, styles mélangés avec le reste ; emoji du système — rendu différent selon le téléphone.
+
+**Évolution possible** : remplacer une image par une photo = déposer un fichier dans `public/images/mots/` sous le même nom.
+
+**NE PAS REVENIR SUR CE CHOIX sans validation humaine.**

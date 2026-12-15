@@ -244,21 +244,9 @@
   },
   {
    "ordre": 6,
-   "cle": "repas",
-   "titre": "À table",
+   "cle": "fruits",
+   "titre": "Les fruits",
    "mots": [
-    {
-     "en": "bread",
-     "fr": "pain"
-    },
-    {
-     "en": "water",
-     "fr": "eau"
-    },
-    {
-     "en": "milk",
-     "fr": "lait"
-    },
     {
      "en": "apple",
      "fr": "pomme"
@@ -266,6 +254,116 @@
     {
      "en": "banana",
      "fr": "banane"
+    },
+    {
+     "en": "orange",
+     "fr": "orange"
+    },
+    {
+     "en": "pear",
+     "fr": "poire"
+    },
+    {
+     "en": "strawberry",
+     "fr": "fraise"
+    },
+    {
+     "en": "grapes",
+     "fr": "raisin"
+    },
+    {
+     "en": "cherry",
+     "fr": "cerise"
+    },
+    {
+     "en": "lemon",
+     "fr": "citron"
+    },
+    {
+     "en": "pineapple",
+     "fr": "ananas"
+    },
+    {
+     "en": "watermelon",
+     "fr": "pastèque"
+    },
+    {
+     "en": "peach",
+     "fr": "pêche"
+    },
+    {
+     "en": "kiwi",
+     "fr": "kiwi"
+    }
+   ]
+  },
+  {
+   "ordre": 7,
+   "cle": "legumes",
+   "titre": "Les légumes",
+   "mots": [
+    {
+     "en": "carrot",
+     "fr": "carotte"
+    },
+    {
+     "en": "tomato",
+     "fr": "tomate"
+    },
+    {
+     "en": "potato",
+     "fr": "pomme de terre"
+    },
+    {
+     "en": "cucumber",
+     "fr": "concombre"
+    },
+    {
+     "en": "broccoli",
+     "fr": "brocoli"
+    },
+    {
+     "en": "corn",
+     "fr": "maïs"
+    },
+    {
+     "en": "peas",
+     "fr": "petits pois"
+    },
+    {
+     "en": "onion",
+     "fr": "oignon"
+    },
+    {
+     "en": "lettuce",
+     "fr": "salade"
+    },
+    {
+     "en": "pepper",
+     "fr": "poivron"
+    },
+    {
+     "en": "mushroom",
+     "fr": "champignon"
+    },
+    {
+     "en": "pumpkin",
+     "fr": "citrouille"
+    }
+   ]
+  },
+  {
+   "ordre": 8,
+   "cle": "aliments",
+   "titre": "Les aliments",
+   "mots": [
+    {
+     "en": "bread",
+     "fr": "pain"
+    },
+    {
+     "en": "butter",
+     "fr": "beurre"
     },
     {
      "en": "cheese",
@@ -276,9 +374,91 @@
      "fr": "œuf"
     },
     {
+     "en": "rice",
+     "fr": "riz"
+    },
+    {
+     "en": "pasta",
+     "fr": "pâtes"
+    },
+    {
+     "en": "meat",
+     "fr": "viande"
+    },
+    {
+     "en": "chicken",
+     "fr": "poulet"
+    },
+    {
+     "en": "soup",
+     "fr": "soupe"
+    },
+    {
+     "en": "pizza",
+     "fr": "pizza"
+    },
+    {
+     "en": "sandwich",
+     "fr": "sandwich"
+    },
+    {
+     "en": "chips",
+     "fr": "frites"
+    }
+   ]
+  },
+  {
+   "ordre": 9,
+   "cle": "gouter",
+   "titre": "Le goûter et les boissons",
+   "mots": [
+    {
+     "en": "water",
+     "fr": "eau"
+    },
+    {
+     "en": "milk",
+     "fr": "lait"
+    },
+    {
+     "en": "juice",
+     "fr": "jus de fruits"
+    },
+    {
+     "en": "tea",
+     "fr": "thé"
+    },
+    {
      "en": "cake",
      "fr": "gâteau"
     },
+    {
+     "en": "biscuit",
+     "fr": "biscuit"
+    },
+    {
+     "en": "chocolate",
+     "fr": "chocolat"
+    },
+    {
+     "en": "ice cream",
+     "fr": "glace"
+    },
+    {
+     "en": "sweets",
+     "fr": "bonbons"
+    },
+    {
+     "en": "honey",
+     "fr": "miel"
+    }
+   ]
+  },
+  {
+   "ordre": 10,
+   "cle": "repas",
+   "titre": "À table",
+   "mots": [
     {
      "en": "spoon",
      "fr": "cuillère"
@@ -322,7 +502,7 @@
    ]
   },
   {
-   "ordre": 7,
+   "ordre": 11,
    "cle": "maison",
    "titre": "À la maison",
    "mots": [
@@ -377,7 +557,7 @@
    ]
   },
   {
-   "ordre": 8,
+   "ordre": 12,
    "cle": "objets",
    "titre": "Mes objets",
    "mots": [
@@ -406,20 +586,35 @@
      "fr": "nounours"
     },
     {
-     "en": "car",
-     "fr": "voiture"
-    },
-    {
      "en": "phone",
      "fr": "téléphone"
     },
     {
      "en": "box",
      "fr": "boîte"
+    }
+   ]
+  },
+  {
+   "ordre": 13,
+   "cle": "vetements",
+   "titre": "Les vêtements",
+   "mots": [
+    {
+     "en": "T-shirt",
+     "fr": "tee-shirt"
     },
     {
-     "en": "hat",
-     "fr": "chapeau"
+     "en": "trousers",
+     "fr": "pantalon"
+    },
+    {
+     "en": "dress",
+     "fr": "robe"
+    },
+    {
+     "en": "socks",
+     "fr": "chaussettes"
     },
     {
      "en": "shoes",
@@ -428,11 +623,74 @@
     {
      "en": "coat",
      "fr": "manteau"
+    },
+    {
+     "en": "hat",
+     "fr": "chapeau"
+    },
+    {
+     "en": "scarf",
+     "fr": "écharpe"
+    },
+    {
+     "en": "gloves",
+     "fr": "gants"
+    },
+    {
+     "en": "boots",
+     "fr": "bottes"
     }
    ]
   },
   {
-   "ordre": 9,
+   "ordre": 14,
+   "cle": "transports",
+   "titre": "Les transports",
+   "mots": [
+    {
+     "en": "car",
+     "fr": "voiture"
+    },
+    {
+     "en": "bus",
+     "fr": "bus"
+    },
+    {
+     "en": "train",
+     "fr": "train"
+    },
+    {
+     "en": "plane",
+     "fr": "avion"
+    },
+    {
+     "en": "boat",
+     "fr": "bateau"
+    },
+    {
+     "en": "bike",
+     "fr": "vélo"
+    },
+    {
+     "en": "tractor",
+     "fr": "tracteur"
+    },
+    {
+     "en": "fire engine",
+     "fr": "camion de pompiers"
+    },
+    {
+     "en": "helicopter",
+     "fr": "hélicoptère"
+    },
+    {
+     "en": "rocket",
+     "fr": "fusée"
+    }
+   ]
+  },
+  {
+   "ordre": 15,
    "cle": "corps",
    "titre": "Mon corps",
    "mots": [
@@ -487,7 +745,7 @@
    ]
   },
   {
-   "ordre": 10,
+   "ordre": 16,
    "cle": "famille",
    "titre": "Ma famille",
    "mots": [
@@ -530,7 +788,7 @@
    ]
   },
   {
-   "ordre": 11,
+   "ordre": 17,
    "cle": "temps",
    "titre": "Le jour et la nuit",
    "mots": [
@@ -573,7 +831,7 @@
    ]
   },
   {
-   "ordre": 12,
+   "ordre": 18,
    "cle": "meteo",
    "titre": "La météo",
    "mots": [
@@ -612,7 +870,7 @@
    ]
   },
   {
-   "ordre": 13,
+   "ordre": 19,
    "cle": "emotions",
    "titre": "Mes émotions",
    "mots": [
@@ -647,7 +905,7 @@
    ]
   },
   {
-   "ordre": 14,
+   "ordre": 20,
    "cle": "verbes",
    "titre": "Ce que je fais",
    "mots": [

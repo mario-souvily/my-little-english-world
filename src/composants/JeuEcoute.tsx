@@ -89,7 +89,7 @@ export function JeuEcoute({ questions, onFin, ileCle }: { questions: Question[];
                 bon ? "bg-[#DFF5E8] border-feuille scale-105" : rate ? "bg-[#EEF1F5] border-transparent opacity-40 animate-[secoue_0.4s]" : "bg-white border-transparent shadow-[0_6px_0_#CFE3F5] active:translate-y-1"
               }`}
             >
-              <ImageMot en={m.en} taille={q.choix.length > 2 ? 96 : 116} />
+              <ImageMot en={m.en} cat={m.cat} taille={q.choix.length > 2 ? 96 : 116} />
             </button>
           );
         })}
