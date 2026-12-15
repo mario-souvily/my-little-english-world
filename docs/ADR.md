@@ -155,3 +155,18 @@ Supabase n'est pas créé (création à faire valider par Mario).
 **Règle** : avant d'ajouter un mot, vérifie que son image se comprend SANS le mot écrit ; sinon, choisis un autre mot.
 
 **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
+
+## ADR-014 — Alignement sur ce qui marche pour les 3-7 ans (recherche du 15/12/2026)
+
+**Sources** : recommandations « Les langues vivantes étrangères à l'école maternelle » (BO n° 22 du 29/05/2019) ; revue systématique Thieme et al. (Univ. d'Amsterdam, 2021) sur les programmes de langue étrangère en petite enfance ; revue Vrček et al. 2024 (TPR, musique, jeu) ; travaux sur le rappel espacé chez les enfants d'âge préscolaire (Leonard, Karpicke, Gordon) ; étude NBER/IZA 2025 sur le sous-titrage.
+
+**Décisions** :
+- oral d'abord, aucune lecture exigée ; séances courtes (4 mots, pause proposée après 3 leçons dans la journée, jamais imposée) ;
+- rappel espacé : des mots anciens reviennent dans chaque jeu (1 petit / 2 grand) ; « Play again » ;
+- micro : 3 essais, puis « on passe au suivant, on y reviendra plus tard » → le mot REVIENT à la fin de la leçon (une fois), puis dans les leçons suivantes (2 mots « à redire » au plus) tant qu'il n'a jamais été réussi ;
+- geste : pour les actions, émotions et le corps, « Fais le geste en disant le mot » ;
+- bienveillance : jamais de blocage ni de « faux », français gardé comme appui (les règles « langue étrangère seulement » nuisent à la motivation).
+
+**Non couvert par l'appli (limites assumées)** : chansons, comptines, histoires, interaction avec un adulte ; exposition massive à l'anglais (dessins animés en VO), principal facteur des pays qui réussissent.
+
+**NE PAS REVENIR SUR CE CHOIX sans validation humaine.**

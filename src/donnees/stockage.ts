@@ -64,6 +64,8 @@ export interface Progres {
   jours: string[];
   /** prononciation : pour chaque mot, essais réussis / pas réussis au micro (ecoute.ts, ADR-012) */
   oral?: Record<string, { ok: number; ko: number }>;
+  /** leçons terminées aujourd'hui sur cet appareil (pour proposer une pause après 3 : séances courtes, ADR-014) */
+  jourLecons?: { date: string; n: number };
   /** date (ms) de la dernière remise à zéro par un parent : les progrès plus anciens venant du partage sont ignorés */
   remiseAZero?: number;
 }
@@ -90,6 +92,7 @@ export function enregistrerPartie(enfant: string, resultats: { mot: string; ok: 
   }
   if (lecon) p.lecons[lecon.id] = Math.max(p.lecons[lecon.id] ?? 0, lecon.etoiles);
   const j = aujourdhui();
+  if (lecon) p.jourLecons = { date: j, n: (p.jourLecons?.date === j ? p.jourLecons.n : 0) + 1 };
   if (!p.jours.includes(j)) p.jours = [...p.jours, j].slice(-60);
   ecrire(`mlew.progres.${enfant}`, p);
 }
@@ -102,6 +105,18 @@ export function enregistrerOral(enfant: string, mot: string, ok: boolean): void 
   const m = oral[mot] ?? { ok: 0, ko: 0 };
   oral[mot] = ok ? { ...m, ok: m.ok + 1 } : { ...m, ko: m.ko + 1 };
   ecrire(`mlew.progres.${enfant}`, { ...p, oral });
+}
+
+/** Nombre de leçons terminées aujourd'hui sur cet appareil. */
+export function leconsAujourdhui(enfant: string): number {
+  const p = lireProgres(enfant);
+  return p.jourLecons?.date === aujourdhui() ? p.jourLecons.n : 0;
+}
+
+/** Mots déjà appris que l'enfant n'a pas encore réussi à dire au micro (plus d'essais ratés que réussis). */
+export function motsARedire(enfant: string): string[] {
+  const o = lireProgres(enfant).oral ?? {};
+  return Object.entries(o).filter(([, s]) => s.ok === 0 && s.ko > 0).sort((a, b) => b[1].ko - a[1].ko).map(([m]) => m);
 }
 
 export const effacerProgres = (enfant: string) => ecrire(`mlew.progres.${enfant}`, { ...PROGRES_VIDE, remiseAZero: Date.now() });

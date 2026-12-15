@@ -5,7 +5,8 @@
  * Déroulé : toucher → l'appli se tait et écoute (7 s au plus) → verdict (prononciation.ts, indulgent) :
  *  - bien dit : son joyeux, « Super, c'est bien dit ! » (ou « Well done! »), le bouton devient vert ;
  *  - pas encore : « Presque ! Écoute encore, et réessaie. », puis le mot redit lentement ;
- *  - au 3e essai raté : « Ce n'est pas grave, on continue ! » (on ne bloque JAMAIS la leçon).
+ *  - au 3e essai raté : « On passe au suivant, et on y reviendra plus tard » (on ne bloque JAMAIS la leçon) ;
+ *    `onAbandon` prévient la leçon, qui représente le mot à la fin (une fois) et dans les leçons suivantes.
  * Chaque essai est noté (réussi / pas réussi) pour l'espace parent ; aucun son n'est gardé.
  * « J'ai entendu : … » s'affiche en petit, pour le parent qui accompagne.
  * Si le micro est refusé ou absent, le bouton se cache et un message explique quoi faire.
@@ -20,7 +21,7 @@ import { direSuite } from "@/metier/voix";
 
 type Etat = "pret" | "ecoute" | "bien" | "presque" | "abandon" | "indisponible" | "refuse";
 
-export function DireLeMot({ enfant, mot, mode }: { enfant: string; mot: string; mode: ModeConsigne }) {
+export function DireLeMot({ enfant, mot, mode, onAbandon }: { enfant: string; mot: string; mode: ModeConsigne; onAbandon?: () => void }) {
   const [etat, setEtat] = useState<Etat>("pret");
   const [essais, setEssais] = useState(0);
   const [entendu, setEntendu] = useState<string | null>(null);
@@ -62,6 +63,7 @@ export function DireLeMot({ enfant, mot, mode }: { enfant: string; mot: string; 
     sonEssaieEncore();
     if (n >= 3) {
       setEtat("abandon");
+      onAbandon?.(); // la leçon remet ce mot plus tard (EcranLecon) : « on y reviendra »
       return void direSuite(morceauxConsigne("continuer", mode));
     }
     setEtat("presque");
@@ -69,7 +71,7 @@ export function DireLeMot({ enfant, mot, mode }: { enfant: string; mot: string; 
   }
 
   const couleur = etat === "bien" ? "bg-feuille shadow-[0_6px_0_#1C6646]" : etat === "ecoute" ? "bg-[#E53935] shadow-[0_6px_0_#9E2420] animate-pulse" : "bg-[#7E57C2] shadow-[0_6px_0_#4E3496]";
-  const texte = etat === "ecoute" ? "Je t'écoute…" : etat === "bien" ? "Well done! ⭐" : etat === "presque" ? "Try again!" : etat === "abandon" ? "Next time! 👍" : "Say it!";
+  const texte = etat === "ecoute" ? "Je t'écoute…" : etat === "bien" ? "Well done! ⭐" : etat === "presque" ? "Try again!" : etat === "abandon" ? "Later! 👍" : "Say it!";
   return (
     <div className="w-full flex flex-col items-center gap-1">
       <button type="button" disabled={etat === "ecoute"} onClick={() => void essayer()} aria-label="Dire le mot au micro" className={`titre w-full h-[64px] rounded-full text-white text-[24px] flex items-center justify-center gap-3 ${couleur}`}>

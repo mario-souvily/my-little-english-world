@@ -5,15 +5,15 @@ import { useEffect } from "react";
 import { Compagnon } from "@/composants/Compagnon";
 import { hexDe, type ChoixCompagnon } from "@/metier/compagnons";
 import { sonFin } from "@/metier/sons";
-import type { ModeConsigne } from "@/metier/consignes";
+import { morceauxConsigne, type ModeConsigne } from "@/metier/consignes";
 import { direSuite } from "@/metier/voix";
 
-export function Bravo({ etoiles, compagnon, suite, carte, rejouer, message, mode = "fr" }: { etoiles: number; compagnon: ChoixCompagnon; suite?: string; carte: string; rejouer: () => void; message?: string; mode?: ModeConsigne }) {
+export function Bravo({ etoiles, compagnon, suite, carte, rejouer, message, mode = "fr", pause = false }: { pause?: boolean; etoiles: number; compagnon: ChoixCompagnon; suite?: string; carte: string; rejouer: () => void; message?: string; mode?: ModeConsigne }) {
   useEffect(() => {
     sonFin();
-    const t = setTimeout(() => direSuite(mode === "en" ? [["Great job!", "en"]] : [["Bravo !", "fr"], ["Great job!", "en"]]), 700);
+    const t = setTimeout(() => direSuite([...(mode === "en" ? ([["Great job!", "en"]] as [string, "en"][]) : ([["Bravo !", "fr"], ["Great job!", "en"]] as [string, "fr" | "en"][])), ...(pause ? morceauxConsigne("pause", mode) : [])]), 700);
     return () => clearTimeout(t);
-  }, [mode]);
+  }, [mode, pause]);
   return (
     <div className="flex flex-col items-center gap-5 w-full pt-6">
       <h1 className="titre text-[48px] leading-none text-encre">Great job!</h1>

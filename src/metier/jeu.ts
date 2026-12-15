@@ -5,7 +5,7 @@
  * - niveau « petit » (3-4 ans) : 2 dessins au choix ;
  * - niveau « grand » (5-6 ans) : 3 dessins, puis 4 à partir de la 4e île ;
  * - chaque mot de la leçon est demandé une fois ; un mot raté revient à la fin (une seule fois de plus) ;
- * - au niveau « grand », 2 mots déjà appris dans les leçons précédentes s'ajoutent (révision).
+ * - des mots déjà appris reviennent (rappel espacé) : 1 au niveau « petit », 2 au niveau « grand ».
  * Les intrus viennent de la même île d'abord (plus difficile à distinguer), puis de tout le vocabulaire.
  * Deux mots ayant la même image, ou le même mot anglais, ne sont jamais proposés ensemble.
  */
@@ -55,7 +55,8 @@ export function questionPour(mot: Mot, n: number, ileCle: string | null): Questi
 /** Questions d'une leçon (mots de la leçon, + révision pour les grands). */
 export function questionsLecon(lecon: Lecon, niveau: Niveau, motsAppris: Mot[]): Question[] {
   const n = nombreDeChoix(niveau, lecon.ile);
-  const enRevision = niveau === "grand" ? melanger(motsAppris.filter((m) => !lecon.mots.some((x) => x.en === m.en))).slice(0, 2) : [];
+  // Rappel espacé : des mots des leçons d'avant reviennent dans le jeu (1 pour les petits, 2 pour les grands).
+  const enRevision = melanger(motsAppris.filter((m) => !lecon.mots.some((x) => x.en === m.en))).slice(0, niveau === "grand" ? 2 : 1);
   return melanger([...lecon.mots, ...enRevision]).map((m) => questionPour(m, n, lecon.ile));
 }
 
