@@ -1,7 +1,7 @@
 {
  "version": 1,
  "niveau": "decouverte",
- "note": "Vocabulaire du niveau Découverte (3-6 ans), dans l'ordre des leçons. Importé en base par un script (phase 4). Les leçons font 5 à 8 mots : une catégorie longue est découpée en plusieurs leçons.",
+ "note": "Vocabulaire du niveau Découverte (3-6 ans), dans l'ordre des leçons : du plus simple (un mot, une image) au plus difficile (phrases). Leçons de 3 à 4 mots ; une catégorie longue est découpée en plusieurs leçons.",
  "categories": [
   {
    "ordre": 1,
@@ -13,20 +13,8 @@
      "fr": "Bonjour !"
     },
     {
-     "en": "Goodbye!",
+     "en": "Bye-bye!",
      "fr": "Au revoir !"
-    },
-    {
-     "en": "Please",
-     "fr": "S'il te plaît"
-    },
-    {
-     "en": "Thank you!",
-     "fr": "Merci !"
-    },
-    {
-     "en": "You're welcome!",
-     "fr": "De rien !"
     },
     {
      "en": "Yes",
@@ -37,66 +25,19 @@
      "fr": "Non"
     },
     {
-     "en": "Sorry",
-     "fr": "Pardon"
-    },
-    {
-     "en": "Good morning!",
-     "fr": "Bonjour ! (le matin)"
-    },
-    {
-     "en": "Good night!",
-     "fr": "Bonne nuit !"
+     "en": "Thank you!",
+     "fr": "Merci !"
     }
    ]
   },
   {
    "ordre": 2,
-   "cle": "presentation",
-   "titre": "Se présenter",
-   "mots": [
-    {
-     "en": "My name is…",
-     "fr": "Je m'appelle…"
-    },
-    {
-     "en": "What's your name?",
-     "fr": "Comment tu t'appelles ?"
-    },
-    {
-     "en": "I am four.",
-     "fr": "J'ai quatre ans."
-    },
-    {
-     "en": "How old are you?",
-     "fr": "Quel âge as-tu ?"
-    },
-    {
-     "en": "How are you?",
-     "fr": "Comment ça va ?"
-    },
-    {
-     "en": "I'm fine!",
-     "fr": "Ça va bien !"
-    }
-   ]
-  },
-  {
-   "ordre": 3,
    "cle": "couleurs",
    "titre": "Les couleurs",
    "mots": [
     {
-     "en": "pink",
-     "fr": "rose"
-    },
-    {
-     "en": "purple",
-     "fr": "violet"
-    },
-    {
-     "en": "green",
-     "fr": "vert"
+     "en": "red",
+     "fr": "rouge"
     },
     {
      "en": "blue",
@@ -107,8 +48,16 @@
      "fr": "jaune"
     },
     {
-     "en": "red",
-     "fr": "rouge"
+     "en": "green",
+     "fr": "vert"
+    },
+    {
+     "en": "pink",
+     "fr": "rose"
+    },
+    {
+     "en": "purple",
+     "fr": "violet"
     },
     {
      "en": "orange",
@@ -133,7 +82,7 @@
    ]
   },
   {
-   "ordre": 4,
+   "ordre": 3,
    "cle": "chiffres",
    "titre": "Les chiffres de 1 à 10",
    "mots": [
@@ -180,7 +129,7 @@
    ]
   },
   {
-   "ordre": 5,
+   "ordre": 4,
    "cle": "animaux",
    "titre": "Les animaux de la maison",
    "mots": [
@@ -227,171 +176,7 @@
    ]
   },
   {
-   "ordre": 6,
-   "cle": "ferme",
-   "titre": "Les animaux de la ferme",
-   "mots": [
-    {
-     "en": "cow",
-     "fr": "vache"
-    },
-    {
-     "en": "horse",
-     "fr": "cheval"
-    },
-    {
-     "en": "pig",
-     "fr": "cochon"
-    },
-    {
-     "en": "sheep",
-     "fr": "mouton"
-    },
-    {
-     "en": "duck",
-     "fr": "canard"
-    },
-    {
-     "en": "hen",
-     "fr": "poule"
-    },
-    {
-     "en": "goat",
-     "fr": "chèvre"
-    },
-    {
-     "en": "donkey",
-     "fr": "âne"
-    },
-    {
-     "en": "rooster",
-     "fr": "coq"
-    }
-   ]
-  },
-  {
-   "ordre": 7,
-   "cle": "sauvages",
-   "titre": "Les animaux sauvages",
-   "mots": [
-    {
-     "en": "lion",
-     "fr": "lion"
-    },
-    {
-     "en": "tiger",
-     "fr": "tigre"
-    },
-    {
-     "en": "elephant",
-     "fr": "éléphant"
-    },
-    {
-     "en": "giraffe",
-     "fr": "girafe"
-    },
-    {
-     "en": "monkey",
-     "fr": "singe"
-    },
-    {
-     "en": "bear",
-     "fr": "ours"
-    },
-    {
-     "en": "zebra",
-     "fr": "zèbre"
-    },
-    {
-     "en": "crocodile",
-     "fr": "crocodile"
-    },
-    {
-     "en": "snake",
-     "fr": "serpent"
-    },
-    {
-     "en": "wolf",
-     "fr": "loup"
-    }
-   ]
-  },
-  {
-   "ordre": 8,
-   "cle": "mer",
-   "titre": "Les animaux de la mer",
-   "mots": [
-    {
-     "en": "dolphin",
-     "fr": "dauphin"
-    },
-    {
-     "en": "whale",
-     "fr": "baleine"
-    },
-    {
-     "en": "shark",
-     "fr": "requin"
-    },
-    {
-     "en": "octopus",
-     "fr": "pieuvre"
-    },
-    {
-     "en": "crab",
-     "fr": "crabe"
-    },
-    {
-     "en": "penguin",
-     "fr": "manchot"
-    },
-    {
-     "en": "seal",
-     "fr": "phoque"
-    }
-   ]
-  },
-  {
-   "ordre": 9,
-   "cle": "petites-betes",
-   "titre": "Les petites bêtes",
-   "mots": [
-    {
-     "en": "bee",
-     "fr": "abeille"
-    },
-    {
-     "en": "butterfly",
-     "fr": "papillon"
-    },
-    {
-     "en": "ladybird",
-     "fr": "coccinelle"
-    },
-    {
-     "en": "snail",
-     "fr": "escargot"
-    },
-    {
-     "en": "spider",
-     "fr": "araignée"
-    },
-    {
-     "en": "ant",
-     "fr": "fourmi"
-    },
-    {
-     "en": "frog",
-     "fr": "grenouille"
-    },
-    {
-     "en": "worm",
-     "fr": "ver de terre"
-    }
-   ]
-  },
-  {
-   "ordre": 10,
+   "ordre": 5,
    "cle": "fruits",
    "titre": "Les fruits",
    "mots": [
@@ -446,7 +231,195 @@
    ]
   },
   {
-   "ordre": 11,
+   "ordre": 6,
+   "cle": "famille",
+   "titre": "Ma famille",
+   "mots": [
+    {
+     "en": "mummy",
+     "fr": "maman"
+    },
+    {
+     "en": "daddy",
+     "fr": "papa"
+    },
+    {
+     "en": "baby",
+     "fr": "bébé"
+    },
+    {
+     "en": "grandma",
+     "fr": "mamie"
+    },
+    {
+     "en": "grandpa",
+     "fr": "papi"
+    },
+    {
+     "en": "sister",
+     "fr": "sœur"
+    },
+    {
+     "en": "brother",
+     "fr": "frère"
+    },
+    {
+     "en": "family",
+     "fr": "famille"
+    },
+    {
+     "en": "friend",
+     "fr": "ami / amie"
+    }
+   ]
+  },
+  {
+   "ordre": 7,
+   "cle": "sauvages",
+   "titre": "Les animaux sauvages",
+   "mots": [
+    {
+     "en": "lion",
+     "fr": "lion"
+    },
+    {
+     "en": "tiger",
+     "fr": "tigre"
+    },
+    {
+     "en": "elephant",
+     "fr": "éléphant"
+    },
+    {
+     "en": "giraffe",
+     "fr": "girafe"
+    },
+    {
+     "en": "monkey",
+     "fr": "singe"
+    },
+    {
+     "en": "bear",
+     "fr": "ours"
+    },
+    {
+     "en": "zebra",
+     "fr": "zèbre"
+    },
+    {
+     "en": "crocodile",
+     "fr": "crocodile"
+    },
+    {
+     "en": "snake",
+     "fr": "serpent"
+    },
+    {
+     "en": "wolf",
+     "fr": "loup"
+    }
+   ]
+  },
+  {
+   "ordre": 8,
+   "cle": "corps",
+   "titre": "Mon corps",
+   "mots": [
+    {
+     "en": "head",
+     "fr": "tête"
+    },
+    {
+     "en": "eyes",
+     "fr": "yeux"
+    },
+    {
+     "en": "nose",
+     "fr": "nez"
+    },
+    {
+     "en": "mouth",
+     "fr": "bouche"
+    },
+    {
+     "en": "ears",
+     "fr": "oreilles"
+    },
+    {
+     "en": "hair",
+     "fr": "cheveux"
+    },
+    {
+     "en": "hands",
+     "fr": "mains"
+    },
+    {
+     "en": "fingers",
+     "fr": "doigts"
+    },
+    {
+     "en": "arms",
+     "fr": "bras"
+    },
+    {
+     "en": "legs",
+     "fr": "jambes"
+    },
+    {
+     "en": "feet",
+     "fr": "pieds"
+    },
+    {
+     "en": "teeth",
+     "fr": "dents"
+    }
+   ]
+  },
+  {
+   "ordre": 9,
+   "cle": "ferme",
+   "titre": "Les animaux de la ferme",
+   "mots": [
+    {
+     "en": "cow",
+     "fr": "vache"
+    },
+    {
+     "en": "horse",
+     "fr": "cheval"
+    },
+    {
+     "en": "pig",
+     "fr": "cochon"
+    },
+    {
+     "en": "sheep",
+     "fr": "mouton"
+    },
+    {
+     "en": "duck",
+     "fr": "canard"
+    },
+    {
+     "en": "hen",
+     "fr": "poule"
+    },
+    {
+     "en": "goat",
+     "fr": "chèvre"
+    },
+    {
+     "en": "donkey",
+     "fr": "âne"
+    },
+    {
+     "en": "rooster",
+     "fr": "coq"
+    }
+   ]
+  },
+  {
+   "ordre": 10,
    "cle": "legumes",
    "titre": "Les légumes",
    "mots": [
@@ -501,7 +474,128 @@
    ]
   },
   {
+   "ordre": 11,
+   "cle": "mer",
+   "titre": "Les animaux de la mer",
+   "mots": [
+    {
+     "en": "dolphin",
+     "fr": "dauphin"
+    },
+    {
+     "en": "whale",
+     "fr": "baleine"
+    },
+    {
+     "en": "shark",
+     "fr": "requin"
+    },
+    {
+     "en": "octopus",
+     "fr": "pieuvre"
+    },
+    {
+     "en": "crab",
+     "fr": "crabe"
+    },
+    {
+     "en": "penguin",
+     "fr": "manchot"
+    },
+    {
+     "en": "seal",
+     "fr": "phoque"
+    }
+   ]
+  },
+  {
    "ordre": 12,
+   "cle": "objets",
+   "titre": "Mes objets",
+   "mots": [
+    {
+     "en": "bag",
+     "fr": "sac"
+    },
+    {
+     "en": "ball",
+     "fr": "ballon"
+    },
+    {
+     "en": "book",
+     "fr": "livre"
+    },
+    {
+     "en": "doll",
+     "fr": "poupée"
+    },
+    {
+     "en": "pencil",
+     "fr": "crayon"
+    },
+    {
+     "en": "teddy bear",
+     "fr": "nounours"
+    },
+    {
+     "en": "phone",
+     "fr": "téléphone"
+    },
+    {
+     "en": "box",
+     "fr": "boîte"
+    }
+   ]
+  },
+  {
+   "ordre": 13,
+   "cle": "vetements",
+   "titre": "Les vêtements",
+   "mots": [
+    {
+     "en": "T-shirt",
+     "fr": "tee-shirt"
+    },
+    {
+     "en": "trousers",
+     "fr": "pantalon"
+    },
+    {
+     "en": "dress",
+     "fr": "robe"
+    },
+    {
+     "en": "socks",
+     "fr": "chaussettes"
+    },
+    {
+     "en": "shoes",
+     "fr": "chaussures"
+    },
+    {
+     "en": "coat",
+     "fr": "manteau"
+    },
+    {
+     "en": "hat",
+     "fr": "chapeau"
+    },
+    {
+     "en": "scarf",
+     "fr": "écharpe"
+    },
+    {
+     "en": "gloves",
+     "fr": "gants"
+    },
+    {
+     "en": "boots",
+     "fr": "bottes"
+    }
+   ]
+  },
+  {
+   "ordre": 14,
    "cle": "aliments",
    "titre": "Les aliments",
    "mots": [
@@ -556,7 +650,46 @@
    ]
   },
   {
-   "ordre": 13,
+   "ordre": 15,
+   "cle": "petites-betes",
+   "titre": "Les petites bêtes",
+   "mots": [
+    {
+     "en": "bee",
+     "fr": "abeille"
+    },
+    {
+     "en": "butterfly",
+     "fr": "papillon"
+    },
+    {
+     "en": "ladybird",
+     "fr": "coccinelle"
+    },
+    {
+     "en": "snail",
+     "fr": "escargot"
+    },
+    {
+     "en": "spider",
+     "fr": "araignée"
+    },
+    {
+     "en": "ant",
+     "fr": "fourmi"
+    },
+    {
+     "en": "frog",
+     "fr": "grenouille"
+    },
+    {
+     "en": "worm",
+     "fr": "ver de terre"
+    }
+   ]
+  },
+  {
+   "ordre": 16,
    "cle": "gouter",
    "titre": "Le goûter et les boissons",
    "mots": [
@@ -603,7 +736,7 @@
    ]
   },
   {
-   "ordre": 14,
+   "ordre": 17,
    "cle": "repas",
    "titre": "À table",
    "mots": [
@@ -650,7 +783,7 @@
    ]
   },
   {
-   "ordre": 15,
+   "ordre": 18,
    "cle": "maison",
    "titre": "À la maison",
    "mots": [
@@ -667,8 +800,8 @@
      "fr": "fenêtre"
     },
     {
-     "en": "table",
-     "fr": "table"
+     "en": "sofa",
+     "fr": "canapé"
     },
     {
      "en": "chair",
@@ -691,8 +824,8 @@
      "fr": "brosse à dents"
     },
     {
-     "en": "towel",
-     "fr": "serviette"
+     "en": "television",
+     "fr": "télé"
     },
     {
      "en": "key",
@@ -705,93 +838,7 @@
    ]
   },
   {
-   "ordre": 16,
-   "cle": "objets",
-   "titre": "Mes objets",
-   "mots": [
-    {
-     "en": "bag",
-     "fr": "sac"
-    },
-    {
-     "en": "ball",
-     "fr": "ballon"
-    },
-    {
-     "en": "book",
-     "fr": "livre"
-    },
-    {
-     "en": "doll",
-     "fr": "poupée"
-    },
-    {
-     "en": "pencil",
-     "fr": "crayon"
-    },
-    {
-     "en": "teddy bear",
-     "fr": "nounours"
-    },
-    {
-     "en": "phone",
-     "fr": "téléphone"
-    },
-    {
-     "en": "box",
-     "fr": "boîte"
-    }
-   ]
-  },
-  {
-   "ordre": 17,
-   "cle": "vetements",
-   "titre": "Les vêtements",
-   "mots": [
-    {
-     "en": "T-shirt",
-     "fr": "tee-shirt"
-    },
-    {
-     "en": "trousers",
-     "fr": "pantalon"
-    },
-    {
-     "en": "dress",
-     "fr": "robe"
-    },
-    {
-     "en": "socks",
-     "fr": "chaussettes"
-    },
-    {
-     "en": "shoes",
-     "fr": "chaussures"
-    },
-    {
-     "en": "coat",
-     "fr": "manteau"
-    },
-    {
-     "en": "hat",
-     "fr": "chapeau"
-    },
-    {
-     "en": "scarf",
-     "fr": "écharpe"
-    },
-    {
-     "en": "gloves",
-     "fr": "gants"
-    },
-    {
-     "en": "boots",
-     "fr": "bottes"
-    }
-   ]
-  },
-  {
-   "ordre": 18,
+   "ordre": 19,
    "cle": "transports",
    "titre": "Les transports",
    "mots": [
@@ -838,100 +885,25 @@
    ]
   },
   {
-   "ordre": 19,
-   "cle": "corps",
-   "titre": "Mon corps",
-   "mots": [
-    {
-     "en": "head",
-     "fr": "tête"
-    },
-    {
-     "en": "eyes",
-     "fr": "yeux"
-    },
-    {
-     "en": "nose",
-     "fr": "nez"
-    },
-    {
-     "en": "mouth",
-     "fr": "bouche"
-    },
-    {
-     "en": "ears",
-     "fr": "oreilles"
-    },
-    {
-     "en": "hair",
-     "fr": "cheveux"
-    },
-    {
-     "en": "hands",
-     "fr": "mains"
-    },
-    {
-     "en": "fingers",
-     "fr": "doigts"
-    },
-    {
-     "en": "arms",
-     "fr": "bras"
-    },
-    {
-     "en": "legs",
-     "fr": "jambes"
-    },
-    {
-     "en": "feet",
-     "fr": "pieds"
-    },
-    {
-     "en": "tummy",
-     "fr": "ventre"
-    }
-   ]
-  },
-  {
    "ordre": 20,
-   "cle": "famille",
-   "titre": "Ma famille",
+   "cle": "politesse2",
+   "titre": "Les mots magiques",
    "mots": [
     {
-     "en": "mummy",
-     "fr": "maman"
+     "en": "Please",
+     "fr": "S'il te plaît"
     },
     {
-     "en": "daddy",
-     "fr": "papa"
+     "en": "Sorry",
+     "fr": "Pardon"
     },
     {
-     "en": "sister",
-     "fr": "sœur"
+     "en": "You're welcome!",
+     "fr": "De rien !"
     },
     {
-     "en": "brother",
-     "fr": "frère"
-    },
-    {
-     "en": "baby",
-     "fr": "bébé"
-    },
-    {
-     "en": "grandma",
-     "fr": "mamie"
-    },
-    {
-     "en": "grandpa",
-     "fr": "papi"
-    },
-    {
-     "en": "family",
-     "fr": "famille"
-    },
-    {
-     "en": "friend",
-     "fr": "ami / amie"
+     "en": "Goodbye!",
+     "fr": "Au revoir !"
     }
    ]
   },
@@ -940,6 +912,14 @@
    "cle": "temps",
    "titre": "Le jour et la nuit",
    "mots": [
+    {
+     "en": "Good morning!",
+     "fr": "Bonjour ! (le matin)"
+    },
+    {
+     "en": "Good night!",
+     "fr": "Bonne nuit !"
+    },
     {
      "en": "day",
      "fr": "jour"
@@ -1096,6 +1076,37 @@
     {
      "en": "sing",
      "fr": "chanter"
+    }
+   ]
+  },
+  {
+   "ordre": 25,
+   "cle": "presentation",
+   "titre": "Se présenter",
+   "mots": [
+    {
+     "en": "My name is…",
+     "fr": "Je m'appelle…"
+    },
+    {
+     "en": "What's your name?",
+     "fr": "Comment tu t'appelles ?"
+    },
+    {
+     "en": "I am four.",
+     "fr": "J'ai quatre ans."
+    },
+    {
+     "en": "How old are you?",
+     "fr": "Quel âge as-tu ?"
+    },
+    {
+     "en": "How are you?",
+     "fr": "Comment ça va ?"
+    },
+    {
+     "en": "I'm fine!",
+     "fr": "Ça va bien !"
     }
    ]
   }

@@ -144,3 +144,14 @@ Supabase n'est pas créé (création à faire valider par Mario).
 **Limites** : la reconnaissance vocale comprend mal les jeunes enfants ; la voix peut être envoyée au service de reconnaissance (Google) pour transcription — indiqué dans l'espace parent.
 
 **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
+
+## ADR-013 — Ordre du plus simple au plus difficile, leçons de 4 mots au plus, images parlantes
+
+**Décision** (15/12/2026, retour de Mario après la première leçon d'Alessia : « good morning, good night, c'est trop compliqué pour commencer » ; « merci avec des fleurs, un enfant de 3 ans ne peut pas associer ») :
+- 25 îles réordonnées : Hello! (Hello, Bye-bye, Yes, No, Thank you) → couleurs (primaires d'abord) → chiffres → animaux → fruits → famille… → les phrases (« What's your name? ») en dernier ; « Good morning / Good night » passent dans « Day and night », « Please / Sorry / You're welcome / Goodbye » dans une île « Magic words » plus loin ;
+- leçons de 4 mots au plus (66 leçons) ;
+- chaque image doit MONTRER le mot à un enfant de 3-4 ans : planche de contrôle de toutes les images revue ; corrigées : Thank you = cadeau + sourire, Please = mains tendues + biscuit, Hello = sourire + main qui salue, Bye-bye = main + porte, milk = vache + verre ; mots impossibles à montrer remplacés (tummy → teeth, table → sofa, towel → television) ; mots qui se ressemblent en image (mummy / sister) jamais dans la même leçon.
+
+**Règle** : avant d'ajouter un mot, vérifie que son image se comprend SANS le mot écrit ; sinon, choisis un autre mot.
+
+**NE PAS REVENIR SUR CE CHOIX sans validation humaine.**

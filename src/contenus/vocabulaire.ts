@@ -2,8 +2,9 @@
  * vocabulaire.ts — Les îles (catégories) et les leçons, tirées de contenus/vocabulaire-decouverte.json.
  *
  * RÈGLES :
- * - une île = une catégorie, dans l'ordre du fichier (politesse d'abord, comme demandé par Mario) ;
- * - une leçon = 3 à 5 mots ; une catégorie longue est coupée en leçons de taille égale ;
+ * - une île = une catégorie, dans l'ordre du fichier : du plus simple (Hello, Yes, No, couleurs, chiffres) au plus
+ *   difficile (phrases « What's your name? » en dernier) — ordre revu le 15/12/2026 à la demande de Mario ;
+ * - une leçon = 2 à 4 mots (4 au plus : des enfants de 4 ans retiennent mal davantage d'un coup) ; une catégorie longue est coupée en leçons de taille égale ;
  * - l'identifiant d'une leçon est « <catégorie>-<numéro> » (ex. politesse-1) : il sert dans les adresses
  *   et dans les progrès enregistrés. NE CHANGE PAS ces identifiants sans migrer les progrès.
  * - l'identifiant d'un mot est son texte anglais : il sert dans les progrès (mots réussis / ratés).
@@ -36,6 +37,7 @@ export interface Ile {
 
 const TITRES_EN: Record<string, [string, string, string]> = {
   politesse: ["Hello!", "#FF9F6B", "👋"],
+  politesse2: ["Magic words", "#FF8A65", "✨"],
   presentation: ["Me!", "#F58FB5", "🙋"],
   couleurs: ["Colours", "#A77BE0", "🎨"],
   chiffres: ["Numbers", "#5BA8F0", "🔢"],
@@ -61,7 +63,7 @@ const TITRES_EN: Record<string, [string, string, string]> = {
   verbes: ["Let's move!", "#66BB6A", "🏃"],
 };
 
-function decouper<T>(liste: T[], max = 5): T[][] {
+function decouper<T>(liste: T[], max = 4): T[][] {
   const n = Math.ceil(liste.length / max);
   const taille = Math.ceil(liste.length / n);
   const morceaux: T[][] = [];

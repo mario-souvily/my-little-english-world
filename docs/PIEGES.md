@@ -63,3 +63,8 @@
 - Chrome récent expose `SpeechRecognition` sans préfixe : un test qui ne simule que `webkitSpeechRecognition` utilise le vrai service et échoue. Simule les deux.
 - Ne rends pas `prononciation.ts` plus sévère sans essai réel avec les enfants (tests : `npx tsx tests/prononciation.test.ts`).
 - La permission RECORD_AUDIO et la déclaration `RecognitionService` viennent du manifeste du plugin (fusion automatique au build).
+
+## Images (ADR-013)
+
+- Après toute modification d'images, fabrique une planche de contrôle (toutes les images avec leur mot) et regarde-la entière : c'est ainsi qu'ont été repérés « merci = fleurs », « towel = panier », « tummy = femme enceinte ».
+- Identifiants des leçons recalculés le 15/12/2026 (leçons de 4 mots) : les étoiles déjà gagnées restent sur « politesse-1 », etc., même si les mots de la leçon ont changé.
