@@ -51,7 +51,7 @@ export function lireCompagnon(enfant: string): ChoixCompagnon {
   const valide = c && ANIMAUX.some((a) => a.cle === c.animal) && COULEURS.some((x) => x.cle === c.couleur);
   return valide ? c : (enfantDe(enfant)?.compagnon ?? { animal: "cat", couleur: "pink" });
 }
-export const ecrireCompagnon = (enfant: string, choix: ChoixCompagnon) => ecrire(`mlew.compagnon.${enfant}`, choix);
+export const ecrireCompagnon = (enfant: string, choix: ChoixCompagnon) => ecrire(`mlew.compagnon.${enfant}`, { animal: choix.animal, couleur: choix.couleur, maj: Date.now() });
 
 /* ---------- Progrès ---------- */
 
@@ -62,6 +62,8 @@ export interface Progres {
   mots: Record<string, { ok: number; ko: number }>;
   /** jours où l'enfant a joué (AAAA-MM-JJ), pour la série de jours */
   jours: string[];
+  /** date (ms) de la dernière remise à zéro par un parent : les progrès plus anciens venant du partage sont ignorés */
+  remiseAZero?: number;
 }
 const PROGRES_VIDE: Progres = { lecons: {}, mots: {}, jours: [] };
 
@@ -90,7 +92,8 @@ export function enregistrerPartie(enfant: string, resultats: { mot: string; ok: 
   ecrire(`mlew.progres.${enfant}`, p);
 }
 
-export const effacerProgres = (enfant: string) => ecrire(`mlew.progres.${enfant}`, null);
+/** Remise à zéro : on garde la date de remise à zéro pour que le partage ne ramène pas les anciens progrès. */
+export const effacerProgres = (enfant: string) => ecrire(`mlew.progres.${enfant}`, { ...PROGRES_VIDE, remiseAZero: Date.now() });
 
 /* ---------- Réglages ---------- */
 
@@ -102,7 +105,7 @@ export function lireReglagesEnfant(enfant: string): ReglagesEnfant {
   const niveau = r?.niveau === "petit" || r?.niveau === "grand" ? r.niveau : (enfantDe(enfant)?.niveau ?? "petit");
   return { niveau };
 }
-export const ecrireReglagesEnfant = (enfant: string, r: ReglagesEnfant) => ecrire(`mlew.reglages.${enfant}`, r);
+export const ecrireReglagesEnfant = (enfant: string, r: ReglagesEnfant) => ecrire(`mlew.reglages.${enfant}`, { ...r, maj: Date.now() });
 
 export interface ReglagesCommuns {
   /** dire aussi le mot en français pendant la découverte */
@@ -112,4 +115,35 @@ export function lireReglagesCommuns(): ReglagesCommuns {
   const r = lire<ReglagesCommuns>("mlew.reglages");
   return { direFrancais: r?.direFrancais ?? true };
 }
-export const ecrireReglagesCommuns = (r: ReglagesCommuns) => ecrire("mlew.reglages", r);
+export const ecrireReglagesCommuns = (r: ReglagesCommuns) => ecrire("mlew.reglages", { ...r, maj: Date.now() });
+
+/* ---------- Instantané (pour le partage entre appareils, voir partage.ts) ---------- */
+
+/** Toutes les données de l'appareil, telles qu'enregistrées (avec leurs dates `maj`). */
+export interface Instantane {
+  version: 1;
+  enfants: Record<string, { compagnon: unknown; progres: Progres | null; reglages: unknown }>;
+  reglages: unknown;
+}
+
+export function instantane(enfants: string[]): Instantane {
+  return {
+    version: 1,
+    enfants: Object.fromEntries(
+      enfants.map((e) => [e, { compagnon: lire(`mlew.compagnon.${e}`), progres: lire<Progres>(`mlew.progres.${e}`), reglages: lire(`mlew.reglages.${e}`) }]),
+    ),
+    reglages: lire("mlew.reglages"),
+  };
+}
+
+/** Écrit un instantané fusionné sur l'appareil (sans redéclencher le partage, voir partage.ts). */
+export function appliquerInstantane(inst: Instantane): void {
+  for (const [e, d] of Object.entries(inst.enfants)) {
+    ecrire(`mlew.compagnon.${e}`, d.compagnon ?? null);
+    ecrire(`mlew.progres.${e}`, d.progres ?? null);
+    ecrire(`mlew.reglages.${e}`, d.reglages ?? null);
+  }
+  ecrire("mlew.reglages", inst.reglages ?? null);
+}
+
+export const EVENEMENT_CHANGEMENT = EVENEMENT;

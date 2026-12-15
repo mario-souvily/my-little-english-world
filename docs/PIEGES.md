@@ -34,3 +34,11 @@
 - Saisons « par mois » (décembre = hiver), pas astronomiques : c'est ce qu'on apprend aux enfants.
 - body a un padding `env(safe-area-inset-*)` : l'APK s'affiche sous la barre d'état (Android 15+).
 - Barrière parent = multiplication : empêche un enfant d'entrer par hasard, ce n'est pas une protection contre un adulte.
+
+## Partage (ADR-008)
+
+- `config-partage.ts` ne contient QUE la clé publique « publishable ». Jamais la clé secrète ni service_role.
+- Pendant `appliquerInstantane`, `ignorerEvenements` empêche la boucle « j'écris → ça déclenche un partage → j'écris… ». Ne le retire pas.
+- Une remise à zéro écrit `remiseAZero` (date) : sans elle, le partage ramènerait les anciens progrès depuis l'autre appareil.
+- Le PC (http://localhost:3333) et l'APK sont deux « appareils » différents : chacun doit être relié avec le code famille.
+- Tests : `tests/fusion.test.ts` (npx tsx) et `tests/partage-deux-appareils.py` (Playwright, base simulée).

@@ -17,6 +17,7 @@ import {
   ecrireReglagesCommuns, ecrireReglagesEnfant, effacerProgres, lireCompagnon, lireProgres, lireReglagesCommuns, lireReglagesEnfant, surChangement,
 } from "@/donnees/stockage";
 import { hexDe } from "@/metier/compagnons";
+import { SectionPartage } from "@/composants/SectionPartage";
 import { direSuite } from "@/metier/voix";
 
 function Barriere({ onOk }: { onOk: () => void }) {
@@ -112,6 +113,7 @@ export function EspaceParent() {
       {ouvert && (
         <>
           {ENFANTS.map((e) => <FicheEnfant key={e.cle} cle={e.cle} prenom={e.prenom} />)}
+          <SectionPartage />
           <section className="w-full bg-white rounded-[30px] p-5 flex flex-col gap-3 shadow-[0_6px_0_#CFE3F5]">
             <h2 className="titre text-[22px]">Réglages</h2>
             <label className="flex items-center gap-3 text-[16px] font-bold">
@@ -123,7 +125,7 @@ export function EspaceParent() {
             </button>
             <p className="text-[14px] text-[#3D5A78]">
               Pas de son sur le téléphone ? Réglages Android → Accessibilité → Synthèse vocale : choisis « Services vocaux Google » et installe la voix anglaise (Royaume-Uni).
-              Les progrès sont enregistrés sur cet appareil uniquement (téléphone et PC séparés pour l&apos;instant).
+              Les progrès sont enregistrés sur cet appareil ; pour les retrouver sur un autre appareil, utilise « Partager entre appareils ».
             </p>
           </section>
         </>

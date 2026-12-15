@@ -87,3 +87,26 @@ créé en phase 3.
 **Conséquences** : progrès séparés entre téléphone et PC jusqu'à Supabase ; la qualité de la voix dépend du moteur installé sur le téléphone.
 
 **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
+
+## ADR-008 — Partage entre appareils : code famille + Supabase, sans compte
+
+**Décision** (15/12/2026, demande de Mario : « il faut partager la progression ») :
+- un « code famille » (24 caractères aléatoires) créé dans l'espace parent du premier appareil, tapé sur les autres ;
+- base Supabase en Europe : une table `mlew_familles` FERMÉE (RLS sans règle), accessible seulement par
+  `mlew_lire(code)` et `mlew_ecrire(code, données)` ; la base ne garde que l'empreinte SHA-256 du code
+  (`supabase/migrations/001_partage_famille.sql`) ;
+- synchronisation à l'ouverture, au retour sur l'appli, et 3 s après chaque changement ; fusion sans perte
+  (`src/donnees/fusion.ts`) : plus récent pour compagnon/réglages, meilleur score et union pour les progrès ;
+- appel direct de l'API REST (fetch) : pas de bibliothèque supabase-js à embarquer.
+
+**Alternatives écartées** : comptes Supabase Auth avec e-mail (donnée personnelle de plus, mot de passe à gérer
+par des enfants) ; accès direct à la table avec RLS par code (le code circulerait en clair dans les filtres
+d'URL et les journaux) ; base sur le Windows Server de Mario (à ouvrir sur Internet).
+
+**Limites connues** : compteurs de réponses fusionnés par maximum (pas exactement la somme) ; quiconque a le
+code voit les progrès (prénoms + progrès seulement).
+
+**État au 15/12/2026** : code prêt et testé avec une base simulée ; `config-partage.ts` vide tant que le projet
+Supabase n'est pas créé (création à faire valider par Mario).
+
+**NE PAS REVENIR SUR CE CHOIX sans validation humaine.**

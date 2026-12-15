@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Baloo_2, Nunito } from "next/font/google";
 import "./globals.css";
+import { Partage } from "@/composants/Partage";
 
 // Polices embarquées dans l'appli au moment du build (pas de chargement en ligne : l'APK marche hors réseau).
 const baloo = Baloo_2({ variable: "--font-titre", subsets: ["latin"], weight: ["600", "800"] });
@@ -16,7 +17,10 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, maxi
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fr" className={`${baloo.variable} ${nunito.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <Partage />
+        {children}
+      </body>
     </html>
   );
 }
