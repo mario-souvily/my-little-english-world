@@ -1,0 +1,697 @@
+{
+ "version": 1,
+ "niveau": "decouverte",
+ "note": "Vocabulaire du niveau Découverte (3-6 ans), dans l'ordre des leçons. Importé en base par un script (phase 4). Les leçons font 5 à 8 mots : une catégorie longue est découpée en plusieurs leçons.",
+ "categories": [
+  {
+   "ordre": 1,
+   "cle": "politesse",
+   "titre": "Dire bonjour",
+   "mots": [
+    {
+     "en": "Hello!",
+     "fr": "Bonjour !"
+    },
+    {
+     "en": "Goodbye!",
+     "fr": "Au revoir !"
+    },
+    {
+     "en": "Please",
+     "fr": "S'il te plaît"
+    },
+    {
+     "en": "Thank you!",
+     "fr": "Merci !"
+    },
+    {
+     "en": "You're welcome!",
+     "fr": "De rien !"
+    },
+    {
+     "en": "Yes",
+     "fr": "Oui"
+    },
+    {
+     "en": "No",
+     "fr": "Non"
+    },
+    {
+     "en": "Sorry",
+     "fr": "Pardon"
+    },
+    {
+     "en": "Good morning!",
+     "fr": "Bonjour ! (le matin)"
+    },
+    {
+     "en": "Good night!",
+     "fr": "Bonne nuit !"
+    }
+   ]
+  },
+  {
+   "ordre": 2,
+   "cle": "presentation",
+   "titre": "Se présenter",
+   "mots": [
+    {
+     "en": "My name is…",
+     "fr": "Je m'appelle…"
+    },
+    {
+     "en": "What's your name?",
+     "fr": "Comment tu t'appelles ?"
+    },
+    {
+     "en": "I am four.",
+     "fr": "J'ai quatre ans."
+    },
+    {
+     "en": "How old are you?",
+     "fr": "Quel âge as-tu ?"
+    },
+    {
+     "en": "How are you?",
+     "fr": "Comment ça va ?"
+    },
+    {
+     "en": "I'm fine!",
+     "fr": "Ça va bien !"
+    }
+   ]
+  },
+  {
+   "ordre": 3,
+   "cle": "couleurs",
+   "titre": "Les couleurs",
+   "mots": [
+    {
+     "en": "pink",
+     "fr": "rose"
+    },
+    {
+     "en": "purple",
+     "fr": "violet"
+    },
+    {
+     "en": "green",
+     "fr": "vert"
+    },
+    {
+     "en": "blue",
+     "fr": "bleu"
+    },
+    {
+     "en": "yellow",
+     "fr": "jaune"
+    },
+    {
+     "en": "red",
+     "fr": "rouge"
+    },
+    {
+     "en": "orange",
+     "fr": "orange"
+    },
+    {
+     "en": "white",
+     "fr": "blanc"
+    },
+    {
+     "en": "black",
+     "fr": "noir"
+    },
+    {
+     "en": "brown",
+     "fr": "marron"
+    },
+    {
+     "en": "grey",
+     "fr": "gris"
+    }
+   ]
+  },
+  {
+   "ordre": 4,
+   "cle": "chiffres",
+   "titre": "Les chiffres de 1 à 10",
+   "mots": [
+    {
+     "en": "one",
+     "fr": "un"
+    },
+    {
+     "en": "two",
+     "fr": "deux"
+    },
+    {
+     "en": "three",
+     "fr": "trois"
+    },
+    {
+     "en": "four",
+     "fr": "quatre"
+    },
+    {
+     "en": "five",
+     "fr": "cinq"
+    },
+    {
+     "en": "six",
+     "fr": "six"
+    },
+    {
+     "en": "seven",
+     "fr": "sept"
+    },
+    {
+     "en": "eight",
+     "fr": "huit"
+    },
+    {
+     "en": "nine",
+     "fr": "neuf"
+    },
+    {
+     "en": "ten",
+     "fr": "dix"
+    }
+   ]
+  },
+  {
+   "ordre": 5,
+   "cle": "animaux",
+   "titre": "Les animaux",
+   "mots": [
+    {
+     "en": "cat",
+     "fr": "chat"
+    },
+    {
+     "en": "dog",
+     "fr": "chien"
+    },
+    {
+     "en": "rabbit",
+     "fr": "lapin"
+    },
+    {
+     "en": "unicorn",
+     "fr": "licorne"
+    },
+    {
+     "en": "wolf",
+     "fr": "loup"
+    },
+    {
+     "en": "fish",
+     "fr": "poisson"
+    },
+    {
+     "en": "bee",
+     "fr": "abeille"
+    },
+    {
+     "en": "butterfly",
+     "fr": "papillon"
+    },
+    {
+     "en": "turtle",
+     "fr": "tortue"
+    },
+    {
+     "en": "bird",
+     "fr": "oiseau"
+    },
+    {
+     "en": "horse",
+     "fr": "cheval"
+    },
+    {
+     "en": "cow",
+     "fr": "vache"
+    },
+    {
+     "en": "duck",
+     "fr": "canard"
+    },
+    {
+     "en": "mouse",
+     "fr": "souris"
+    }
+   ]
+  },
+  {
+   "ordre": 6,
+   "cle": "repas",
+   "titre": "À table",
+   "mots": [
+    {
+     "en": "bread",
+     "fr": "pain"
+    },
+    {
+     "en": "water",
+     "fr": "eau"
+    },
+    {
+     "en": "milk",
+     "fr": "lait"
+    },
+    {
+     "en": "apple",
+     "fr": "pomme"
+    },
+    {
+     "en": "banana",
+     "fr": "banane"
+    },
+    {
+     "en": "cheese",
+     "fr": "fromage"
+    },
+    {
+     "en": "egg",
+     "fr": "œuf"
+    },
+    {
+     "en": "cake",
+     "fr": "gâteau"
+    },
+    {
+     "en": "spoon",
+     "fr": "cuillère"
+    },
+    {
+     "en": "fork",
+     "fr": "fourchette"
+    },
+    {
+     "en": "knife",
+     "fr": "couteau"
+    },
+    {
+     "en": "plate",
+     "fr": "assiette"
+    },
+    {
+     "en": "cup",
+     "fr": "tasse"
+    },
+    {
+     "en": "glass",
+     "fr": "verre"
+    },
+    {
+     "en": "bowl",
+     "fr": "bol"
+    },
+    {
+     "en": "breakfast",
+     "fr": "petit-déjeuner"
+    },
+    {
+     "en": "lunch",
+     "fr": "déjeuner"
+    },
+    {
+     "en": "dinner",
+     "fr": "dîner"
+    }
+   ]
+  },
+  {
+   "ordre": 7,
+   "cle": "maison",
+   "titre": "À la maison",
+   "mots": [
+    {
+     "en": "house",
+     "fr": "maison"
+    },
+    {
+     "en": "door",
+     "fr": "porte"
+    },
+    {
+     "en": "window",
+     "fr": "fenêtre"
+    },
+    {
+     "en": "table",
+     "fr": "table"
+    },
+    {
+     "en": "chair",
+     "fr": "chaise"
+    },
+    {
+     "en": "bed",
+     "fr": "lit"
+    },
+    {
+     "en": "lamp",
+     "fr": "lampe"
+    },
+    {
+     "en": "bath",
+     "fr": "bain"
+    },
+    {
+     "en": "toothbrush",
+     "fr": "brosse à dents"
+    },
+    {
+     "en": "towel",
+     "fr": "serviette"
+    },
+    {
+     "en": "key",
+     "fr": "clé"
+    },
+    {
+     "en": "clock",
+     "fr": "horloge"
+    }
+   ]
+  },
+  {
+   "ordre": 8,
+   "cle": "objets",
+   "titre": "Mes objets",
+   "mots": [
+    {
+     "en": "bag",
+     "fr": "sac"
+    },
+    {
+     "en": "ball",
+     "fr": "ballon"
+    },
+    {
+     "en": "book",
+     "fr": "livre"
+    },
+    {
+     "en": "doll",
+     "fr": "poupée"
+    },
+    {
+     "en": "pencil",
+     "fr": "crayon"
+    },
+    {
+     "en": "teddy bear",
+     "fr": "nounours"
+    },
+    {
+     "en": "car",
+     "fr": "voiture"
+    },
+    {
+     "en": "phone",
+     "fr": "téléphone"
+    },
+    {
+     "en": "box",
+     "fr": "boîte"
+    },
+    {
+     "en": "hat",
+     "fr": "chapeau"
+    },
+    {
+     "en": "shoes",
+     "fr": "chaussures"
+    },
+    {
+     "en": "coat",
+     "fr": "manteau"
+    }
+   ]
+  },
+  {
+   "ordre": 9,
+   "cle": "corps",
+   "titre": "Mon corps",
+   "mots": [
+    {
+     "en": "head",
+     "fr": "tête"
+    },
+    {
+     "en": "eyes",
+     "fr": "yeux"
+    },
+    {
+     "en": "nose",
+     "fr": "nez"
+    },
+    {
+     "en": "mouth",
+     "fr": "bouche"
+    },
+    {
+     "en": "ears",
+     "fr": "oreilles"
+    },
+    {
+     "en": "hair",
+     "fr": "cheveux"
+    },
+    {
+     "en": "hands",
+     "fr": "mains"
+    },
+    {
+     "en": "fingers",
+     "fr": "doigts"
+    },
+    {
+     "en": "arms",
+     "fr": "bras"
+    },
+    {
+     "en": "legs",
+     "fr": "jambes"
+    },
+    {
+     "en": "feet",
+     "fr": "pieds"
+    },
+    {
+     "en": "tummy",
+     "fr": "ventre"
+    }
+   ]
+  },
+  {
+   "ordre": 10,
+   "cle": "famille",
+   "titre": "Ma famille",
+   "mots": [
+    {
+     "en": "mummy",
+     "fr": "maman"
+    },
+    {
+     "en": "daddy",
+     "fr": "papa"
+    },
+    {
+     "en": "sister",
+     "fr": "sœur"
+    },
+    {
+     "en": "brother",
+     "fr": "frère"
+    },
+    {
+     "en": "baby",
+     "fr": "bébé"
+    },
+    {
+     "en": "grandma",
+     "fr": "mamie"
+    },
+    {
+     "en": "grandpa",
+     "fr": "papi"
+    },
+    {
+     "en": "family",
+     "fr": "famille"
+    },
+    {
+     "en": "friend",
+     "fr": "ami / amie"
+    }
+   ]
+  },
+  {
+   "ordre": 11,
+   "cle": "temps",
+   "titre": "Le jour et la nuit",
+   "mots": [
+    {
+     "en": "day",
+     "fr": "jour"
+    },
+    {
+     "en": "night",
+     "fr": "nuit"
+    },
+    {
+     "en": "morning",
+     "fr": "matin"
+    },
+    {
+     "en": "sun",
+     "fr": "soleil"
+    },
+    {
+     "en": "moon",
+     "fr": "lune"
+    },
+    {
+     "en": "star",
+     "fr": "étoile"
+    },
+    {
+     "en": "today",
+     "fr": "aujourd'hui"
+    },
+    {
+     "en": "tomorrow",
+     "fr": "demain"
+    },
+    {
+     "en": "yesterday",
+     "fr": "hier"
+    }
+   ]
+  },
+  {
+   "ordre": 12,
+   "cle": "meteo",
+   "titre": "La météo",
+   "mots": [
+    {
+     "en": "sunny",
+     "fr": "ensoleillé"
+    },
+    {
+     "en": "rainy",
+     "fr": "pluvieux"
+    },
+    {
+     "en": "cloudy",
+     "fr": "nuageux"
+    },
+    {
+     "en": "snowy",
+     "fr": "neigeux"
+    },
+    {
+     "en": "windy",
+     "fr": "venteux"
+    },
+    {
+     "en": "hot",
+     "fr": "chaud"
+    },
+    {
+     "en": "cold",
+     "fr": "froid"
+    },
+    {
+     "en": "rainbow",
+     "fr": "arc-en-ciel"
+    }
+   ]
+  },
+  {
+   "ordre": 13,
+   "cle": "emotions",
+   "titre": "Mes émotions",
+   "mots": [
+    {
+     "en": "happy",
+     "fr": "content"
+    },
+    {
+     "en": "sad",
+     "fr": "triste"
+    },
+    {
+     "en": "angry",
+     "fr": "fâché"
+    },
+    {
+     "en": "scared",
+     "fr": "peur"
+    },
+    {
+     "en": "tired",
+     "fr": "fatigué"
+    },
+    {
+     "en": "hungry",
+     "fr": "faim"
+    },
+    {
+     "en": "thirsty",
+     "fr": "soif"
+    }
+   ]
+  },
+  {
+   "ordre": 14,
+   "cle": "verbes",
+   "titre": "Ce que je fais",
+   "mots": [
+    {
+     "en": "eat",
+     "fr": "manger"
+    },
+    {
+     "en": "drink",
+     "fr": "boire"
+    },
+    {
+     "en": "sleep",
+     "fr": "dormir"
+    },
+    {
+     "en": "play",
+     "fr": "jouer"
+    },
+    {
+     "en": "wash my hands",
+     "fr": "me laver les mains"
+    },
+    {
+     "en": "brush my teeth",
+     "fr": "me brosser les dents"
+    },
+    {
+     "en": "go to school",
+     "fr": "aller à l'école"
+    },
+    {
+     "en": "run",
+     "fr": "courir"
+    },
+    {
+     "en": "jump",
+     "fr": "sauter"
+    },
+    {
+     "en": "sing",
+     "fr": "chanter"
+    }
+   ]
+  }
+ ]
+}
