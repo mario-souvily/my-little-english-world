@@ -52,3 +52,23 @@ créé en phase 3.
 **Limites connues** : projet gratuit mis en pause après une semaine sans activité ; pas de sauvegarde automatique (export hebdomadaire prévu).
 
 **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
+
+## ADR-005 — Compagnons : dessins originaux uniquement
+
+**Décision** : les compagnons (chat, chien, lapin, licorne, loup, poisson, abeille, papillon, tortue × rose, violet, vert, bleu, jaune) sont des dessins SVG faits pour l'appli (`src/composants/Compagnon.tsx`).
+
+**Alternatives écartées** : personnages existants demandés (« Mini », « Elsa ») — ce sont des personnages protégés de Disney ; images trouvées sur Internet — droits inconnus.
+
+**NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
+
+## ADR-006 — Choix du compagnon enregistré sur l'appareil, en attendant Supabase
+
+**Décision** : chaque enfant choisit son compagnon dans l'appli ; le choix est enregistré sur l'appareil (localStorage, `src/donnees/stockage.ts`) et l'accueil se met à jour tout de suite (évènement `mlew-compagnon`). Les deux profils (Alessia, Eléanor) sont fixés dans `src/donnees/enfants.ts`.
+
+**Pourquoi** : Mario veut que ses filles choisissent elles-mêmes, sans attendre la phase 3 (base de données). Aucun compte ni réseau n'est nécessaire.
+
+**Limite connue** : le choix fait sur le téléphone n'apparaît pas sur le PC tant que Supabase n'est pas branché (phase 3). Désinstaller l'APK efface le choix.
+
+**Évolution prévue** : en phase 3, `stockage.ts` envoie aussi le choix vers Supabase ; les écrans ne changent pas. `enfants.ts` disparaît au profit de l'espace parent.
+
+**NE PAS REVENIR SUR CE CHOIX sans validation humaine.**

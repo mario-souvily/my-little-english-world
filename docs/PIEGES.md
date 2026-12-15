@@ -15,3 +15,11 @@
 
 - Next.js 16 a des changements de rupture : lis `node_modules/next/dist/docs/` avant d'écrire du code (voir AGENTS.md).
 - `next dev` réécrit le bloc Next.js d'AGENTS.md : commite-le tel quel.
+
+## Écrans enfant (v0.2)
+
+- Les pages `/compagnon/[enfant]/` et `/enfant/[enfant]/` sont générées au build pour chaque enfant de `enfants.ts` (`generateStaticParams`, `dynamicParams = false`). Ajouter un enfant = l'ajouter dans `enfants.ts` puis reconstruire.
+- Le stockage n'existe pas pendant le build : lis-le uniquement dans `useEffect`. Le premier affichage montre « ? » une fraction de seconde : c'est voulu.
+- `voix.ts` utilise la synthèse vocale du navigateur ; la WebView Android ne l'a souvent pas : le téléphone peut rester muet. Ce n'est pas un bug ; les vrais sons arrivent en phase 4.
+- Le bouton « Let's play! » est volontairement désactivé : les leçons ne sont pas encore construites. Ne le branche pas sur un écran factice.
+- Polices Baloo 2 et Nunito : `next/font/google` les télécharge AU BUILD et les embarque ; l'appli n'appelle pas Google à l'exécution.
