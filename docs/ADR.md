@@ -180,3 +180,13 @@ Supabase n'est pas créé (création à faire valider par Mario).
 **Limite** : les comptines sont DITES, pas chantées. Évolution possible : déposer de vrais enregistrements libres ou faits maison dans `public/` et les jouer à la place de la voix.
 
 **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
+
+## ADR-016 — Dans Clara : la même appli, servie sous /anglais, en mode enfant
+
+**Décision** (15/12/2026) : Clara sert une copie de l'export statique construite avec `NEXT_PUBLIC_BASE=/anglais` (`npm run build:clara`), rangée dans `clara/web/public/anglais/`, et l'ouvre plein écran dans un cadre (voir ADR-074 de Clara). Chaque version publie aussi `my-little-english-world-clara-N.zip` : pour mettre à jour, remplace le contenu de `clara/web/public/anglais/` puis `npm run build` dans Clara.
+
+**Alternatives écartées** : réécrire l'appli en plaque React dans Clara (deux codes à maintenir) ; pointer Clara vers une adresse en ligne (pas encore d'hébergement, et dépendance à Internet).
+
+**Conséquence** : Clara (http://localhost:8787) est un « appareil » de plus : ses progrès sont séparés tant que le partage n'est pas branché.
+
+**NE PAS REVENIR SUR CE CHOIX sans validation humaine.**

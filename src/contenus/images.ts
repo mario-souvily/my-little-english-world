@@ -74,7 +74,7 @@ export function imageDe(en: string, categorie?: string, avec3d = true): Image {
   if (cle in CHIFFRES) return { type: "chiffre", valeur: CHIFFRES[cle] };
   // Image 3D réaliste fabriquée par scripts/images/generer_images.py (ADR-009), si elle existe.
   const fichier = categorie && avec3d ? IMAGES_3D[`${categorie}|${cle}`] : undefined;
-  if (fichier) return { type: "fichier", valeur: `/images/mots/${fichier}` };
+  if (fichier) return { type: "fichier", valeur: `${process.env.NEXT_PUBLIC_BASE ?? ""}/images/mots/${fichier}` };
   const special = categorie ? PAR_CATEGORIE[categorie]?.[cle] : undefined;
   if (special) return { type: "emoji", valeur: special };
   if (cle in ANIMAUX_DESSINES) return { type: "animal", valeur: ANIMAUX_DESSINES[cle][0], couleur: ANIMAUX_DESSINES[cle][1] };

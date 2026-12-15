@@ -8,6 +8,8 @@ import type { NextConfig } from "next";
  */
 const nextConfig: NextConfig = {
   output: "export",
+  // Sous-dossier d'hébergement (ADR-016) : vide pour l'APK et le PC ; « /anglais » pour la copie servie par Clara.
+  basePath: process.env.NEXT_PUBLIC_BASE || undefined,
   trailingSlash: true, // /calendrier/index.html : Capacitor sert des fichiers, pas des routes
   images: { unoptimized: true }, // pas d'optimiseur d'images sans serveur
   turbopack: {
