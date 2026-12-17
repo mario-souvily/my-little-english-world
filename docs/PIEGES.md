@@ -74,3 +74,11 @@
 - N'ajoute que des textes du domaine public (avant 1929, date sûre) ou écrits pour l'appli.
 - Chaque image d'une page doit exister pour le couple (mot, catégorie) : vérifie avec un script qui parcourt HISTOIRES (sinon ⭐ s'affiche).
 - `lire()` attend la fin de l'air avant la voix ; le drapeau `quitte` empêche une page quittée de parler.
+
+## Voix (ADR-017)
+
+- Ne repasse pas `direSuite` à un appel par morceau : la voix Android redevient saccadée. `regrouper` colle les morceaux voisins de même langue.
+- Ne remets pas de pitch différent de 1 : certains moteurs Android déforment le son.
+- Ne remets pas de micro pour juger la prononciation des enfants : la reconnaissance vocale ne comprend pas les voix de 4-6 ans (essai réel du 17/12/2026).
+- Le champ `oral` des progrès est obsolète mais doit rester dans le type : d'anciennes données et le partage peuvent encore le contenir.
+- Voix encore hachée sur un téléphone : la voix anglaise n'est sans doute pas installée hors ligne. Réglages Android → Synthèse vocale → Services vocaux Google → installer « Anglais (Royaume-Uni) ».

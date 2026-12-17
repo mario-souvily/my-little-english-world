@@ -41,14 +41,8 @@ export const CONSIGNES = {
   rate: { fr: "Essaie encore !", en: "Try again!" },
   bravo: { fr: "Bravo !", en: "Great job!" },
   revision: { fr: "On révise les mots que tu connais.", en: "Let's play again!" },
-  micro: { fr: "Touche le micro, et dis le mot en anglais.", en: "Your turn! Say it!" },
-  bienDit: { fr: "Super, c'est bien dit !", en: "Well done!" },
-  presque: { fr: "Presque ! Écoute encore, et réessaie.", en: "Almost! Listen and try again." },
-  continuer: { fr: "Ce n'est pas grave ! On passe au suivant, et on y reviendra plus tard.", en: "Never mind! We'll try again later." },
-  retour: { fr: "On réessaie ce mot !", en: "Let's try this one again!" },
   geste: { fr: "Fais le geste en disant le mot !", en: "Do the action and say it!" },
   pause: { fr: "Tu as bien travaillé ! C'est assez pour aujourd'hui. À demain !", en: "Well done! That's enough for today. See you tomorrow!" },
-  rienEntendu: { fr: "Je n'ai rien entendu. Parle plus fort !", en: "I can't hear you. Say it louder!" },
 } as const;
 export type CleConsigne = keyof typeof CONSIGNES;
 

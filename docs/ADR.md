@@ -190,3 +190,29 @@ Supabase n'est pas créé (création à faire valider par Mario).
 **Conséquence** : Clara (http://localhost:8787) est un « appareil » de plus : ses progrès sont séparés tant que le partage n'est pas branché.
 
 **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
+
+## ADR-017 — Micro « Say it! » retiré ; voix dite en phrases regroupées (17/12/2026)
+
+**Décision.** Le bouton micro « Say it! » et toute la vérification de prononciation sont retirés (composant
+`DireLeMot`, `metier/ecoute.ts`, `metier/prononciation.ts`, plugin `@capacitor-community/speech-recognition`,
+réglage parent « Vérifier la prononciation »). L'enfant entend le mot et le répète à voix haute, sans être
+jugé. Dans `voix.ts`, `direSuite` regroupe les morceaux voisins de même langue en une seule phrase
+(`regrouper`), et la hauteur de voix (pitch) reste à 1.
+
+**Pourquoi.** Essai réel de Mario le 17/12/2026 : la reconnaissance vocale du téléphone le comprend, lui,
+mais répond presque toujours « je n'ai pas bien compris » à ses filles (4 et 6 ans). Les moteurs de
+reconnaissance sont entraînés sur des voix d'adultes : voix aiguës, mots courts, enfant qui tarde à parler.
+Un enfant corrigé à tort se décourage, ce qui va contre le but (ADR-014). Le bouton répondait aussi mal au
+toucher. La voix était saccadée : chaque morceau était un appel séparé au moteur Android, qui rechargeait
+sa voix à chaque changement.
+
+**Rejeté.**
+- *Écoute automatique sans bouton.* Même moteur, même échec sur les voix d'enfants.
+- *Seuil de tolérance plus bas.* Le moteur ne renvoie souvent AUCUN texte : il n'y a rien à comparer.
+- *Moteur dédié aux enfants.* Payant ou hors ligne lourd ; à rouvrir seulement si un moteur gratuit fiable
+  pour les voix d'enfants existe.
+
+Remplace l'ADR-012 et la partie « mot raté au micro qui revient plus tard » de l'ADR-014 (le rappel espacé
+dans les jeux reste). Le champ `oral` des progrès est gardé, obsolète, pour lire les anciennes données.
+
+NE PAS REVENIR SUR CE CHOIX sans validation humaine.

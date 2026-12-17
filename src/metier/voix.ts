@@ -9,6 +9,9 @@
  * Si aucune voix n'est disponible, rien n'est dit, sans erreur : l'écran reste utilisable.
  * `dire()` renvoie une promesse résolue quand la phrase est finie : on peut enchaîner français puis anglais.
  * Un nouvel appel coupe la phrase en cours (l'enfant tape vite).
+ * FLUIDITÉ (ADR-017) : les morceaux consécutifs de même langue sont dits en UNE phrase (`regrouper`).
+ *   Un appel par morceau faisait recharger la voix Android à chaque fois : la parole était saccadée.
+ *   Hauteur (pitch) laissée à 1 : modifiée, certains moteurs Android déforment le son.
  * Plus tard (phase 4) : vrais fichiers sons (Piper, voix britannique) à la place de la synthèse.
  */
 export type Langue = "en" | "fr";
@@ -28,7 +31,7 @@ function estNatif(): boolean {
 async function direNatif(texte: string, langue: Langue, vitesse: number): Promise<void> {
   const { TextToSpeech } = await import("@capacitor-community/text-to-speech");
   try {
-    await TextToSpeech.speak({ text: texte, lang: CODES[langue], rate: vitesse, pitch: 1.05, volume: 1, category: "playback" });
+    await TextToSpeech.speak({ text: texte, lang: CODES[langue], rate: vitesse, pitch: 1, volume: 1, category: "playback" });
   } catch {
     // Voix britannique absente : on essaie l'anglais américain, puis on abandonne en silence.
     if (langue === "en") await TextToSpeech.speak({ text: texte, lang: "en-US", rate: vitesse, volume: 1, category: "playback" }).catch(() => {});
@@ -41,7 +44,6 @@ function direWeb(texte: string, langue: Langue, vitesse: number): Promise<void> 
     const u = new SpeechSynthesisUtterance(texte);
     u.lang = CODES[langue];
     u.rate = vitesse;
-    u.pitch = 1.05;
     const voix = window.speechSynthesis.getVoices();
     const choisie = voix.find((v) => v.lang === CODES[langue]) ?? voix.find((v) => v.lang.startsWith(langue));
     if (choisie) u.voice = choisie;
@@ -64,11 +66,24 @@ export async function arreter(): Promise<void> {
   }
 }
 
+/** Colle les morceaux voisins de même langue : [["Écoute.","fr"],["Maman","fr"],["Mum","en"]] → 2 phrases. */
+export function regrouper(morceaux: [string, Langue][]): [string, Langue][] {
+  const sortie: [string, Langue][] = [];
+  for (const [texte, langue] of morceaux) {
+    const t = texte.trim();
+    if (!t) continue;
+    const dernier = sortie[sortie.length - 1];
+    if (dernier && dernier[1] === langue) dernier[0] = `${dernier[0]}${/[.!?]$/.test(dernier[0]) ? "" : "."} ${t}`;
+    else sortie.push([t, langue]);
+  }
+  return sortie;
+}
+
 /** Dit une suite de morceaux dans l'ordre, ex. [["bonjour","fr"],["Hello!","en"]]. */
 export async function direSuite(morceaux: [string, Langue][], vitesse = 0.8): Promise<void> {
   await arreter();
   const moi = jeton;
-  for (const [texte, langue] of morceaux) {
+  for (const [texte, langue] of regrouper(morceaux)) {
     if (moi !== jeton) return;
     try {
       if (estNatif()) await direNatif(texte, langue, vitesse);

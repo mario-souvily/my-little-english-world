@@ -62,7 +62,8 @@ export interface Progres {
   mots: Record<string, { ok: number; ko: number }>;
   /** jours où l'enfant a joué (AAAA-MM-JJ), pour la série de jours */
   jours: string[];
-  /** prononciation : pour chaque mot, essais réussis / pas réussis au micro (ecoute.ts, ADR-012) */
+  /** ancienne prononciation au micro (ADR-012, retirée par ADR-017) */
+  /** OBSOLÈTE (micro retiré, ADR-017) : gardé pour lire et fusionner les anciennes données sans erreur. */
   oral?: Record<string, { ok: number; ko: number }>;
   /** leçons terminées aujourd'hui sur cet appareil (pour proposer une pause après 3 : séances courtes, ADR-014) */
   jourLecons?: { date: string; n: number };
@@ -98,25 +99,10 @@ export function enregistrerPartie(enfant: string, resultats: { mot: string; ok: 
 }
 
 /** Remise à zéro : on garde la date de remise à zéro pour que le partage ne ramène pas les anciens progrès. */
-/** Enregistre un essai de prononciation (aucun son n'est gardé : seulement réussi / pas réussi). */
-export function enregistrerOral(enfant: string, mot: string, ok: boolean): void {
-  const p = lireProgres(enfant);
-  const oral = { ...(p.oral ?? {}) };
-  const m = oral[mot] ?? { ok: 0, ko: 0 };
-  oral[mot] = ok ? { ...m, ok: m.ok + 1 } : { ...m, ko: m.ko + 1 };
-  ecrire(`mlew.progres.${enfant}`, { ...p, oral });
-}
-
 /** Nombre de leçons terminées aujourd'hui sur cet appareil. */
 export function leconsAujourdhui(enfant: string): number {
   const p = lireProgres(enfant);
   return p.jourLecons?.date === aujourdhui() ? p.jourLecons.n : 0;
-}
-
-/** Mots déjà appris que l'enfant n'a pas encore réussi à dire au micro (plus d'essais ratés que réussis). */
-export function motsARedire(enfant: string): string[] {
-  const o = lireProgres(enfant).oral ?? {};
-  return Object.entries(o).filter(([, s]) => s.ok === 0 && s.ko > 0).sort((a, b) => b[1].ko - a[1].ko).map(([m]) => m);
 }
 
 export const effacerProgres = (enfant: string) => ecrire(`mlew.progres.${enfant}`, { ...PROGRES_VIDE, remiseAZero: Date.now() });
@@ -136,12 +122,10 @@ export const ecrireReglagesEnfant = (enfant: string, r: ReglagesEnfant) => ecrir
 export interface ReglagesCommuns {
   /** dire aussi le mot en français pendant la découverte */
   direFrancais: boolean;
-  /** proposer le micro « Say it! » pour vérifier la prononciation (ADR-012) */
-  verifierPrononciation: boolean;
 }
 export function lireReglagesCommuns(): ReglagesCommuns {
   const r = lire<ReglagesCommuns>("mlew.reglages");
-  return { direFrancais: r?.direFrancais ?? true, verifierPrononciation: r?.verifierPrononciation ?? true };
+  return { direFrancais: r?.direFrancais ?? true };
 }
 export const ecrireReglagesCommuns = (r: ReglagesCommuns) => ecrire("mlew.reglages", { ...r, maj: Date.now() });
 

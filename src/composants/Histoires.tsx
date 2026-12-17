@@ -2,14 +2,13 @@
 /**
  * Histoires.tsx — Deux écrans (ADR-015) :
  * - ListeHistoires : « Stories and songs », toutes ouvertes dès le début (écouter vient avant savoir dire) ;
- * - LecteurHistoire : une page à la fois — images, air joué (comptines), texte dit, puis micro « Say it! »
+ * - LecteurHistoire : une page à la fois — images, air joué (comptines), texte dit, puis « À toi ! Répète » (sans micro, ADR-017)
  *   si la page a un mot à dire. L'enfant avance avec « Next → » ; rien n'est noté, c'est un moment de plaisir.
  */
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BoutonRetour } from "@/composants/BoutonRetour";
 import { BoutonSon } from "@/composants/BoutonSon";
-import { DireLeMot } from "@/composants/DireLeMot";
 import { ImageMot } from "@/composants/ImageMot";
 import { HISTOIRES, type Histoire, type PageHistoire } from "@/contenus/histoires";
 import { lireProgres, lireReglagesCommuns } from "@/donnees/stockage";
@@ -52,12 +51,10 @@ export function ListeHistoires({ enfant }: { enfant: string }) {
 
 export function LecteurHistoire({ enfant, histoire }: { enfant: string; histoire: Histoire }) {
   const [i, setI] = useState(0);
-  const [micro, setMicro] = useState(false);
   const [mode, setMode] = useState<ModeConsigne>("fr");
   const fin = i >= histoire.pages.length;
   const page: PageHistoire | null = fin ? null : histoire.pages[i];
   useEffect(() => {
-    setMicro(lireReglagesCommuns().verifierPrononciation);
     setMode(modeConsigne(lireProgres(enfant)));
   }, [enfant]);
 
@@ -109,7 +106,7 @@ export function LecteurHistoire({ enfant, histoire }: { enfant: string; histoire
             </span>
             <span className="titre text-[26px] leading-tight text-encre text-center">{page.affiche}</span>
           </button>
-          {micro && page.dire && <DireLeMot key={i} enfant={enfant} mot={page.dire} mode={mode} />}
+          {page.dire && mode !== "en" && <p className="text-[15px] font-bold text-[#5B3A9E] -my-2">À toi ! Répète : « {page.dire} »</p>}
           <div className="flex items-center gap-4 w-full">
             <BoutonSon taille={72} onClick={() => void lire(page, () => false)} etiquette="Réécouter" />
             <button type="button" onClick={() => setI(i + 1)} className="titre flex-1 h-[72px] rounded-full bg-feuille shadow-[0_7px_0_#1C6646] text-white text-[28px] active:translate-y-1 active:shadow-none">
