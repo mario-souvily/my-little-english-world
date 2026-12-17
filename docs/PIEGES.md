@@ -82,3 +82,10 @@
 - Ne remets pas de micro pour juger la prononciation des enfants : la reconnaissance vocale ne comprend pas les voix de 4-6 ans (essai réel du 17/12/2026).
 - Le champ `oral` des progrès est obsolète mais doit rester dans le type : d'anciennes données et le partage peuvent encore le contenir.
 - Voix encore hachée sur un téléphone : la voix anglaise n'est sans doute pas installée hors ligne. Réglages Android → Synthèse vocale → Services vocaux Google → installer « Anglais (Royaume-Uni) ».
+
+## Lecteur d'histoires (ADR-018)
+
+- La lecture continue repose sur `tour` (useRef) : chaque nouvelle lecture (page, pause, retour) incrémente le numéro, et une lecture plus ancienne s'arrête d'elle-même. Ne remplace pas par un simple booléen : deux lectures se chevaucheraient.
+- Le nettoyage de l'effet appelle `arreter()` : sans lui, la voix continue après Pause ou après avoir quitté la page.
+- N'ajoute pas d'air (`notes`) aux lignes de comptine : seulement à l'intro. Les bips entre chaque ligne cassaient le rythme.
+- Une image d'histoire qui n'existe pas donne une étoile ⭐ par défaut : vérifie chaque [mot, catégorie] contre images-3d.ts.

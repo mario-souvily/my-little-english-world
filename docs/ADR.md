@@ -216,3 +216,25 @@ Remplace l'ADR-012 et la partie « mot raté au micro qui revient plus tard » d
 dans les jeux reste). Le champ `oral` des progrès est gardé, obsolète, pour lire les anciennes données.
 
 NE PAS REVENIR SUR CE CHOIX sans validation humaine.
+
+## ADR-018 — Histoires refaites et lecture continue (17/12/2026)
+
+**Décision.** Le lecteur d'histoires lit tout d'une traite, comme un livre audio : chaque page s'affiche
+pendant qu'on l'entend, puis la suivante arrive seule. Boutons : Pause / Play et recommencer. Après une page
+qui a une phrase à répéter (`dire`), un silence de 2,6 s et « À toi ! Répète ! » laissent l'enfant la redire.
+Les histoires sont réécrites en vraies histoires : un héros, un problème, une phrase anglaise répétée
+plusieurs fois, une chute (La très grosse carotte — conte populaire russe du domaine public ; Qui est dans
+la boîte ? ; Le pingouin qui avait froid ; Où est Nounours ?). Les comptines jouent l'air entier UNE fois
+au début, puis les paroles sont dites d'une traite, deux fois (« encore une fois, avec moi »).
+
+**Pourquoi.** Retour de Mario du 17/12/2026 : les histoires étaient « nulles » (une page = un mot, sans
+récit) et il fallait toucher « Next » à chaque bout de phrase. Un enfant de 3-7 ans écoute une histoire sans
+manipuler ; ce qui fait retenir, c'est la répétition d'une même petite phrase dans un récit qui l'amuse.
+Les bips d'air avant chaque ligne de comptine coupaient le rythme.
+
+**Rejeté.**
+- *Garder « Next » à chaque page.* C'est ce qui rendait la lecture pénible.
+- *Faire chanter la voix du téléphone.* Elle ne sait pas chanter ; de vrais enregistrements viendront avec
+  les voix enregistrées (phase 4).
+
+NE PAS REVENIR SUR CE CHOIX sans validation humaine.

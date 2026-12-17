@@ -2,16 +2,18 @@
 /**
  * Histoires.tsx — Deux écrans (ADR-015) :
  * - ListeHistoires : « Stories and songs », toutes ouvertes dès le début (écouter vient avant savoir dire) ;
- * - LecteurHistoire : une page à la fois — images, air joué (comptines), texte dit, puis « À toi ! Répète » (sans micro, ADR-017)
- *   si la page a un mot à dire. L'enfant avance avec « Next → » ; rien n'est noté, c'est un moment de plaisir.
+ * - LecteurHistoire : lecture CONTINUE, comme un livre audio (ADR-018) : chaque page s'affiche pendant qu'on
+ *   l'entend, puis la suivante arrive toute seule. Après une page avec une phrase à répéter (`dire`), un
+ *   silence laisse l'enfant la redire (« À toi ! »), sans micro (ADR-017). Boutons : pause / reprendre,
+ *   recommencer. Rien n'est noté : c'est un moment de plaisir.
  */
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BoutonRetour } from "@/composants/BoutonRetour";
 import { BoutonSon } from "@/composants/BoutonSon";
 import { ImageMot } from "@/composants/ImageMot";
 import { HISTOIRES, type Histoire, type PageHistoire } from "@/contenus/histoires";
-import { lireProgres, lireReglagesCommuns } from "@/donnees/stockage";
+import { lireProgres } from "@/donnees/stockage";
 import { modeConsigne, type ModeConsigne } from "@/metier/consignes";
 import { jouerMelodie, sonFin } from "@/metier/sons";
 import { arreter, direSuite } from "@/metier/voix";
@@ -49,39 +51,61 @@ export function ListeHistoires({ enfant }: { enfant: string }) {
   );
 }
 
+/** Silences entre les pages (ms) : assez pour souffler, et pour répéter quand la page le demande. */
+const PAUSE_PAGE = 700;
+const PAUSE_REPETER = 2600;
+const PAUSE_LIGNE_COMPTINE = 250;
+
+const attendre = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 export function LecteurHistoire({ enfant, histoire }: { enfant: string; histoire: Histoire }) {
   const [i, setI] = useState(0);
+  const [enLecture, setEnLecture] = useState(true);
+  const [aToi, setAToi] = useState(false);
   const [mode, setMode] = useState<ModeConsigne>("fr");
   const fin = i >= histoire.pages.length;
   const page: PageHistoire | null = fin ? null : histoire.pages[i];
+  const tour = useRef(0); // numéro de lecture : une lecture plus ancienne (pause, retour) s'arrête d'elle-même
   useEffect(() => {
     setMode(modeConsigne(lireProgres(enfant)));
   }, [enfant]);
 
-  // Lit une page : l'air d'abord (comptines), puis la voix. `annule` évite qu'une page quittée continue de parler.
-  async function lire(p: PageHistoire, annule: () => boolean) {
-    await arreter();
-    if (p.notes) await jouerMelodie(p.notes);
-    if (!annule()) await direSuite(p.morceaux, histoire.sorte === "comptine" ? 0.7 : 0.8);
-  }
+  // Lit la page i, puis passe toute seule à la suivante. Se relance quand la page ou l'état pause change.
   useEffect(() => {
-    let quitte = false;
-    const t = setTimeout(() => {
-      if (page) void lire(page, () => quitte);
-      else {
+    const moi = ++tour.current;
+    const encore = () => moi === tour.current;
+    setAToi(false);
+    if (!enLecture) return;
+    void (async () => {
+      await attendre(350);
+      if (!encore()) return;
+      if (!page) {
         sonFin();
-        void direSuite([["The end!", "en"], ["C'est fini ! Bravo !", "fr"]]);
+        await direSuite([["C'est fini ! Bravo !", "fr"], ["The end!", "en"]]);
+        return;
       }
-    }, 400);
+      if (page.notes) await jouerMelodie(page.notes);
+      if (!encore()) return;
+      await direSuite(page.morceaux, histoire.sorte === "comptine" ? 0.75 : 0.85);
+      if (!encore()) return;
+      if (page.dire) {
+        setAToi(true);
+        await attendre(PAUSE_REPETER);
+      } else await attendre(histoire.sorte === "comptine" && !page.notes ? PAUSE_LIGNE_COMPTINE : PAUSE_PAGE);
+      if (encore()) setI((x) => x + 1);
+    })();
     return () => {
-      quitte = true;
-      clearTimeout(t);
+      tour.current += 1;
       void arreter();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- on relit seulement quand la page change
-  }, [i]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- relancer seulement sur la page et la pause
+  }, [i, enLecture]);
 
   const liste = `/histoires/${enfant}/`;
+  const recommencer = () => {
+    setI(0);
+    setEnLecture(true);
+  };
   return (
     <main className="min-h-screen bg-lilas flex flex-col items-center px-5 pt-5 pb-8 gap-5 max-w-[520px] mx-auto w-full">
       <div className="self-stretch flex items-center justify-between gap-3">
@@ -98,37 +122,40 @@ export function LecteurHistoire({ enfant, histoire }: { enfant: string; histoire
               <span key={k} className={`h-3 flex-1 rounded-full ${k <= i ? "bg-[#7E57C2]" : "bg-[#DCCFF5]"}`} />
             ))}
           </div>
-          <button type="button" aria-label="Réécouter" onClick={() => void lire(page, () => false)} className="w-full bg-white rounded-[40px] shadow-[0_10px_0_#DCCFF5] flex flex-col items-center gap-4 py-8 px-4">
-            <span className="h-[150px] flex items-center justify-center gap-4">
+          <div className="w-full bg-white rounded-[40px] shadow-[0_10px_0_#DCCFF5] flex flex-col items-center gap-4 py-8 px-4">
+            <span key={i} className="h-[150px] flex items-center justify-center gap-4 saute">
               {page.images.map(([mot, cat]) => (
-                <ImageMot key={mot + cat} en={mot} cat={cat} taille={page.images.length > 1 ? 120 : 150} />
+                <ImageMot key={mot + cat} en={mot} cat={cat} taille={page.images.length > 2 ? 90 : page.images.length > 1 ? 120 : 150} />
               ))}
             </span>
             <span className="titre text-[26px] leading-tight text-encre text-center">{page.affiche}</span>
-          </button>
-          {page.dire && mode !== "en" && <p className="text-[15px] font-bold text-[#5B3A9E] -my-2">À toi ! Répète : « {page.dire} »</p>}
+          </div>
+          <p className={`titre text-[24px] text-[#5B3A9E] h-8 transition-opacity ${aToi ? "opacity-100 saute" : "opacity-0"}`}>
+            {mode === "en" ? "Your turn!" : "À toi ! Répète !"}
+          </p>
           <div className="flex items-center gap-4 w-full">
-            <BoutonSon taille={72} onClick={() => void lire(page, () => false)} etiquette="Réécouter" />
-            <button type="button" onClick={() => setI(i + 1)} className="titre flex-1 h-[72px] rounded-full bg-feuille shadow-[0_7px_0_#1C6646] text-white text-[28px] active:translate-y-1 active:shadow-none">
-              {i + 1 < histoire.pages.length ? "Next →" : "The end!"}
+            <button type="button" aria-label="Recommencer" onClick={recommencer} className="w-[72px] h-[72px] rounded-full bg-white shadow-[0_6px_0_#DCCFF5] text-[32px] flex items-center justify-center active:translate-y-1">
+              ⏮
+            </button>
+            <button
+              type="button"
+              onClick={() => setEnLecture(!enLecture)}
+              className={`titre flex-1 h-[72px] rounded-full text-white text-[28px] active:translate-y-1 active:shadow-none ${enLecture ? "bg-[#7E57C2] shadow-[0_7px_0_#4B2F86]" : "bg-feuille shadow-[0_7px_0_#1C6646]"}`}
+            >
+              {enLecture ? "⏸ Pause" : "▶ Play"}
             </button>
           </div>
-          {i > 0 && (
-            <button type="button" onClick={() => setI(i - 1)} className="text-[16px] text-[#5B3A9E] underline">
-              Revoir la page d&apos;avant
-            </button>
-          )}
         </>
       )}
       {fin && (
-        <div className="flex flex-col items-center gap-5 w-full pt-10">
+        <div className="flex flex-col items-center gap-5 mt-6 w-full">
           <span className="text-[90px] saute">{histoire.emoji}</span>
-          <h1 className="titre text-[44px] text-[#2E1A5C]">The end!</h1>
-          <button type="button" onClick={() => setI(0)} className="titre w-full h-[68px] rounded-full bg-[#F08A3C] shadow-[0_6px_0_#B85F1C] text-white text-[26px]">
-            Again!
+          <h2 className="titre text-[44px] text-[#2E1A5C]">The end!</h2>
+          <button type="button" onClick={recommencer} className="titre w-full h-[72px] rounded-full bg-feuille shadow-[0_7px_0_#1C6646] text-white text-[28px]">
+            🔁 Again!
           </button>
-          <Link href={liste} className="titre w-full h-[68px] rounded-full bg-[#7E57C2] shadow-[0_6px_0_#4E3496] text-white text-[24px] flex items-center justify-center">
-            More stories
+          <Link href={liste} className="titre w-full h-[64px] rounded-full bg-white shadow-[0_6px_0_#DCCFF5] text-[#5B3A9E] text-[24px] flex items-center justify-center">
+            📖 More stories
           </Link>
         </div>
       )}
