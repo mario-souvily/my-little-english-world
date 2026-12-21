@@ -123,3 +123,8 @@
 - `NEXT_PUBLIC_BUILD` n'existe que dans la construction GitHub Actions ; en local, l'espace parent affiche « développement ».
 - Le lien s'ouvre dans le navigateur du téléphone (pas dans l'appli) ; il n'est que dans l'espace parent, jamais dans l'espace enfant.
 
+
+## Chansons de Noël (ADR-025)
+- Les MP3 viennent de LibriVox (domaine public) : garde la mention du chanteur dans `contes-audio.ts`. Ne remplace jamais par un enregistrement commercial.
+- Chaque fichier est coupé AVANT la fin : si tu remplaces un MP3, refais tous les `debut`.
+- Jingle Bells : seul le couplet 1 + refrain est gardé (le couplet 2 parle de tomber dans une congère).

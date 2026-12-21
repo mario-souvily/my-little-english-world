@@ -18,6 +18,8 @@
 import type { Histoire } from "@/contenus/histoires";
 
 const SOURCE_OPERA = "https://librivox.org/the-babys-opera-by-walter-crane/";
+const SOURCE_NOEL_2009 = "https://librivox.org/christmas-carol-collection-2009/";
+const SOURCE_NOEL_2010 = "https://librivox.org/christmas-carol-collection-2010/";
 const SOURCE_POTTER = "https://librivox.org/peter-rabbit-and-other-tales-by-beatrix-potter/";
 
 export const CONTES_AUDIO: Histoire[] = [
@@ -345,6 +347,83 @@ export const CONTES_AUDIO: Histoire[] = [
       { debut: 4.7, images: [["cow"], ["moon"]], morceaux: [], affiche: "The cow jumped over the moon.", anglais: "The cow jumped over the moon.", francais: "la vache saute par-dessus la lune !" },
       { debut: 7.8, images: [["dog"]], morceaux: [], affiche: "The little dog laughed to see such fun,", anglais: "The little dog laughed to see such fun,", francais: "Le petit chien rit de voir ça," },
       { debut: 12.0, images: [["dish"], ["spoon"]], morceaux: [], affiche: "And the dish ran away with the spoon.", anglais: "And the dish ran away with the spoon.", francais: "et l'assiette s'enfuit avec la cuillère !" },
+    ],
+  },
+  // ───────── CHANSONS DE NOËL (ADR-025) : LibriVox « Christmas Carol Collection » 2009 et 2010, domaine public ─────────
+  // Seulement le(s) premier(s) couplet(s) : courts, doux, faciles à suivre. Minutages relevés sur Whisper (±1 s).
+  {
+    id: "jingle-bells", sorte: "comptine", titreEn: "Jingle Bells", titreFr: "Jingle Bells", emoji: "🛷",
+    audio: { fichier: "/audio/histoires/jingle-bells.mp3", lecteur: "Ryan Deramos (LibriVox)", source: SOURCE_NOEL_2009 },
+    pages: [
+      { debut: 0.0, images: [["sleigh"], ["snow"]], morceaux: [], affiche: "Dashing through the snow, in a one-horse open sleigh,", anglais: "Dashing through the snow, in a one-horse open sleigh,", francais: "Dans la neige, en traîneau tiré par un cheval," },
+      { debut: 7.3, images: [["sleigh"]], morceaux: [], affiche: "O'er the fields we go, laughing all the way;", anglais: "O'er the fields we go, laughing all the way;", francais: "on traverse les champs en riant tout le chemin ;" },
+      { debut: 14.0, images: [["bells"]], morceaux: [], affiche: "Bells on bobtail ring, making spirits bright,", anglais: "Bells on bobtail ring, making spirits bright,", francais: "les clochettes tintent et mettent de la joie," },
+      { debut: 20.7, images: [["sleigh"]], morceaux: [], affiche: "What fun it is to ride and sing a sleighing song tonight!", anglais: "What fun it is to ride and sing a sleighing song tonight!", francais: "quel plaisir de rouler et de chanter ce soir !" },
+      { debut: 27.8, images: [["bells"]], morceaux: [], affiche: "Oh, jingle bells, jingle bells, jingle all the way!", anglais: "Oh, jingle bells, jingle bells, jingle all the way!", francais: "Oh, clochettes, clochettes, tintez tout le chemin !" },
+      { debut: 38.5, images: [["sleigh"]], morceaux: [], affiche: "Oh, what joy it is to ride in a one-horse open sleigh!", anglais: "Oh, what joy it is to ride in a one-horse open sleigh!", francais: "Quelle joie de rouler en traîneau !" },
+      { debut: 44.3, images: [["bells"]], morceaux: [], affiche: "Hey! Jingle bells, jingle bells, jingle all the way!", anglais: "Hey! Jingle bells, jingle bells, jingle all the way!", francais: "Hé ! Clochettes, clochettes, tintez tout le chemin !" },
+      { debut: 50.7, images: [["sleigh"]], morceaux: [], affiche: "Oh, what joy it is to ride in a one-horse open sleigh!", anglais: "Oh, what joy it is to ride in a one-horse open sleigh!", francais: "Quelle joie de rouler en traîneau !" },
+    ],
+  },
+  {
+    id: "deck-the-halls", sorte: "comptine", titreEn: "Deck the Halls", titreFr: "Décorons la maison", emoji: "🎄",
+    audio: { fichier: "/audio/histoires/deck-the-halls.mp3", lecteur: "Kara Schallenberg (LibriVox)", source: SOURCE_NOEL_2009 },
+    pages: [
+      { debut: 0.0, images: [["tree"]], morceaux: [], affiche: "Deck the halls with boughs of holly, fa la la la la, la la la la!", anglais: "Deck the halls with boughs of holly, fa la la la la, la la la la!", francais: "Décorons la maison avec du houx !" },
+      { debut: 6.6, images: [["children"]], morceaux: [], affiche: "'Tis the season to be jolly, fa la la la la, la la la la!", anglais: "'Tis the season to be jolly, fa la la la la, la la la la!", francais: "C'est la saison pour être joyeux !" },
+      { debut: 13.0, images: [["children"]], morceaux: [], affiche: "Don we now our gay apparel, fa la la la la, la la la la!", anglais: "Don we now our gay apparel, fa la la la la, la la la la!", francais: "Mettons nos plus beaux habits !" },
+      { debut: 19.5, images: [["bells"]], morceaux: [], affiche: "Troll the ancient Yuletide carol, fa la la la la, la la la la!", anglais: "Troll the ancient Yuletide carol, fa la la la la, la la la la!", francais: "Chantons le vieux chant de Noël !" },
+      { debut: 25.7, images: [["fire"]], morceaux: [], affiche: "See the blazing Yule before us, fa la la la la, la la la la!", anglais: "See the blazing Yule before us, fa la la la la, la la la la!", francais: "Regardez la bûche qui flambe devant nous !" },
+      { debut: 31.7, images: [["music"]], morceaux: [], affiche: "Strike the harp and join the chorus, fa la la la la, la la la la!", anglais: "Strike the harp and join the chorus, fa la la la la, la la la la!", francais: "Jouons de la harpe et chantons tous ensemble !" },
+      { debut: 38.5, images: [["music"]], morceaux: [], affiche: "Follow me in merry measure, fa la la la la, la la la la!", anglais: "Follow me in merry measure, fa la la la la, la la la la!", francais: "Suivez-moi en rythme joyeux !" },
+      { debut: 44.2, images: [["star"]], morceaux: [], affiche: "While I tell of Yuletide treasure, fa la la la la, la la la la!", anglais: "While I tell of Yuletide treasure, fa la la la la, la la la la!", francais: "Pendant que je chante les trésors de Noël !" },
+    ],
+  },
+  {
+    id: "o-christmas-tree", sorte: "comptine", titreEn: "O Christmas tree", titreFr: "Mon beau sapin", emoji: "🎄",
+    audio: { fichier: "/audio/histoires/o-christmas-tree.mp3", lecteur: "Ryan Deramos (LibriVox)", source: SOURCE_NOEL_2010 },
+    pages: [
+      { debut: 0.0, images: [["tree"]], morceaux: [], affiche: "O Christmas tree, O Christmas tree, how faithful are your branches!", anglais: "O Christmas tree, O Christmas tree, how faithful are your branches!", francais: "Ô sapin de Noël, que tes branches sont fidèles !" },
+      { debut: 13.0, images: [["tree"], ["star"]], morceaux: [], affiche: "O Christmas tree, O Christmas tree, how faithful are your branches!", anglais: "O Christmas tree, O Christmas tree, how faithful are your branches!", francais: "Ô sapin de Noël, que tes branches sont fidèles !" },
+    ],
+  },
+  {
+    id: "silent-night", sorte: "comptine", titreEn: "Silent night", titreFr: "Douce nuit", emoji: "🌙",
+    audio: { fichier: "/audio/histoires/silent-night.mp3", lecteur: "Katherine Eastman (LibriVox)", source: SOURCE_NOEL_2009 },
+    pages: [
+      { debut: 0.0, images: [["night"], ["moon"]], morceaux: [], affiche: "Silent night, holy night, all is calm, all is bright.", anglais: "Silent night, holy night, all is calm, all is bright.", francais: "Douce nuit, sainte nuit, tout est calme, tout est lumineux." },
+      { debut: 17.1, images: [["baby"]], morceaux: [], affiche: "Round yon Virgin, Mother and Child,", anglais: "Round yon Virgin, Mother and Child,", francais: "Autour de la Mère et de son enfant," },
+      { debut: 27.0, images: [["baby"]], morceaux: [], affiche: "Holy infant, so tender and mild,", anglais: "Holy infant, so tender and mild,", francais: "le saint bébé si tendre et si doux," },
+      { debut: 35.0, images: [["night"], ["star"]], morceaux: [], affiche: "Sleep in heavenly peace, sleep in heavenly peace.", anglais: "Sleep in heavenly peace, sleep in heavenly peace.", francais: "dort dans une paix céleste." },
+    ],
+  },
+  {
+    id: "joy-to-the-world", sorte: "comptine", titreEn: "Joy to the world", titreFr: "Joie sur la terre", emoji: "🌍",
+    audio: { fichier: "/audio/histoires/joy-to-the-world.mp3", lecteur: "la famille Kunkel (LibriVox)", source: SOURCE_NOEL_2009 },
+    pages: [
+      { debut: 0.0, images: [["star"]], morceaux: [], affiche: "Joy to the world, the Lord is come! Let earth receive her King;", anglais: "Joy to the world, the Lord is come! Let earth receive her King;", francais: "Joie sur la terre, le Seigneur est venu ! Que la terre accueille son Roi ;" },
+      { debut: 11.7, images: [["children"]], morceaux: [], affiche: "Let every heart prepare Him room,", anglais: "Let every heart prepare Him room,", francais: "que chaque cœur lui fasse une place," },
+      { debut: 19.7, images: [["star"], ["tree"]], morceaux: [], affiche: "And heaven and nature sing, and heaven and nature sing!", anglais: "And heaven and nature sing, and heaven and nature sing!", francais: "et que le ciel et la nature chantent !" },
+    ],
+  },
+  {
+    id: "ding-dong-merrily", sorte: "comptine", titreEn: "Ding dong merrily on high", titreFr: "Ding dong, joyeuses cloches", emoji: "🔔",
+    audio: { fichier: "/audio/histoires/ding-dong-merrily.mp3", lecteur: "Sunshine Paul (LibriVox)", source: SOURCE_NOEL_2009 },
+    pages: [
+      { debut: 0.0, images: [["bells"]], morceaux: [], affiche: "Ding dong! Merrily on high, in heaven the bells are ringing;", anglais: "Ding dong! Merrily on high, in heaven the bells are ringing;", francais: "Ding dong ! Là-haut, les cloches du ciel sonnent ;" },
+      { debut: 6.4, images: [["bells"], ["star"]], morceaux: [], affiche: "Ding dong! Verily the sky is riven with angels singing.", anglais: "Ding dong! Verily the sky is riven with angels singing.", francais: "ding dong ! le ciel est rempli d'anges qui chantent." },
+      { debut: 13.6, images: [["star"]], morceaux: [], affiche: "Gloria, Hosanna in excelsis!", anglais: "Gloria, Hosanna in excelsis!", francais: "Gloire ! Hosanna dans les hauteurs !" },
+      { debut: 21.9, images: [["bells"]], morceaux: [], affiche: "Gloria, Hosanna in excelsis!", anglais: "Gloria, Hosanna in excelsis!", francais: "Gloire ! Hosanna dans les hauteurs !" },
+    ],
+  },
+  {
+    id: "away-in-a-manger", sorte: "comptine", titreEn: "Away in a manger", titreFr: "Dans une crèche", emoji: "⭐",
+    audio: { fichier: "/audio/histoires/away-in-a-manger.mp3", lecteur: "Emily et Megan Conkle (LibriVox)", source: SOURCE_NOEL_2009 },
+    pages: [
+      { debut: 0.0, images: [["baby"]], morceaux: [], affiche: "Away in a manger, no crib for a bed,", anglais: "Away in a manger, no crib for a bed,", francais: "Dans une crèche, sans berceau pour lit," },
+      { debut: 7.9, images: [["baby"]], morceaux: [], affiche: "The little Lord Jesus laid down His sweet head.", anglais: "The little Lord Jesus laid down His sweet head.", francais: "le petit Jésus a posé sa douce tête." },
+      { debut: 15.4, images: [["star"], ["night"]], morceaux: [], affiche: "The stars in the bright sky looked down where He lay,", anglais: "The stars in the bright sky looked down where He lay,", francais: "Les étoiles du ciel regardaient où il dormait," },
+      { debut: 22.8, images: [["hay"]], morceaux: [], affiche: "The little Lord Jesus asleep on the hay.", anglais: "The little Lord Jesus asleep on the hay.", francais: "le petit Jésus endormi sur la paille." },
     ],
   },
 ];

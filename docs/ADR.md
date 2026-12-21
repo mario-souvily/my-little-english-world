@@ -356,3 +356,10 @@ Les bips d'air avant chaque ligne de comptine coupaient le rythme.
   les voix enregistrées (phase 4).
 
 NE PAS REVENIR SUR CE CHOIX sans validation humaine.
+
+## ADR-025 — Chansons de Noël (21/12/2026, demande de Mario : « des petites musiques de Noël, comme des comptines de Noël »)
+- **Décision** : 7 chansons de Noël en anglais, enregistrées par des volontaires LibriVox (domaine public) : Jingle Bells (Ryan Deramos), Deck the Halls (Kara Schallenberg), O Christmas Tree (Ryan Deramos), Silent Night (Katherine Eastman), Joy to the World (famille Kunkel), Ding Dong Merrily on High (Sunshine Paul), Away in a Manger (Emily et Megan Conkle). Sources : « Christmas Carol Collection 2009 » (archive.org `carol_collection_0912`) et « 2010 » (`christmas_carols_2010_librivox`). Fichiers dans `public/audio/histoires/`, sorte « comptine », mêmes réglages que ADR-020 (mono, 22 kHz, 40 kb/s, fondu de fin).
+- **Choix de contenu** : seulement le début de chaque chanson (1 à 2 couplets) pour rester court. Plusieurs paroles sont religieuses (Silent Night, Away in a Manger, Joy to the World, Ding Dong) : ce sont les chants de Noël traditionnels ; Mario peut les retirer. Écartés : Hark the Herald, It Came Upon the Midnight Clear, The Holly and the Ivy (paroles denses ou plus sombres).
+- **Rejeté** : chansons récentes ou sous droits (Mariah Carey, etc.) ; synthèse vocale du téléphone (jugée « nulle »).
+- **Minutages** : lignes de paroles recalées à la main sur la transcription Whisper (`small.en`) ; Jingle Bells, Joy to the World et Away in a Manger ont des lignes estimées (±1 s).
+- **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
