@@ -11,3 +11,39 @@
 export const NUMERO_VERSION: string = process.env.NEXT_PUBLIC_BUILD ?? "";
 export const PAGE_VERSIONS = "https://github.com/mario-souvily/my-little-english-world/releases";
 export const libelleVersion = () => (NUMERO_VERSION ? `test-${NUMERO_VERSION}` : "développement");
+
+/**
+ * Détection automatique (ADR-023, mise à jour du 21/12/2026) : si la construction GitHub a reçu la clé de LECTURE
+ * `MLEW_LECTURE_TOKEN` (secret du dépôt, jamais écrit dans le code), elle est glissée dans l'APK SEULEMENT (pas dans les versions PC/Clara).
+ * L'appli interroge alors GitHub pour savoir si une version plus récente existe. Sans clé : on retombe sur le simple bouton.
+ * La clé doit être « fine-grained », limitée à CE dépôt, droit « Contents : lecture seule » : elle ne peut rien modifier.
+ */
+export const JETON_LECTURE: string = process.env.NEXT_PUBLIC_LECTURE_TOKEN ?? "";
+
+export type EtatVersion =
+  | { etat: "inconnu" }
+  | { etat: "a-jour" }
+  | { etat: "disponible"; numero: number; page: string }
+  | { etat: "erreur" };
+
+/** Demande à GitHub la liste des versions et compare avec le numéro installé. Ne lance jamais d'exception. */
+export async function chercherMiseAJour(): Promise<EtatVersion> {
+  if (!JETON_LECTURE) return { etat: "inconnu" };
+  try {
+    const rep = await fetch("https://api.github.com/repos/mario-souvily/my-little-english-world/releases?per_page=10", {
+      headers: { Authorization: `Bearer ${JETON_LECTURE}`, Accept: "application/vnd.github+json" },
+    });
+    if (!rep.ok) return { etat: "erreur" };
+    const liste = (await rep.json()) as { tag_name: string; html_url: string }[];
+    let meilleur: { numero: number; page: string } | null = null;
+    for (const v of liste) {
+      const n = Number(/^test-(\d+)$/.exec(v.tag_name)?.[1]);
+      if (Number.isFinite(n) && (!meilleur || n > meilleur.numero)) meilleur = { numero: n, page: v.html_url };
+    }
+    if (!meilleur) return { etat: "erreur" };
+    const installee = Number(NUMERO_VERSION);
+    return installee && meilleur.numero > installee ? { etat: "disponible", ...meilleur } : { etat: "a-jour" };
+  } catch {
+    return { etat: "erreur" };
+  }
+}

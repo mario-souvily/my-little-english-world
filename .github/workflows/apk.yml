@@ -32,9 +32,10 @@ jobs:
           java-version: 21 # Capacitor 9 compile en Java 21
       - name: Dépendances
         run: npm ci
-      - name: Export statique Next.js (dossier out/)
+      - name: Export statique Next.js pour l'APK (avec la clé de LECTURE du dépôt, ADR-023)
         env:
-          NEXT_PUBLIC_BUILD: ${{ github.run_number }} # affiché dans l'espace parent (ADR-023)
+          NEXT_PUBLIC_BUILD: ${{ github.run_number }} # affiché dans l'espace parent
+          NEXT_PUBLIC_LECTURE_TOKEN: ${{ secrets.MLEW_LECTURE_TOKEN }} # secret du dépôt ; absent = pas de détection automatique
         run: npm run build
       - name: Numéro de version Android
         run: sed -i 's/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName "1.0"/versionName "1.0.${{ github.run_number }}"/' android/app/build.gradle
@@ -45,6 +46,12 @@ jobs:
         run: ./gradlew assembleDebug --no-daemon
       - name: Nom du fichier
         run: cp android/app/build/outputs/apk/debug/app-debug.apk "my-little-english-world-test-${{ github.run_number }}.apk"
+      - name: Export statique SANS la clé (versions PC et Clara : la clé ne doit être que dans l'APK)
+        env:
+          NEXT_PUBLIC_BUILD: ${{ github.run_number }}
+        run: |
+          rm -rf out .next
+          npm run build
       - name: Version PC (site statique + lanceur Windows)
         run: |
           mkdir -p pc-zip/site && cp -r out/. pc-zip/site/ && cp pc/* pc-zip/

@@ -119,7 +119,7 @@
 - `Celebration.tsx` : canvas plein écran non cliquable ; ne mets pas les particules dans un `useState` ; il se coupe tout seul.
 
 ## Mise à jour de l'APK (ADR-023)
-- Ne mets JAMAIS de jeton GitHub dans l'appli pour lire les versions : le dépôt est privé, une clé dans l'APK serait lisible par tous.
+- La clé de lecture (`MLEW_LECTURE_TOKEN`) ne doit venir QUE du secret GitHub, jamais être écrite dans un fichier, un message ou un commit ; elle doit être en lecture seule sur ce seul dépôt (voir ADR-023). Elle ne va que dans l'APK.
 - `NEXT_PUBLIC_BUILD` n'existe que dans la construction GitHub Actions ; en local, l'espace parent affiche « développement ».
 - Le lien s'ouvre dans le navigateur du téléphone (pas dans l'appli) ; il n'est que dans l'espace parent, jamais dans l'espace enfant.
 

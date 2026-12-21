@@ -225,6 +225,10 @@ la page « Releases » du dépôt dans le navigateur du téléphone. Le parent c
 **Alternatives écartées** : (1) installation automatique : Android l'interdit sans appui de l'adulte ; (2) détection automatique « mise à jour disponible » : le dépôt est PRIVÉ, il faudrait mettre une clé GitHub dans l'appli (interdit : jamais de clé dans l'appli ni le dépôt) ;
 (3) Google Play en test interne : seule vraie mise à jour automatique, mais compte développeur payant (environ 25 €, une fois) et passage par Google : à reprendre si Mario le décide.
 **Pour avoir la détection automatique un jour** : il faut un fichier de version PUBLIC (autre dépôt public, ou rendre le dépôt public) que l'appli pourrait lire sans clé ; décision de Mario (le dépôt contient les prénoms par défaut des enfants).
+**Mise à jour du 21/12/2026 (Mario : « l'APK est à moi, c'est mon repo »)** : détection automatique ajoutée sur DEMANDE de Mario. Une clé GitHub « fine-grained », limitée à ce dépôt, droit
+« Contents : lecture seule », est enregistrée par Mario comme SECRET du dépôt (`MLEW_LECTURE_TOKEN`, jamais dans le code ni dans le chat). Le workflow la glisse dans l'APK SEULEMENT (les zips PC et Clara sont reconstruits sans elle).
+Risque accepté : quelqu'un qui récupère l'APK peut en extraire la clé et LIRE le dépôt (aucune écriture possible). Sans le secret, l'appli garde le simple bouton. Si le dépôt devient public ou si Google Play est utilisé, supprime la clé.
+Le téléchargement de l'APK reste un appui du parent (Android l'impose).
 **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
 
 ## ADR-024 — 12 chansons de plus : « The Baby's Opera » chanté par Jenn Broda (21/12/2026)

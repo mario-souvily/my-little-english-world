@@ -23,18 +23,39 @@ import { useFamille } from "@/donnees/useFamille";
 import { hexDe } from "@/metier/compagnons";
 import { SectionPartage } from "@/composants/SectionPartage";
 import { direSuite } from "@/metier/voix";
-import { libelleVersion, PAGE_VERSIONS } from "@/metier/version";
+import { chercherMiseAJour, JETON_LECTURE, libelleVersion, PAGE_VERSIONS, type EtatVersion } from "@/metier/version";
 
 /** Version installée + bouton qui ouvre la page des versions (ADR-023). Le parent installe l'APK d'un appui, Android l'impose. */
 function MiseAJour() {
+  // Avec la clé de lecture dans l'APK, on vérifie tout seul à l'ouverture ; sans clé, on garde le simple bouton (ADR-023).
+  const [version, setVersion] = useState<EtatVersion>({ etat: "inconnu" });
+  const [verifie, setVerifie] = useState(!JETON_LECTURE);
+  useEffect(() => {
+    if (!JETON_LECTURE) return;
+    let actif = true;
+    chercherMiseAJour().then((v) => {
+      if (!actif) return;
+      setVersion(v);
+      setVerifie(true);
+    });
+    return () => {
+      actif = false;
+    };
+  }, []);
+  const lien = version.etat === "disponible" ? version.page : PAGE_VERSIONS;
   return (
     <section className="w-full bg-white rounded-[30px] p-5 flex flex-col gap-3 shadow-[0_6px_0_#CFE3F5]">
       <h2 className="titre text-[22px]">Mise à jour de l’appli</h2>
       <p className="text-[16px] text-[#3D5A78]">
-        Version installée : <b>{libelleVersion()}</b>. Si la page affiche un numéro plus grand, télécharge le fichier « .apk » le plus récent, puis ouvre-le pour l’installer par-dessus : les enfants et leurs progrès sont conservés.
+        Version installée : <b>{libelleVersion()}</b>.{" "}
+        {!verifie && "Vérification en cours…"}
+        {verifie && version.etat === "a-jour" && "✅ Tu as la dernière version."}
+        {verifie && version.etat === "disponible" && <b>Une nouvelle version est disponible : test-{version.numero}.</b>}
+        {verifie && version.etat === "erreur" && "Impossible de vérifier pour l’instant (pas de connexion ?)."}
+        {verifie && version.etat === "inconnu" && "Si la page des versions affiche un numéro plus grand, télécharge le fichier « .apk » le plus récent, puis ouvre-le pour l’installer par-dessus : les enfants et leurs progrès sont conservés."}
       </p>
-      <a href={PAGE_VERSIONS} target="_blank" rel="noopener noreferrer" className="titre h-[56px] rounded-full bg-[#3B82F6] shadow-[0_6px_0_#2563C7] text-white text-[20px] flex items-center justify-center">
-        Chercher une mise à jour
+      <a href={lien} target="_blank" rel="noopener noreferrer" className="titre h-[56px] rounded-full bg-[#3B82F6] shadow-[0_6px_0_#2563C7] text-white text-[20px] flex items-center justify-center">
+        {version.etat === "disponible" ? "Télécharger la mise à jour" : "Voir les versions"}
       </a>
     </section>
   );
