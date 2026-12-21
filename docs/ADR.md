@@ -227,6 +227,17 @@ la page « Releases » du dépôt dans le navigateur du téléphone. Le parent c
 **Pour avoir la détection automatique un jour** : il faut un fichier de version PUBLIC (autre dépôt public, ou rendre le dépôt public) que l'appli pourrait lire sans clé ; décision de Mario (le dépôt contient les prénoms par défaut des enfants).
 **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
 
+## ADR-024 — 12 chansons de plus : « The Baby's Opera » chanté par Jenn Broda (21/12/2026)
+
+**Décision** (demande de Mario : « il n'y a pas assez de musique ») : ajout de 12 chansons CHANTÉES par Jenn Broda (LibriVox, recueil *The Baby's Opera* de Walter Crane, domaine public ;
+https://librivox.org/the-babys-opera-by-walter-crane/ ; archive.org `thebabysopera_2103_librivox`, fichiers `babysopera_NN_crane_64kb.mp3`) : Girls and boys (01), I saw three ships (08), Little Jack Horner (17),
+The jolly miller (19), Little Bo-Peep (21), There was a lady loved a swine (24), Over the hills and far away (25), I had a little nut tree (27), Jack and Jill (33), Dance a baby diddy (34), Old King Cole (36), Hey diddle diddle (37).
+Avec les 4 chansons de l'ADR-020 : 16 chansons. Fabrication : annonce de la chanteuse coupée, mono 22 kHz 40 kb/s, ffmpeg.
+**Écartées (violence)** : Oranges and Lemons (« chop off your head »), Three Blind Mice, Ding Dong Bell, Cock Robin, Three Children, Tom the Piper's Son, Ye Frog's Wooing, Hush-a-by Baby (le bébé tombe), Song of Sixpence (nez pincé).
+**Limite connue** : les pages sont minutées en répartissant le temps selon la longueur des paroles (Bo-Peep : relevé à la main) ; un décalage d'1 à 2 secondes est possible. Les paroles sont les paroles traditionnelles ; l'enregistrement peut en varier d'un mot.
+Manque encore : Twinkle Twinkle (le fichier libre de Wikimedia Commons est inaccessible depuis ici : erreur 429).
+**NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
+
 ## ADR-011 — Consignes en français d'abord, puis en anglais au fil des îles
 
 **Décision** (15/12/2026, validée par Mario) : les mots à apprendre restent en anglais, avec image et traduction française dite ; les consignes (« Écoute le mot, et touche le bon dessin »…) sont dites en français tant que l'enfant a terminé moins de 3 îles, en français puis en anglais de 3 à 7 îles, en anglais seul à partir de 8 (`src/metier/consignes.ts`). Une ligne en français s'affiche sous les titres anglais tant que le mode n'est pas « anglais ».

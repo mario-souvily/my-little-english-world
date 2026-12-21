@@ -60,7 +60,7 @@ const EMOJIS: Record<string, string> = {
   juice: "🧃", tea: "🍵", biscuit: "🍪", chocolate: "🍫", "ice cream": "🍦", sweets: "🍬", honey: "🍯",
   "T-shirt": "👕", trousers: "👖", dress: "👗", socks: "🧦", scarf: "🧣", gloves: "🧤", boots: "👢",
   // Mots des contes lus par de vraies voix (contes-audio.ts, ADR-019) : image emoji, sans catégorie
-  straw: "🌾", sticks: "🌿", bricks: "🧱", bridge: "🌉", troll: "🧌", fair: "🎡", churn: "🛢️", wool: "🧶", bush: "🌳", penny: "🪙", bags: "👜", buns: "🥯", frost: "❄️", squirrel: "🐿️", hedgehog: "🦔", shop: "🏪", tailor: "🧵", scissors: "✂️",
+  straw: "🌾", sticks: "🌿", bricks: "🧱", bridge: "🌉", troll: "🧌", fair: "🎡", churn: "🛢️", wool: "🧶", bush: "🌳", penny: "🪙", bags: "👜", buns: "🥯", frost: "❄️", squirrel: "🐿️", ship: "🚢", sea: "🌊", pie: "🥧", plum: "🍑", king: "👑", dish: "🍽️", hill: "⛰️", nut: "🥜", tree: "🌳", mill: "🌾", fiddle: "🎻", children: "🧒", boy: "👦", hedgehog: "🦔", shop: "🏪", tailor: "🧵", scissors: "✂️",
   bus: "🚌", train: "🚆", plane: "✈️", boat: "⛵", bike: "🚲", tractor: "🚜", "fire engine": "🚒", helicopter: "🚁", rocket: "🚀",
 };
 

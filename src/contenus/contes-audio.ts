@@ -17,6 +17,7 @@
  */
 import type { Histoire } from "@/contenus/histoires";
 
+const SOURCE_OPERA = "https://librivox.org/the-babys-opera-by-walter-crane/";
 const SOURCE_POTTER = "https://librivox.org/peter-rabbit-and-other-tales-by-beatrix-potter/";
 
 export const CONTES_AUDIO: Histoire[] = [
@@ -212,6 +213,138 @@ export const CONTES_AUDIO: Histoire[] = [
       { debut: 10.0, images: [["bush"], ["morning", "temps"]], morceaux: [], affiche: "All on a frosty morning", anglais: "Here we go round the mulberry bush, all on a frosty morning.", francais: "par un matin de gelée." },
       { debut: 14.4, images: [["hands", "corps"]], morceaux: [], affiche: "This is the way we clap our hands", anglais: "This is the way we clap our hands, this is the way we clap our hands, this is the way we clap our hands,", francais: "Voici comment on tape dans les mains !" },
       { debut: 21.6, images: [["hands", "corps"], ["morning", "temps"]], morceaux: [], affiche: "All on a frosty morning", anglais: "All on a frosty morning.", francais: "par un matin de gelée." },
+    ],
+  },
+  // ───────── CHANSONS 2 : « The Baby's Opera » (Walter Crane), chanté par Jenn Broda (LibriVox, domaine public) ─────────
+  // Minutages des pages : répartis selon la longueur des paroles (Bo-Peep : relevés à la main). Chansons violentes écartées (Oranges and Lemons, Three Blind Mice, Ding Dong Bell, Cock Robin, Three Children, Tom the Piper's Son).
+  {
+    id: "girls-and-boys", sorte: "comptine", titreEn: "Girls and boys, come out to play", titreFr: "Les enfants, venez jouer !", emoji: "🧒",
+    audio: { fichier: "/audio/histoires/girls-and-boys.mp3", lecteur: "Jenn Broda (LibriVox)", source: SOURCE_OPERA },
+    pages: [
+      { debut: 0.0, images: [["children"]], morceaux: [], affiche: "Come to your playfellows in the street,", anglais: "Come to your playfellows in the street,", francais: "Viens retrouver tes amis dans la rue," },
+      { debut: 6.4, images: [["children"]], morceaux: [], affiche: "Come with a whoop and come with a call,", anglais: "Come with a whoop and come with a call,", francais: "viens en criant de joie," },
+      { debut: 12.5, images: [["children"]], morceaux: [], affiche: "Come with a good will or not at all,", anglais: "Come with a good will or not at all,", francais: "viens de bon cœur," },
+      { debut: 18.2, images: [["children"]], morceaux: [], affiche: "Up the ladder and down the wall,", anglais: "Up the ladder and down the wall,", francais: "monte à l'échelle et descends du mur," },
+      { debut: 23.3, images: [["bread"]], morceaux: [], affiche: "The penny loaf will serve you all.", anglais: "The penny loaf will serve you all.", francais: "un petit pain à un penny suffira pour tous !" },
+    ],
+  },
+  {
+    id: "three-ships", sorte: "comptine", titreEn: "I saw three ships", titreFr: "J'ai vu trois bateaux", emoji: "🚢",
+    audio: { fichier: "/audio/histoires/three-ships.mp3", lecteur: "Jenn Broda (LibriVox)", source: SOURCE_OPERA },
+    pages: [
+      { debut: 0.0, images: [["ship"], ["sea"]], morceaux: [], affiche: "I saw three ships come sailing by, sailing by, sailing by,", anglais: "I saw three ships come sailing by, sailing by, sailing by,", francais: "J'ai vu trois bateaux passer en naviguant," },
+      { debut: 7.7, images: [["ship"], ["sea"]], morceaux: [], affiche: "I saw three ships come sailing by, on New Year's Day in the morning.", anglais: "I saw three ships come sailing by, on New Year's Day in the morning.", francais: "trois bateaux, le matin du jour de l'An." },
+      { debut: 16.4, images: [["ship"]], morceaux: [], affiche: "And what do you think was in them then, in them then, in them then?", anglais: "And what do you think was in them then, in them then, in them then?", francais: "Et que croyez-vous qu'il y avait dedans ?" },
+      { debut: 25.1, images: [["children"]], morceaux: [], affiche: "Three pretty girls were in them then, on New Year's Day in the morning.", anglais: "Three pretty girls were in them then, on New Year's Day in the morning.", francais: "Trois jolies filles étaient dedans, le matin du jour de l'An." },
+      { debut: 34.2, images: [["children"]], morceaux: [], affiche: "And one could whistle and one could sing, the other play on the violin,", anglais: "And one could whistle and one could sing, the other play on the violin,", francais: "L'une savait siffler, l'autre chanter, l'autre jouer du violon," },
+      { debut: 43.4, images: [["ship"]], morceaux: [], affiche: "Such joy there was at my wedding, on New Year's Day in the morning.", anglais: "Such joy there was at my wedding, on New Year's Day in the morning.", francais: "quelle joie à mon mariage, le matin du jour de l'An !" },
+    ],
+  },
+  {
+    id: "jack-horner", sorte: "comptine", titreEn: "Little Jack Horner", titreFr: "Le petit Jack Horner", emoji: "🥧",
+    audio: { fichier: "/audio/histoires/jack-horner.mp3", lecteur: "Jenn Broda (LibriVox)", source: SOURCE_OPERA },
+    pages: [
+      { debut: 0.0, images: [["pie"]], morceaux: [], affiche: "Little Jack Horner sat in a corner,", anglais: "Little Jack Horner sat in a corner,", francais: "Le petit Jack Horner est assis dans un coin," },
+      { debut: 4.2, images: [["pie"]], morceaux: [], affiche: "Eating a Christmas pie.", anglais: "Eating a Christmas pie.", francais: "il mange une tarte de Noël." },
+      { debut: 6.8, images: [["plum"], ["pie"]], morceaux: [], affiche: "He put in his thumb and pulled out a plum,", anglais: "He put in his thumb and pulled out a plum,", francais: "Il met son pouce, et sort une prune," },
+      { debut: 11.7, images: [["boy"]], morceaux: [], affiche: "And said, What a good boy am I!", anglais: "And said, What a good boy am I!", francais: "et dit : « Que je suis un bon garçon ! »" },
+    ],
+  },
+  {
+    id: "jolly-miller", sorte: "comptine", titreEn: "The jolly miller", titreFr: "Le meunier joyeux", emoji: "🌾",
+    audio: { fichier: "/audio/histoires/jolly-miller.mp3", lecteur: "Jenn Broda (LibriVox)", source: SOURCE_OPERA },
+    pages: [
+      { debut: 0.0, images: [["mill"]], morceaux: [], affiche: "There was a jolly miller once, lived on the River Dee.", anglais: "There was a jolly miller once, lived on the River Dee.", francais: "Il était une fois un meunier joyeux, au bord de la rivière Dee." },
+      { debut: 6.7, images: [["mill"]], morceaux: [], affiche: "He worked and sang from morn till night, no lark more blithe than he.", anglais: "He worked and sang from morn till night, no lark more blithe than he.", francais: "Il travaillait et chantait du matin au soir, plus joyeux qu'une alouette." },
+      { debut: 15.0, images: [["mill"]], morceaux: [], affiche: "And this the burden of his song forever used to be:", anglais: "And this the burden of his song forever used to be:", francais: "Et voici le refrain de sa chanson :" },
+      { debut: 21.1, images: [["mill"]], morceaux: [], affiche: "I care for nobody, no, not I, and nobody cares for me.", anglais: "I care for nobody, no, not I, and nobody cares for me.", francais: "Je ne me soucie de personne, et personne ne se soucie de moi." },
+    ],
+  },
+  {
+    id: "bo-peep", sorte: "comptine", titreEn: "Little Bo-Peep", titreFr: "La petite Bo-Peep", emoji: "🐑",
+    audio: { fichier: "/audio/histoires/bo-peep.mp3", lecteur: "Jenn Broda (LibriVox)", source: SOURCE_OPERA },
+    pages: [
+      { debut: 0.0, images: [["sheep"]], morceaux: [], affiche: "Little Bo-Peep has lost her sheep, and doesn't know where to find them.", anglais: "Little Bo-Peep has lost her sheep, and doesn't know where to find them.", francais: "La petite Bo-Peep a perdu ses moutons et ne sait pas où les trouver." },
+      { debut: 7.6, images: [["sheep"]], morceaux: [], affiche: "Leave them alone, they'll all come home, and bring their tails behind them.", anglais: "Leave them alone, they'll all come home, and bring their tails behind them.", francais: "Laisse-les, ils reviendront, avec leur queue derrière eux." },
+      { debut: 14.7, images: [["sheep"]], morceaux: [], affiche: "Little Bo-Peep fell fast asleep, and dreamt she heard them bleating.", anglais: "Little Bo-Peep fell fast asleep, and dreamt she heard them bleating.", francais: "Bo-Peep s'endort et rêve qu'elle entend les moutons bêler." },
+      { debut: 20.7, images: [["sheep"]], morceaux: [], affiche: "But when she awoke, she found it a joke, for they were still a-fleeting.", anglais: "But when she awoke, she found it a joke, for they were still a-fleeting.", francais: "Mais en se réveillant, elle voit que c'était une blague : ils sont toujours loin." },
+      { debut: 26.7, images: [["sheep"]], morceaux: [], affiche: "Then up she took her little crook, determined for to find them.", anglais: "Then up she took her little crook, determined for to find them.", francais: "Elle prend sa petite houlette, bien décidée à les retrouver." },
+      { debut: 32.7, images: [["sheep"]], morceaux: [], affiche: "She found them indeed, but it made her heart bleed, for they'd left their tails behind them.", anglais: "She found them indeed, but it made her heart bleed, for they'd left their tails behind them.", francais: "Elle les retrouve, mais elle a le cœur gros : ils ont laissé leur queue derrière eux." },
+      { debut: 38.7, images: [["sheep"]], morceaux: [], affiche: "It happened one day, as Bo-Peep did stray into a meadow hard by,", anglais: "It happened one day, as Bo-Peep did stray into a meadow hard by,", francais: "Un jour, Bo-Peep se promène dans un pré tout près," },
+      { debut: 44.8, images: [["tree"]], morceaux: [], affiche: "There she espied their tails side by side, all hung on a tree to dry.", anglais: "There she espied their tails side by side, all hung on a tree to dry.", francais: "et voit leurs queues, côte à côte, pendues à un arbre pour sécher." },
+      { debut: 50.8, images: [["hill"]], morceaux: [], affiche: "She heaved a sigh and wiped her eye, and over the hillocks went rambling,", anglais: "She heaved a sigh and wiped her eye, and over the hillocks went rambling,", francais: "Elle soupire, essuie son œil et part à travers les collines," },
+      { debut: 56.6, images: [["sheep"]], morceaux: [], affiche: "And tried what she could, as a shepherdess should, to tack again each to its lambkin.", anglais: "And tried what she could, as a shepherdess should, to tack again each to its lambkin.", francais: "et fait de son mieux pour remettre chaque queue à son agneau." },
+    ],
+  },
+  {
+    id: "lady-loved-a-swine", sorte: "comptine", titreEn: "There was a lady loved a swine", titreFr: "La dame qui aimait un cochon", emoji: "🐷",
+    audio: { fichier: "/audio/histoires/lady-loved-a-swine.mp3", lecteur: "Jenn Broda (LibriVox)", source: SOURCE_OPERA },
+    pages: [
+      { debut: 0.0, images: [["pig"]], morceaux: [], affiche: "There was a lady loved a swine, Honey, said she,", anglais: "There was a lady loved a swine, Honey, said she,", francais: "Une dame aimait un cochon. « Mon chéri, dit-elle," },
+      { debut: 5.0, images: [["pig"]], morceaux: [], affiche: "Pig-hog, wilt thou be mine? Hunc, said he.", anglais: "Pig-hog, wilt thou be mine? Hunc, said he.", francais: "veux-tu être à moi ? — Grouin ! » dit-il." },
+      { debut: 9.2, images: [["pig"]], morceaux: [], affiche: "I'll build thee a silver sty, Honey, said she,", anglais: "I'll build thee a silver sty, Honey, said she,", francais: "« Je te bâtirai une étable en argent, mon chéri," },
+      { debut: 13.8, images: [["pig"]], morceaux: [], affiche: "And in it thou shalt lie. Hunc, said he.", anglais: "And in it thou shalt lie. Hunc, said he.", francais: "et tu y dormiras. — Grouin ! » dit-il." },
+      { debut: 17.8, images: [["pig"]], morceaux: [], affiche: "Pinned with a silver pin, Honey, said she,", anglais: "Pinned with a silver pin, Honey, said she,", francais: "« Fermée avec une épingle d'argent, mon chéri," },
+      { debut: 22.0, images: [["pig"]], morceaux: [], affiche: "That thou mayst go out and in. Hunc, said he.", anglais: "That thou mayst go out and in. Hunc, said he.", francais: "pour que tu puisses entrer et sortir. — Grouin ! » dit-il." },
+      { debut: 26.5, images: [["pig"]], morceaux: [], affiche: "Wilt thou have me now, Honey, said she? Speak, or my heart will break. Hunc, said he.", anglais: "Wilt thou have me now, Honey, said she? Speak, or my heart will break. Hunc, said he.", francais: "« Veux-tu de moi, mon chéri ? Parle ! — Grouin ! » dit-il." },
+    ],
+  },
+  {
+    id: "over-the-hills", sorte: "comptine", titreEn: "Over the hills and far away", titreFr: "Par-delà les collines", emoji: "⛰️",
+    audio: { fichier: "/audio/histoires/over-the-hills.mp3", lecteur: "Jenn Broda (LibriVox)", source: SOURCE_OPERA },
+    pages: [
+      { debut: 0.0, images: [["hill"]], morceaux: [], affiche: "Tom, he was a piper's son, he learned to play when he was young,", anglais: "Tom, he was a piper's son, he learned to play when he was young,", francais: "Tom, fils d'un joueur de pipeau, apprit à jouer tout petit," },
+      { debut: 8.9, images: [["hill"]], morceaux: [], affiche: "But all the tunes that he could play was Over the hills and far away.", anglais: "But all the tunes that he could play was Over the hills and far away.", francais: "mais il ne jouait qu'un seul air : « Par-delà les collines »." },
+      { debut: 18.3, images: [["hill"]], morceaux: [], affiche: "Over the hills and a great way off, the wind shall blow my top-knot off.", anglais: "Over the hills and a great way off, the wind shall blow my top-knot off.", francais: "Par-delà les collines, très loin, le vent m'emportera mon bonnet." },
+      { debut: 28.0, images: [["children"]], morceaux: [], affiche: "Now, as he piped, he made such a noise that he pleased both the girls and boys,", anglais: "Now, as he piped, he made such a noise that he pleased both the girls and boys,", francais: "Son pipeau faisait tant de bruit qu'il plaisait aux filles et aux garçons," },
+      { debut: 38.8, images: [["hill"]], morceaux: [], affiche: "And they stopped to hear him play Over the hills and far away.", anglais: "And they stopped to hear him play Over the hills and far away.", francais: "et ils s'arrêtaient pour l'écouter jouer." },
+    ],
+  },
+  {
+    id: "nut-tree", sorte: "comptine", titreEn: "I had a little nut tree", titreFr: "J'avais un petit noyer", emoji: "🌰",
+    audio: { fichier: "/audio/histoires/nut-tree.mp3", lecteur: "Jenn Broda (LibriVox)", source: SOURCE_OPERA },
+    pages: [
+      { debut: 0.0, images: [["tree"]], morceaux: [], affiche: "I had a little nut tree, nothing would it bear,", anglais: "I had a little nut tree, nothing would it bear,", francais: "J'avais un petit noyer qui ne donnait rien," },
+      { debut: 5.8, images: [["tree"], ["nut"]], morceaux: [], affiche: "But a silver nutmeg and a golden pear.", anglais: "But a silver nutmeg and a golden pear.", francais: "sauf une noix de muscade en argent et une poire en or." },
+      { debut: 10.4, images: [["king"]], morceaux: [], affiche: "The King of Spain's daughter came to visit me,", anglais: "The King of Spain's daughter came to visit me,", francais: "La fille du roi d'Espagne est venue me voir," },
+      { debut: 15.9, images: [["tree"]], morceaux: [], affiche: "And all for the sake of my little nut tree.", anglais: "And all for the sake of my little nut tree.", francais: "tout ça pour mon petit noyer !" },
+    ],
+  },
+  {
+    id: "jack-and-jill", sorte: "comptine", titreEn: "Jack and Jill", titreFr: "Jack et Jill", emoji: "🪣",
+    audio: { fichier: "/audio/histoires/jack-and-jill.mp3", lecteur: "Jenn Broda (LibriVox)", source: SOURCE_OPERA },
+    pages: [
+      { debut: 0.0, images: [["hill"], ["water"]], morceaux: [], affiche: "Jack and Jill went up the hill to fetch a pail of water.", anglais: "Jack and Jill went up the hill to fetch a pail of water.", francais: "Jack et Jill montent la colline chercher un seau d'eau." },
+      { debut: 7.6, images: [["hill"]], morceaux: [], affiche: "Jack fell down and broke his crown, and Jill came tumbling after.", anglais: "Jack fell down and broke his crown, and Jill came tumbling after.", francais: "Jack tombe, se cogne la tête, et Jill roule derrière lui !" },
+    ],
+  },
+  {
+    id: "dance-a-baby", sorte: "comptine", titreEn: "Dance a baby diddy", titreFr: "Danse, petit bébé", emoji: "👶",
+    audio: { fichier: "/audio/histoires/dance-a-baby.mp3", lecteur: "Jenn Broda (LibriVox)", source: SOURCE_OPERA },
+    pages: [
+      { debut: 0.0, images: [["baby"]], morceaux: [], affiche: "Dance a baby diddy, what can mammy do wi' thee?", anglais: "Dance a baby diddy, what can mammy do wi' thee?", francais: "Danse, petit bébé ! Que peut faire maman pour toi ?" },
+      { debut: 7.3, images: [["baby"]], morceaux: [], affiche: "Sit in her lap, give it some pap, and dance a baby diddy.", anglais: "Sit in her lap, give it some pap, and dance a baby diddy.", francais: "Elle te prend sur ses genoux, te donne à manger et te fait danser !" },
+    ],
+  },
+  {
+    id: "king-cole", sorte: "comptine", titreEn: "Old King Cole", titreFr: "Le vieux roi Cole", emoji: "👑",
+    audio: { fichier: "/audio/histoires/king-cole.mp3", lecteur: "Jenn Broda (LibriVox)", source: SOURCE_OPERA },
+    pages: [
+      { debut: 0.0, images: [["king"]], morceaux: [], affiche: "Old King Cole was a merry old soul, and a merry old soul was he.", anglais: "Old King Cole was a merry old soul, and a merry old soul was he.", francais: "Le vieux roi Cole était un joyeux vieux bonhomme." },
+      { debut: 9.9, images: [["king"]], morceaux: [], affiche: "He called for his pipe, and he called for his bowl,", anglais: "He called for his pipe, and he called for his bowl,", francais: "Il demanda sa pipe, il demanda son bol," },
+      { debut: 17.6, images: [["king"]], morceaux: [], affiche: "And he called for his fiddlers three.", anglais: "And he called for his fiddlers three.", francais: "et il demanda ses trois violonistes." },
+      { debut: 23.2, images: [["fiddle"]], morceaux: [], affiche: "Every fiddler, he had a fiddle, and a very fine fiddle had he.", anglais: "Every fiddler, he had a fiddle, and a very fine fiddle had he.", francais: "Chaque violoniste avait un violon, et quel beau violon !" },
+      { debut: 32.6, images: [["king"], ["fiddle"]], morceaux: [], affiche: "Oh, there's none so rare as can compare with King Cole and his fiddlers three.", anglais: "Oh, there's none so rare as can compare with King Cole and his fiddlers three.", francais: "Personne n'est aussi extraordinaire que le roi Cole et ses trois violonistes !" },
+    ],
+  },
+  {
+    id: "hey-diddle-diddle", sorte: "comptine", titreEn: "Hey diddle diddle", titreFr: "Hey diddle diddle", emoji: "🌙",
+    audio: { fichier: "/audio/histoires/hey-diddle-diddle.mp3", lecteur: "Jenn Broda (LibriVox)", source: SOURCE_OPERA },
+    pages: [
+      { debut: 0.0, images: [["cat"], ["fiddle"]], morceaux: [], affiche: "Hey diddle diddle, the cat and the fiddle,", anglais: "Hey diddle diddle, the cat and the fiddle,", francais: "Hey diddle diddle, le chat et le violon," },
+      { debut: 4.7, images: [["cow"], ["moon"]], morceaux: [], affiche: "The cow jumped over the moon.", anglais: "The cow jumped over the moon.", francais: "la vache saute par-dessus la lune !" },
+      { debut: 7.8, images: [["dog"]], morceaux: [], affiche: "The little dog laughed to see such fun,", anglais: "The little dog laughed to see such fun,", francais: "Le petit chien rit de voir ça," },
+      { debut: 12.0, images: [["dish"], ["spoon"]], morceaux: [], affiche: "And the dish ran away with the spoon.", anglais: "And the dish ran away with the spoon.", francais: "et l'assiette s'enfuit avec la cuillère !" },
     ],
   },
 ];
