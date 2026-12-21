@@ -10,7 +10,9 @@ import { useEffect, useState } from "react";
 import { BoutonRetour } from "@/composants/BoutonRetour";
 import { BoutonSon } from "@/composants/BoutonSon";
 import { Compagnon } from "@/composants/Compagnon";
+import { EnfantInconnu } from "@/composants/EnfantInconnu";
 import { lireCompagnon, lireProgres } from "@/donnees/stockage";
+import { useProfil } from "@/donnees/useFamille";
 import { hexDe, type ChoixCompagnon } from "@/metier/compagnons";
 import { modeConsigne, morceauxConsigne, type ModeConsigne } from "@/metier/consignes";
 import { direSuite, type Langue } from "@/metier/voix";
@@ -33,7 +35,15 @@ function saison(d: Date): [string, string] {
   return SAISONS[0];
 }
 
-export function Aujourdhui({ enfant, prenom }: { enfant: string; prenom: string }) {
+/** Entrée de l'enfant : le prénom vient de la liste enregistrée sur l'appareil (ADR-010). */
+export function Aujourdhui({ enfant }: { enfant: string }) {
+  const profil = useProfil(enfant);
+  if (profil === undefined) return <main className="min-h-screen bg-ciel" />;
+  if (profil === null) return <EnfantInconnu />;
+  return <AujourdhuiPour enfant={enfant} prenom={profil.prenom} />;
+}
+
+function AujourdhuiPour({ enfant, prenom }: { enfant: string; prenom: string }) {
   const [compagnon, setCompagnon] = useState<ChoixCompagnon | null>(null);
   const [date, setDate] = useState<Date | null>(null);
   const [jours, setJours] = useState(0);

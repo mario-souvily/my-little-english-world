@@ -9,19 +9,21 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BoutonSon } from "@/composants/BoutonSon";
 import { Compagnon } from "@/composants/Compagnon";
-import { ENFANTS } from "@/donnees/enfants";
 import { lireCompagnon, surChangement } from "@/donnees/stockage";
+import { useFamille } from "@/donnees/useFamille";
 import { hexDe, type ChoixCompagnon } from "@/metier/compagnons";
 import { morceauxConsigne } from "@/metier/consignes";
 import { direSuite } from "@/metier/voix";
 
 export default function Accueil() {
+  const famille = useFamille(); // liste des enfants choisie par le parent (ADR-010)
   const [choix, setChoix] = useState<Record<string, ChoixCompagnon>>({});
   useEffect(() => {
-    const lire = () => setChoix(Object.fromEntries(ENFANTS.map((e) => [e.cle, lireCompagnon(e.cle)])));
+    if (!famille) return;
+    const lire = () => setChoix(Object.fromEntries(famille.map((e) => [e.cle, lireCompagnon(e.cle)])));
     lire();
     return surChangement(lire);
-  }, []);
+  }, [famille]);
 
   return (
     <main className="min-h-screen bg-ciel flex flex-col items-center px-6 pt-14 pb-8 gap-7">
@@ -32,7 +34,7 @@ export default function Accueil() {
       </div>
       <BoutonSon taille={76} onClick={() => direSuite(morceauxConsigne("quiJoue", "bilingue"))} etiquette="Écouter la question" />
       <div className="flex gap-5 flex-wrap justify-center">
-        {ENFANTS.map((e) => {
+        {(famille ?? []).map((e) => {
           const c = choix[e.cle];
           return (
             <Link key={e.cle} href={`/enfant/${e.cle}/`} className="w-[150px] flex flex-col items-center gap-2.5 bg-white rounded-[32px] px-3 py-5 shadow-[0_8px_0_#CFE3F5] active:translate-y-1">

@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import { BoutonRetour } from "@/composants/BoutonRetour";
 import { BoutonSon } from "@/composants/BoutonSon";
 import { ImageMot } from "@/composants/ImageMot";
-import { HISTOIRES, type Histoire, type PageHistoire } from "@/contenus/histoires";
+import { HISTOIRES, type AudioHistoire, type Histoire, type PageHistoire } from "@/contenus/histoires";
 import { lireProgres } from "@/donnees/stockage";
 import { modeConsigne, type ModeConsigne } from "@/metier/consignes";
 import { jouerMelodie, sonFin } from "@/metier/sons";
@@ -58,7 +58,123 @@ const PAUSE_LIGNE_COMPTINE = 250;
 
 const attendre = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** Choisit le lecteur : vraie voix enregistrée (conte) ou synthèse vocale du téléphone (comptines). */
 export function LecteurHistoire({ enfant, histoire }: { enfant: string; histoire: Histoire }) {
+  return histoire.audio ? <LecteurConte enfant={enfant} histoire={histoire} audio={histoire.audio} /> : <LecteurSynthese enfant={enfant} histoire={histoire} />;
+}
+
+/**
+ * LecteurConte — lit un enregistrement humain (ADR-019) avec une balise audio. La page affichée suit le temps
+ * de lecture (`debut` de chaque page). Boutons : pause / reprendre, recommencer ; toucher une barre de
+ * progression saute à la page. Si le téléphone refuse de lancer le son tout seul, le bouton Play reste à toucher.
+ */
+function LecteurConte({ enfant, histoire, audio }: { enfant: string; histoire: Histoire; audio: AudioHistoire }) {
+  const lecteur = useRef<HTMLAudioElement>(null);
+  const [i, setI] = useState(0);
+  const [enLecture, setEnLecture] = useState(false);
+  const [fini, setFini] = useState(false);
+  const [francais, setFrancais] = useState(true);
+  const src = `${process.env.NEXT_PUBLIC_BASE ?? ""}${audio.fichier}`;
+  useEffect(() => {
+    void arreter(); // coupe la voix de la liste (« Choisis une histoire »)
+    const a = lecteur.current;
+    a?.play().catch(() => {}); // refusé par le téléphone : le bouton Play reste disponible
+    return () => a?.pause();
+  }, []);
+
+  const page = histoire.pages[Math.min(i, histoire.pages.length - 1)];
+  const surTemps = () => {
+    const t = lecteur.current?.currentTime ?? 0;
+    let k = 0;
+    histoire.pages.forEach((p, n) => {
+      if ((p.debut ?? 0) <= t + 0.05) k = n;
+    });
+    setI(k);
+  };
+  const aller = (k: number) => {
+    const a = lecteur.current;
+    if (!a) return;
+    a.currentTime = histoire.pages[k].debut ?? 0;
+    setFini(false);
+    setI(k);
+    void a.play().catch(() => {});
+  };
+  const liste = `/histoires/${enfant}/`;
+  return (
+    <main className="min-h-screen bg-lilas flex flex-col items-center px-5 pt-5 pb-8 gap-4 max-w-[520px] mx-auto w-full">
+      <audio
+        ref={lecteur}
+        src={src}
+        preload="auto"
+        onPlay={() => { setEnLecture(true); setFini(false); }}
+        onPause={() => setEnLecture(false)}
+        onTimeUpdate={surTemps}
+        onEnded={() => { setEnLecture(false); setFini(true); sonFin(); }}
+      />
+      <div className="self-stretch flex items-center justify-between gap-3">
+        <BoutonRetour vers={liste} />
+        <span className="titre text-[19px] text-[#5B3A9E] text-center leading-tight">
+          {histoire.emoji} {histoire.titreEn}
+        </span>
+        <span className="w-[52px]" />
+      </div>
+      {!fini && (
+        <>
+          <div className="flex gap-1.5 w-full">
+            {histoire.pages.map((_, k) => (
+              <button key={k} type="button" aria-label={`Page ${k + 1}`} onClick={() => aller(k)} className="h-5 flex-1 flex items-center">
+                <span className={`h-3 w-full rounded-full ${k <= i ? "bg-[#7E57C2]" : "bg-[#DCCFF5]"}`} />
+              </button>
+            ))}
+          </div>
+          <div className="w-full bg-white rounded-[40px] shadow-[0_10px_0_#DCCFF5] flex flex-col items-center gap-3 py-6 px-4">
+            <span key={i} className="h-[130px] flex items-center justify-center gap-3 saute">
+              {page.images.map(([mot, cat], k) => (
+                <ImageMot key={`${mot}${k}`} en={mot} cat={cat} taille={page.images.length > 2 ? 80 : page.images.length > 1 ? 105 : 130} />
+              ))}
+            </span>
+            <span className="titre text-[25px] leading-tight text-encre text-center">{page.affiche}</span>
+          </div>
+          <div className="w-full bg-white/70 rounded-[26px] px-4 py-3 flex flex-col gap-2 max-h-[200px] overflow-y-auto">
+            <p lang="en" className="text-[16px] leading-snug text-encre">{page.anglais}</p>
+            {francais && page.francais && <p lang="fr" className="text-[14px] leading-snug text-[#3D5A78]">{page.francais}</p>}
+          </div>
+          <label className="flex items-center gap-2 self-start text-[14px] font-bold text-[#5B3A9E]">
+            <input type="checkbox" className="w-5 h-5" checked={francais} onChange={(e) => setFrancais(e.target.checked)} />
+            Résumé en français
+          </label>
+          <div className="flex items-center gap-4 w-full">
+            <button type="button" aria-label="Recommencer" onClick={() => aller(0)} className="w-[72px] h-[72px] rounded-full bg-white shadow-[0_6px_0_#DCCFF5] text-[32px] flex items-center justify-center active:translate-y-1">
+              ⏮
+            </button>
+            <button
+              type="button"
+              onClick={() => (enLecture ? lecteur.current?.pause() : void lecteur.current?.play().catch(() => {}))}
+              className={`titre flex-1 h-[72px] rounded-full text-white text-[28px] active:translate-y-1 active:shadow-none ${enLecture ? "bg-[#7E57C2] shadow-[0_7px_0_#4B2F86]" : "bg-feuille shadow-[0_7px_0_#1C6646]"}`}
+            >
+              {enLecture ? "⏸ Pause" : "▶ Play"}
+            </button>
+          </div>
+        </>
+      )}
+      {fini && (
+        <div className="flex flex-col items-center gap-5 mt-6 w-full">
+          <span className="text-[90px] saute">{histoire.emoji}</span>
+          <h2 className="titre text-[44px] text-[#2E1A5C]">The end!</h2>
+          <button type="button" onClick={() => aller(0)} className="titre w-full h-[72px] rounded-full bg-feuille shadow-[0_7px_0_#1C6646] text-white text-[28px]">
+            🔁 Again!
+          </button>
+          <Link href={liste} className="titre w-full h-[64px] rounded-full bg-white shadow-[0_6px_0_#DCCFF5] text-[#5B3A9E] text-[24px] flex items-center justify-center">
+            📖 More stories
+          </Link>
+          <p className="text-[13px] text-[#5B3A9E] text-center">{histoire.sorte === "comptine" ? "Sung" : "Read"} by {audio.lecteur} · public domain recording</p>
+        </div>
+      )}
+    </main>
+  );
+}
+
+function LecteurSynthese({ enfant, histoire }: { enfant: string; histoire: Histoire }) {
   const [i, setI] = useState(0);
   const [enLecture, setEnLecture] = useState(true);
   const [aToi, setAToi] = useState(false);
@@ -86,7 +202,7 @@ export function LecteurHistoire({ enfant, histoire }: { enfant: string; histoire
       }
       if (page.notes) await jouerMelodie(page.notes);
       if (!encore()) return;
-      await direSuite(page.morceaux, histoire.sorte === "comptine" ? 0.75 : 0.85);
+      await direSuite(page.morceaux, histoire.sorte === "comptine" ? 0.6 : 0.65);
       if (!encore()) return;
       if (page.dire) {
         setAToi(true);
@@ -125,7 +241,7 @@ export function LecteurHistoire({ enfant, histoire }: { enfant: string; histoire
           <div className="w-full bg-white rounded-[40px] shadow-[0_10px_0_#DCCFF5] flex flex-col items-center gap-4 py-8 px-4">
             <span key={i} className="h-[150px] flex items-center justify-center gap-4 saute">
               {page.images.map(([mot, cat]) => (
-                <ImageMot key={mot + cat} en={mot} cat={cat} taille={page.images.length > 2 ? 90 : page.images.length > 1 ? 120 : 150} />
+                <ImageMot key={mot + (cat ?? "")} en={mot} cat={cat} taille={page.images.length > 2 ? 90 : page.images.length > 1 ? 120 : 150} />
               ))}
             </span>
             <span className="titre text-[26px] leading-tight text-encre text-center">{page.affiche}</span>

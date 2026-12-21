@@ -1,23 +1,42 @@
 "use client";
-/** Bravo.tsx — Fin de partie : étoiles gagnées, compagnon qui saute, et les boutons pour continuer. */
+/**
+ * Bravo.tsx — Fin de partie : étoiles gagnées, message qui ENCOURAGE selon les étoiles, compagnon qui saute,
+ * et les boutons pour continuer. Demande de Mario (21/12/2026) :
+ *  - 3 étoiles : feu d'artifice + ballons qui éclatent, « Bravo, continue comme ça, c'est super ! » ;
+ *  - 2 étoiles : feu d'artifice (plus court), « C'est bien ! Continue, tu progresses ! » ;
+ *  - 1 étoile : PAS de feu d'artifice, un message doux (« Ne te décourage pas… ») et des petits cœurs qui montent.
+ * RÈGLE : jamais de message qui culpabilise ou déprime, même à 1 étoile. Textes dans MESSAGES juste en dessous.
+ */
 import Link from "next/link";
 import { useEffect } from "react";
+import { Celebration } from "@/composants/Celebration";
 import { Compagnon } from "@/composants/Compagnon";
 import { hexDe, type ChoixCompagnon } from "@/metier/compagnons";
 import { sonFin } from "@/metier/sons";
 import { morceauxConsigne, type ModeConsigne } from "@/metier/consignes";
 import { direSuite } from "@/metier/voix";
 
+/** Titre anglais, phrase française (pour le parent et l'enfant), et ce que la voix dit, selon les étoiles. */
+const MESSAGES: Record<1 | 2 | 3, { titre: string; fr: string; voixFr: string; voixEn: string }> = {
+  3: { titre: "Amazing!", fr: "Bravo, continue comme ça, c'est super !", voixFr: "Bravo ! Continue comme ça, c'est super !", voixEn: "Amazing! Keep it up!" },
+  2: { titre: "Well done!", fr: "C'est bien ! Continue, tu progresses de plus en plus !", voixFr: "C'est bien ! Continue, tu progresses de plus en plus !", voixEn: "Well done! Keep going!" },
+  1: { titre: "Keep going!", fr: "Ne te décourage pas ! À chaque essai, tu apprends. Tu vas y arriver !", voixFr: "Ne te décourage pas ! À chaque essai, tu apprends. Tu vas y arriver !", voixEn: "Don't give up! You can do it!" },
+};
+
 export function Bravo({ etoiles, compagnon, suite, carte, rejouer, message, mode = "fr", pause = false }: { pause?: boolean; etoiles: number; compagnon: ChoixCompagnon; suite?: string; carte: string; rejouer: () => void; message?: string; mode?: ModeConsigne }) {
+  const niveau = (etoiles >= 3 ? 3 : etoiles === 2 ? 2 : 1) as 1 | 2 | 3;
+  const m = MESSAGES[niveau];
   useEffect(() => {
     sonFin();
-    const t = setTimeout(() => direSuite([...(mode === "en" ? ([["Great job!", "en"]] as [string, "en"][]) : ([["Bravo !", "fr"], ["Great job!", "en"]] as [string, "fr" | "en"][])), ...(pause ? morceauxConsigne("pause", mode) : [])]), 700);
+    const parole: [string, "fr" | "en"][] = mode === "en" ? [[m.voixEn, "en"]] : [[m.voixFr, "fr"], [m.voixEn, "en"]];
+    const t = setTimeout(() => direSuite([...parole, ...(pause ? morceauxConsigne("pause", mode) : [])]), 700);
     return () => clearTimeout(t);
-  }, [mode, pause]);
+  }, [mode, pause, m]);
   return (
     <div className="flex flex-col items-center gap-5 w-full pt-6">
-      <h1 className="titre text-[48px] leading-none text-encre">Great job!</h1>
-      {mode !== "en" && <p className="text-[18px] font-bold text-[#3D5A78] -mt-3">Bravo !</p>}
+      {niveau !== 1 && <Celebration niveau={niveau} />}
+      <h1 className="titre text-[48px] leading-none text-encre">{m.titre}</h1>
+      {mode !== "en" && <p className="text-[18px] font-bold text-[#3D5A78] -mt-3 text-center">{m.fr}</p>}
       <div className="flex gap-2" aria-label={`${etoiles} étoile${etoiles > 1 ? "s" : ""} sur 3`}>
         {[1, 2, 3].map((i) => (
           <svg key={i} aria-hidden="true" width="64" height="64" viewBox="0 0 24 24" className={i === 2 ? "-mt-3" : ""}>
@@ -25,8 +44,14 @@ export function Bravo({ etoiles, compagnon, suite, carte, rejouer, message, mode
           </svg>
         ))}
       </div>
-      <div className="saute">
+      <div className="saute relative">
         <Compagnon animal={compagnon.animal} couleur={hexDe(compagnon.couleur)} taille={170} />
+        {niveau === 1 &&
+          [0, 1, 2, 3].map((i) => (
+            <span key={i} aria-hidden="true" className="coeur-flotte absolute text-[26px]" style={{ left: `${15 + i * 22}%`, top: "40%", animationDelay: `${i * 0.7}s` }}>
+              💛
+            </span>
+          ))}
       </div>
       {message && <p className="text-[16px] text-[#3D5A78] text-center">{message}</p>}
       {suite && (

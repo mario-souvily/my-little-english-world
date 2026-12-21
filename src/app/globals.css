@@ -39,3 +39,14 @@ body {
   50% { transform: translateY(-12px); }
 }
 .saute { animation: saute 1.6s ease-in-out infinite; }
+
+/* Fin de jeu à 1 étoile (Bravo.tsx) : de petits cœurs qui montent doucement, sans feu d'artifice. */
+@keyframes flotte {
+  0% { transform: translateY(0) scale(0.7); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(-190px) scale(1.1); opacity: 0; }
+}
+.coeur-flotte { animation: flotte 3.2s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .coeur-flotte { animation: none; opacity: 0; }
+}

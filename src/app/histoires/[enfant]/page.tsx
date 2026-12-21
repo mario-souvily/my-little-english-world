@@ -1,14 +1,14 @@
 import { notFound } from "next/navigation";
 import { ListeHistoires } from "@/composants/Histoires";
-import { ENFANTS, enfantDe } from "@/donnees/enfants";
+import { EMPLACEMENTS, estEmplacement } from "@/donnees/enfants";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return ENFANTS.map((e) => ({ enfant: e.cle }));
+  return EMPLACEMENTS.map((cle) => ({ enfant: cle }));
 }
 
 export default async function Page({ params }: { params: Promise<{ enfant: string }> }) {
-  const e = enfantDe((await params).enfant);
-  if (!e) notFound();
-  return <ListeHistoires enfant={e.cle} />;
+  const { enfant } = await params;
+  if (!estEmplacement(enfant)) notFound();
+  return <ListeHistoires enfant={enfant} />;
 }

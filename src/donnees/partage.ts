@@ -12,10 +12,10 @@
  * - hors ligne ou base absente : rien ne se passe, l'appli marche comme avant, on réessaie plus tard.
  * CONFIGURATION : src/donnees/config-partage.ts (adresse du projet + clé publique « publishable »,
  * publique par nature). Vide = partage désactivé, l'espace parent l'indique.
- * Données envoyées : prénoms (clés alessia/eleanor), compagnons, niveaux, progrès. Rien d'autre.
+ * Données envoyées : liste des enfants (prénoms), compagnons, niveaux, progrès. Rien d'autre.
  */
 import { CONFIG_PARTAGE } from "@/donnees/config-partage";
-import { ENFANTS } from "@/donnees/enfants";
+import { EMPLACEMENTS } from "@/donnees/enfants";
 import { fusionner } from "@/donnees/fusion";
 import { EVENEMENT_CHANGEMENT, appliquerInstantane, instantane, type Instantane } from "@/donnees/stockage";
 
@@ -85,7 +85,7 @@ export function synchroniser(): Promise<void> {
   enCours = (async () => {
     try {
       const distant = (await rpc("mlew_lire", { p_code: code })) as Instantane | null;
-      const local = instantane(ENFANTS.map((e) => e.cle));
+      const local = instantane([...EMPLACEMENTS]);
       const fusion = fusionner(local, distant);
       ignorerEvenements = true;
       try {

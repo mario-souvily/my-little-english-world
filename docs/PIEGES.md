@@ -89,3 +89,32 @@
 - Le nettoyage de l'effet appelle `arreter()` : sans lui, la voix continue après Pause ou après avoir quitté la page.
 - N'ajoute pas d'air (`notes`) aux lignes de comptine : seulement à l'intro. Les bips entre chaque ligne cassaient le rythme.
 - Une image d'histoire qui n'existe pas donne une étoile ⭐ par défaut : vérifie chaque [mot, catégorie] contre images-3d.ts.
+
+## Famille et enfants (ADR-010)
+
+- Ne renomme JAMAIS les clés `alessia` et `eleanor` : les progrès déjà enregistrés sont rangés dessous.
+- Ne remets pas de liste d'enfants en dur dans les pages : toute adresse d'enfant doit exister au build (`EMPLACEMENTS`), le prénom se lit sur l'appareil après le montage (`useFamille`, `useProfil`).
+- Un emplacement libéré puis réutilisé doit repartir de zéro : `ajouterEnfant` et `retirerEnfant` écrivent une remise à zéro datée. Ne la retire pas : le partage ramènerait les anciens progrès.
+- Si tu ajoutes une donnée par enfant, ajoute-la aussi à `instantane`, `appliquerInstantane` et `fusionner`.
+- Vitesse de la voix : `VITESSE_PAR_DEFAUT` (voix.ts) a été ralentie à 0.65 le 21/12/2026 (« elle parle trop vite »).
+
+## Contes audio (ADR-019)
+
+- Un conte audio est un fichier mp3 dans `public/audio/histoires/` + une entrée de `contes-audio.ts` avec `debut` (secondes) pour chaque page. Si tu changes le fichier, refais TOUS les `debut` (transcription Whisper, voir ADR-019).
+- Ne mets dans l'appli que des enregistrements au domaine public (LibriVox, vérifier la page du livre) ; note la source dans l'ADR.
+- `LecteurConte` tente de lancer le son tout seul ; si Android refuse (geste requis), le bouton Play reste à toucher : ne le retire pas.
+- Les mots d'image sans catégorie (`["straw"]`) viennent de `EMOJIS` dans `images.ts` : un mot absent donne ⭐.
+- L'API LibriVox répond 403 aux requêtes Python (urllib) : utilise `curl`. Wikimedia limite fortement les requêtes (HTTP 429) : espace-les d'au moins 1,5 s et mets un User-Agent.
+
+## Chansons audio (ADR-020)
+- Les chansons sont des entrées `sorte: "comptine"` avec `audio` dans `contes-audio.ts` : le code de lecture est le même que pour les contes.
+- La transcription automatique rate le chant avec `base.en` ou `vad_filter` : utilise `small.en`, sans filtre, pour retrouver les minutages.
+- Si tu remplaces un mp3, refais TOUS les `debut` de la chanson.
+- La synthèse vocale (`LecteurSynthese`) n'est plus utilisée par aucune entrée : ne la supprime pas sans validation (elle sert si on ajoute un texte sans enregistrement).
+
+## Histoires de Beatrix Potter (ADR-021) et fin de jeu (ADR-022)
+- Le texte `anglais` des contes vient d'une transcription automatique : il peut contenir de petites erreurs d'écoute ; les noms propres ont été corrigés à la main. Ne le « corrige » pas sans réécouter.
+- Les pages sont découpées par blocs d'environ 45 secondes ; si tu coupes ou remplaces un mp3, refais tous les `debut`.
+- Avant d'ajouter un conte : lis la transcription entière (violence cachée à la fin, comme le fusil de *Fierce Bad Rabbit*).
+- `Celebration.tsx` : canvas plein écran non cliquable ; ne mets pas les particules dans un `useState` ; il se coupe tout seul.
+

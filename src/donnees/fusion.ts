@@ -2,7 +2,7 @@
  * fusion.ts — Fusionne les données de deux appareils (téléphone et PC) sans rien perdre.
  *
  * RÈGLES (ADR-008) :
- * - compagnon et réglages : le plus récent gagne (champ `maj`, en millisecondes) ;
+ * - compagnon, réglages et liste des enfants (famille) : le plus récent gagne (champ `maj`, en millisecondes) ;
  * - progrès : on additionne ce qui a été fait des deux côtés —
  *     étoiles d'une leçon = le meilleur des deux ; réponses d'un mot = le maximum de chaque compteur
  *     (pas la somme : sinon chaque synchronisation compterait deux fois les mêmes réponses) ;
@@ -51,5 +51,10 @@ export function fusionner(local: Instantane, distant: Instantane | null): Instan
       progres: fusionnerProgres(l?.progres ?? null, d?.progres ?? null),
     };
   }
-  return { version: 1, enfants, reglages: plusRecent(local.reglages as AvecMaj, distant.reglages as AvecMaj) };
+  return {
+    version: 1,
+    enfants,
+    reglages: plusRecent(local.reglages as AvecMaj, distant.reglages as AvecMaj),
+    famille: plusRecent(local.famille as AvecMaj, distant.famille as AvecMaj) ?? null,
+  };
 }

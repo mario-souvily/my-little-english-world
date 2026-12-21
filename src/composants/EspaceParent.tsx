@@ -6,16 +6,19 @@
  *
  * Contenu : pour chaque enfant, niveau (petit 3-4 ans / grand 5-6 ans), progrès (leçons, mots, étoiles,
  * jours joués), mots les plus ratés, remise à zéro (confirmation en deux temps) ;
+ * liste des enfants : ajouter (jusqu'à 4), renommer, retirer (ADR-010) ;
  * réglage commun : dire le français pendant la découverte ; test de la voix.
  */
 import { useEffect, useState } from "react";
 import { BoutonRetour } from "@/composants/BoutonRetour";
 import { Compagnon } from "@/composants/Compagnon";
 import { LECONS } from "@/contenus/vocabulaire";
-import { ENFANTS, type Niveau } from "@/donnees/enfants";
+import { MAX_ENFANTS, PRENOM_MAX, type Niveau } from "@/donnees/enfants";
 import {
-  ecrireReglagesCommuns, ecrireReglagesEnfant, effacerProgres, lireCompagnon, lireProgres, lireReglagesCommuns, lireReglagesEnfant, surChangement,
+  ajouterEnfant, ecrireReglagesCommuns, ecrireReglagesEnfant, effacerProgres, lireCompagnon, lireProgres, lireReglagesCommuns, lireReglagesEnfant,
+  renommerEnfant, retirerEnfant, surChangement,
 } from "@/donnees/stockage";
+import { useFamille } from "@/donnees/useFamille";
 import { hexDe } from "@/metier/compagnons";
 import { SectionPartage } from "@/composants/SectionPartage";
 import { direSuite } from "@/metier/voix";
@@ -50,9 +53,11 @@ function Barriere({ onOk }: { onOk: () => void }) {
   );
 }
 
-function FicheEnfant({ cle, prenom }: { cle: string; prenom: string }) {
+function FicheEnfant({ cle, prenom, peutRetirer }: { cle: string; prenom: string; peutRetirer: boolean }) {
   const [, setVersion] = useState(0);
   const [confirmer, setConfirmer] = useState(false);
+  const [retrait, setRetrait] = useState(false);
+  const [nom, setNom] = useState(prenom); // la fiche est recréée quand le prénom change (clé de FicheEnfant)
   useEffect(() => surChangement(() => setVersion((v) => v + 1)), []);
   const p = lireProgres(cle);
   const niveau = lireReglagesEnfant(cle).niveau;
@@ -84,6 +89,11 @@ function FicheEnfant({ cle, prenom }: { cle: string; prenom: string }) {
           ))}
         </div>
       </div>
+      <form className="flex gap-2 items-center" onSubmit={(e) => { e.preventDefault(); renommerEnfant(cle, nom); }}>
+        <label className="sr-only" htmlFor={`nom-${cle}`}>Prénom</label>
+        <input id={`nom-${cle}`} value={nom} maxLength={PRENOM_MAX} onChange={(e) => setNom(e.target.value)} className="flex-1 min-w-0 h-11 px-3 rounded-2xl border-2 border-[#9ACFE3] text-[16px]" />
+        <button type="submit" disabled={nom.trim() === "" || nom.trim() === prenom} className="h-11 px-4 rounded-full border-2 border-[#9ACFE3] font-bold disabled:opacity-40">Changer le prénom</button>
+      </form>
       {!confirmer ? (
         <button type="button" onClick={() => setConfirmer(true)} className="self-start text-[15px] text-corail underline">
           Remettre les progrès à zéro…
@@ -95,6 +105,38 @@ function FicheEnfant({ cle, prenom }: { cle: string; prenom: string }) {
           <button type="button" onClick={() => setConfirmer(false)} className="h-10 px-4 rounded-full border-2 border-[#9ACFE3] font-bold">Annuler</button>
         </div>
       )}
+      {peutRetirer && (!retrait ? (
+        <button type="button" onClick={() => setRetrait(true)} className="self-start text-[15px] text-corail underline">
+          Retirer {prenom} de l&apos;appli…
+        </button>
+      ) : (
+        <div className="flex flex-wrap gap-2 items-center">
+          <span className="text-[15px] font-bold">Retirer {prenom} et effacer ses progrès ? (irréversible)</span>
+          <button type="button" onClick={() => { retirerEnfant(cle); setRetrait(false); }} className="h-10 px-4 rounded-full bg-corail text-white font-bold">Oui, retirer</button>
+          <button type="button" onClick={() => setRetrait(false)} className="h-10 px-4 rounded-full border-2 border-[#9ACFE3] font-bold">Annuler</button>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+/** Ajout d'un enfant : jusqu'à MAX_ENFANTS ; seul le prénom est demandé. */
+function AjoutEnfant({ nombre }: { nombre: number }) {
+  const [nom, setNom] = useState("");
+  const plein = nombre >= MAX_ENFANTS;
+  return (
+    <section className="w-full bg-white rounded-[30px] p-5 flex flex-col gap-3 shadow-[0_6px_0_#CFE3F5]">
+      <h2 className="titre text-[22px]">Ajouter un enfant</h2>
+      {plein ? (
+        <p className="text-[15px]">Les {MAX_ENFANTS} places sont prises. Retire un enfant pour en ajouter un autre.</p>
+      ) : (
+        <form className="flex gap-2 items-center" onSubmit={(e) => { e.preventDefault(); if (ajouterEnfant(nom)) setNom(""); }}>
+          <label className="sr-only" htmlFor="nouveau-prenom">Prénom du nouvel enfant</label>
+          <input id="nouveau-prenom" value={nom} maxLength={PRENOM_MAX} placeholder="Prénom" onChange={(e) => setNom(e.target.value)} className="flex-1 min-w-0 h-12 px-3 rounded-2xl border-2 border-[#9ACFE3] text-[17px]" />
+          <button type="submit" disabled={nom.trim() === ""} className="titre h-12 px-6 rounded-full bg-encre text-white text-[18px] disabled:opacity-40">Ajouter</button>
+        </form>
+      )}
+      <p className="text-[14px] text-[#3D5A78]">{nombre} enfant{nombre > 1 ? "s" : ""} sur {MAX_ENFANTS}. Seul le prénom est enregistré, avec les progrès. Le niveau et le compagnon se règlent ensuite.</p>
     </section>
   );
 }
@@ -102,6 +144,7 @@ function FicheEnfant({ cle, prenom }: { cle: string; prenom: string }) {
 export function EspaceParent() {
   const [ouvert, setOuvert] = useState(false);
   const [direFr, setDireFr] = useState(true);
+  const famille = useFamille() ?? [];
   useEffect(() => {
     const r = lireReglagesCommuns();
     setDireFr(r.direFrancais);
@@ -115,7 +158,8 @@ export function EspaceParent() {
       {!ouvert && <Barriere onOk={() => setOuvert(true)} />}
       {ouvert && (
         <>
-          {ENFANTS.map((e) => <FicheEnfant key={e.cle} cle={e.cle} prenom={e.prenom} />)}
+          {famille.map((e) => <FicheEnfant key={`${e.cle}-${e.prenom}`} cle={e.cle} prenom={e.prenom} peutRetirer={famille.length > 1} />)}
+          <AjoutEnfant nombre={famille.length} />
           <SectionPartage />
           <section className="w-full bg-white rounded-[30px] p-5 flex flex-col gap-3 shadow-[0_6px_0_#CFE3F5]">
             <h2 className="titre text-[22px]">Réglages</h2>

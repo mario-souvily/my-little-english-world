@@ -8,13 +8,22 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BoutonRetour } from "@/composants/BoutonRetour";
 import { Compagnon } from "@/composants/Compagnon";
+import { EnfantInconnu } from "@/composants/EnfantInconnu";
 import { ecrireCompagnon, lireCompagnon } from "@/donnees/stockage";
+import { useProfil } from "@/donnees/useFamille";
 import { ANIMAUX, COULEURS, hexDe, phrase, type CleAnimal, type CleCouleur } from "@/metier/compagnons";
 import { modeConsigne, morceauxConsigne, sousTitre, type ModeConsigne } from "@/metier/consignes";
 import { lireProgres } from "@/donnees/stockage";
 import { direSuite } from "@/metier/voix";
 
-export function ChoixCompagnon({ enfant, prenom }: { enfant: string; prenom: string }) {
+export function ChoixCompagnon({ enfant }: { enfant: string }) {
+  const profil = useProfil(enfant);
+  if (profil === undefined) return <main className="min-h-screen bg-lilas" />;
+  if (profil === null) return <EnfantInconnu />;
+  return <ChoixCompagnonPour enfant={enfant} prenom={profil.prenom} />;
+}
+
+function ChoixCompagnonPour({ enfant, prenom }: { enfant: string; prenom: string }) {
   const router = useRouter();
   const [animal, setAnimal] = useState<CleAnimal>("unicorn");
   const [couleur, setCouleur] = useState<CleCouleur>("pink");

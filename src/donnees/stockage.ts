@@ -7,10 +7,11 @@
  * sans changer les écrans.
  * PIÈGE : localStorage peut être indisponible ou corrompu : tout est dans try/catch, et une lecture ratée
  * rend la valeur par défaut, jamais une erreur à l'écran.
- * Clés : mlew.compagnon.<enfant>, mlew.progres.<enfant>, mlew.reglages.<enfant>, mlew.reglages.
+ * Clés : mlew.famille (liste des enfants, ADR-010), mlew.compagnon.<enfant>, mlew.progres.<enfant>,
+ * mlew.reglages.<enfant>, mlew.reglages.
  */
 import { ANIMAUX, COULEURS, type ChoixCompagnon } from "@/metier/compagnons";
-import { enfantDe, type Niveau } from "@/donnees/enfants";
+import { EMPLACEMENTS, FAMILLE_PAR_DEFAUT, MAX_ENFANTS, PRENOM_MAX, compagnonParDefaut, niveauParDefaut, type Niveau, type Profil } from "@/donnees/enfants";
 
 const EVENEMENT = "mlew-changement"; // prévient les écrans ouverts qu'une donnée a changé
 
@@ -43,13 +44,77 @@ export function surChangement(rappel: () => void): () => void {
   };
 }
 
+/* ---------- Famille (ADR-010) ---------- */
+
+/** Liste des enfants telle qu'enregistrée : `maj` sert à la fusion entre appareils (le plus récent gagne). */
+interface FamilleStockee {
+  liste: Profil[];
+  maj: number;
+}
+
+/** Nettoie un prénom saisi : espaces superflus retirés, longueur limitée. Vide = refusé (null). */
+export function nettoyerPrenom(brut: string): string | null {
+  const p = brut.replace(/\s+/g, " ").trim().slice(0, PRENOM_MAX).trim();
+  return p ? p : null;
+}
+
+/** Les enfants de la famille. Rien d'enregistré (ou donnée corrompue) = Alessia et Eléanor. */
+export function lireFamille(): Profil[] {
+  const f = lire<FamilleStockee>("mlew.famille");
+  if (!f || !Array.isArray(f.liste)) return FAMILLE_PAR_DEFAUT;
+  const vus = new Set<string>();
+  const liste: Profil[] = [];
+  for (const p of f.liste) {
+    const prenom = typeof p?.prenom === "string" ? nettoyerPrenom(p.prenom) : null;
+    if (!prenom || !(EMPLACEMENTS as readonly string[]).includes(p.cle) || vus.has(p.cle)) continue;
+    vus.add(p.cle);
+    liste.push({ cle: p.cle, prenom });
+  }
+  return liste.length ? liste : FAMILLE_PAR_DEFAUT;
+}
+const ecrireFamille = (liste: Profil[]) => ecrire("mlew.famille", { liste, maj: Date.now() });
+
+export const prenomDe = (cle: string): string | undefined => lireFamille().find((p) => p.cle === cle)?.prenom;
+
+/**
+ * Ajoute un enfant dans le premier emplacement libre. Renvoie son profil, ou null si la famille est pleine
+ * ou le prénom vide. Ses données repartent de zéro : la remise à zéro datée empêche le retour d'anciens
+ * progrès venus du partage (un emplacement libéré puis réutilisé).
+ */
+export function ajouterEnfant(prenomSaisi: string): Profil | null {
+  const prenom = nettoyerPrenom(prenomSaisi);
+  const famille = lireFamille();
+  const cle = EMPLACEMENTS.find((c) => !famille.some((p) => p.cle === c));
+  if (!prenom || !cle || famille.length >= MAX_ENFANTS) return null;
+  const profil = { cle, prenom };
+  effacerProgres(cle);
+  ecrireCompagnon(cle, compagnonParDefaut(cle, prenom));
+  ecrireReglagesEnfant(cle, { niveau: niveauParDefaut(cle, prenom) });
+  ecrireFamille([...famille, profil]);
+  return profil;
+}
+
+export function renommerEnfant(cle: string, prenomSaisi: string): void {
+  const prenom = nettoyerPrenom(prenomSaisi);
+  if (!prenom) return;
+  ecrireFamille(lireFamille().map((p) => (p.cle === cle ? { ...p, prenom } : p)));
+}
+
+/** Retire un enfant (au moins un doit rester) et efface ses progrès ; l'emplacement redevient libre. */
+export function retirerEnfant(cle: string): void {
+  const famille = lireFamille();
+  if (famille.length <= 1) return;
+  effacerProgres(cle);
+  ecrireFamille(famille.filter((p) => p.cle !== cle));
+}
+
 /* ---------- Compagnon ---------- */
 
 /** Compagnon choisi, ou celui par défaut de l'enfant (enfants.ts) s'il n'a encore rien choisi. */
 export function lireCompagnon(enfant: string): ChoixCompagnon {
   const c = lire<ChoixCompagnon>(`mlew.compagnon.${enfant}`);
   const valide = c && ANIMAUX.some((a) => a.cle === c.animal) && COULEURS.some((x) => x.cle === c.couleur);
-  return valide ? c : (enfantDe(enfant)?.compagnon ?? { animal: "cat", couleur: "pink" });
+  return valide ? c : compagnonParDefaut(enfant, prenomDe(enfant));
 }
 export const ecrireCompagnon = (enfant: string, choix: ChoixCompagnon) => ecrire(`mlew.compagnon.${enfant}`, { animal: choix.animal, couleur: choix.couleur, maj: Date.now() });
 
@@ -114,7 +179,7 @@ export interface ReglagesEnfant {
 }
 export function lireReglagesEnfant(enfant: string): ReglagesEnfant {
   const r = lire<ReglagesEnfant>(`mlew.reglages.${enfant}`);
-  const niveau = r?.niveau === "petit" || r?.niveau === "grand" ? r.niveau : (enfantDe(enfant)?.niveau ?? "petit");
+  const niveau = r?.niveau === "petit" || r?.niveau === "grand" ? r.niveau : niveauParDefaut(enfant, prenomDe(enfant));
   return { niveau };
 }
 export const ecrireReglagesEnfant = (enfant: string, r: ReglagesEnfant) => ecrire(`mlew.reglages.${enfant}`, { ...r, maj: Date.now() });
@@ -136,6 +201,8 @@ export interface Instantane {
   version: 1;
   enfants: Record<string, { compagnon: unknown; progres: Progres | null; reglages: unknown }>;
   reglages: unknown;
+  /** liste des enfants (ADR-010) ; absente des anciens instantanés */
+  famille?: unknown;
 }
 
 export function instantane(enfants: string[]): Instantane {
@@ -145,6 +212,7 @@ export function instantane(enfants: string[]): Instantane {
       enfants.map((e) => [e, { compagnon: lire(`mlew.compagnon.${e}`), progres: lire<Progres>(`mlew.progres.${e}`), reglages: lire(`mlew.reglages.${e}`) }]),
     ),
     reglages: lire("mlew.reglages"),
+    famille: lire("mlew.famille"),
   };
 }
 
@@ -156,6 +224,7 @@ export function appliquerInstantane(inst: Instantane): void {
     ecrire(`mlew.reglages.${e}`, d.reglages ?? null);
   }
   ecrire("mlew.reglages", inst.reglages ?? null);
+  ecrire("mlew.famille", inst.famille ?? null);
 }
 
 export const EVENEMENT_CHANGEMENT = EVENEMENT;

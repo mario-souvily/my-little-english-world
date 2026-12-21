@@ -40,3 +40,22 @@ export function jouerMelodie(liste: [number, number][]): Promise<void> {
   const total = liste.reduce((t, [, d]) => t + d * 0.8, 0) + 0.25;
   return new Promise((fini) => setTimeout(fini, total * 1000));
 }
+
+/** « Pop » d'un ballon qui éclate : un court bruit blanc qui s'éteint vite. Silencieux si WebAudio est indisponible. */
+export function sonPop(): void {
+  try {
+    contexte ??= new AudioContext();
+    const longueur = Math.floor(contexte.sampleRate * 0.09);
+    const tampon = contexte.createBuffer(1, longueur, contexte.sampleRate);
+    const donnees = tampon.getChannelData(0);
+    for (let i = 0; i < longueur; i++) donnees[i] = (Math.random() * 2 - 1) * (1 - i / longueur) ** 3;
+    const source = contexte.createBufferSource();
+    const g = contexte.createGain();
+    g.gain.value = 0.22;
+    source.buffer = tampon;
+    source.connect(g).connect(contexte.destination);
+    source.start();
+  } catch {
+    /* pas de son */
+  }
+}

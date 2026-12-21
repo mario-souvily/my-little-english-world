@@ -124,6 +124,100 @@ Supabase n'est pas créé (création à faire valider par Mario).
 
 **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
 
+## ADR-010 — Famille jusqu'à 4 enfants, prénoms saisis par le parent (21/12/2026)
+
+**Décision** : l'appli exportée en HTML statique génère les écrans pour 4 « emplacements » fixes
+(`alessia`, `eleanor`, `enfant3`, `enfant4`, dans `src/donnees/enfants.ts`). Le parent choisit dans l'espace parent
+quels emplacements sont utilisés et leur prénom (ajouter, renommer, retirer). La liste est enregistrée sur
+l'appareil (`mlew.famille`, `stockage.ts`) et partagée entre appareils : le plus récent gagne (`fusion.ts`).
+Sans liste enregistrée : Alessia et Eléanor. Seul le prénom est demandé.
+
+**Alternatives écartées** : routes dynamiques (impossibles en export statique : chaque adresse doit exister au
+build) ; adresse avec paramètre `?enfant=` (casse la navigation et les liens de l'APK) ; liste fixe en dur dans
+le code (le parent ne pourrait pas ajouter d'enfant sans nouvelle version).
+
+**Conséquences** : le compagnon et le niveau par défaut d'Alessia/Eléanor ne valent que pour leur prénom d'origine ;
+un nouvel enfant reçoit chat rose et niveau « petit ». Ajouter ou retirer un enfant remet ses progrès à zéro
+(remise à zéro datée) pour que le partage ne ramène pas d'anciens progrès dans un emplacement réutilisé.
+Au moins un enfant reste toujours.
+
+**NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
+
+## ADR-019 — Contes lus par de vraies voix (LibriVox) à la place des histoires écrites par nous (21/12/2026) [les deux contes de départ ont été remplacés par l'ADR-021]
+
+**Décision** (demande de Mario : « les histoires et les chansons sont nulles, il me faut de vraies histoires et de
+vraies chansons, des sources qui existent déjà ») :
+- les 4 histoires écrites pour l'appli (carotte, boîte, pingouin, Nounours) sont RETIRÉES (elles restent dans l'historique git, ADR-015/018) ;
+- elles sont remplacées par des CONTES enregistrés par des lecteurs humains, tirés de **LibriVox** (recordings dédiés au
+  domaine public, textes du domaine public). Fichiers : `public/audio/histoires/*.mp3` ; données : `src/contenus/contes-audio.ts` ;
+  lecteur : `LecteurConte` dans `src/composants/Histoires.tsx` (balise `<audio>`, la page suit le temps de lecture).
+- sources actuelles : « The Story of the Three Little Pigs » (L. Leslie Brooke), lue par Rachel, LibriVox *Children's Short Works Vol. 006* ;
+  « The Three Billy Goats Gruff » (conte norvégien traduit par Dasent), lu par Patty Cunningham, *Children's Short Works Vol. 002*.
+  API du catalogue : `https://librivox.org/api/feed/audiobooks?format=json&extended=1&title=^...` (sans clé ; mettre un délai entre les requêtes ;
+  se lancer avec `curl`, pas avec urllib, qui reçoit un 403).
+- fabrication d'un fichier : télécharger le mp3 d'archive.org, couper l'introduction/la fin du lecteur avec `ffmpeg -ss … -to …`
+  (mono, 22 kHz, 40 kb/s : ~1 Mo par conte), transcrire avec faster-whisper (`base.en`, horodatage mot à mot) pour trouver les
+  secondes de début de chaque page, corriger le texte à la main.
+
+**Alternatives écartées** : synthèse vocale du téléphone (ne sait pas raconter ni chanter, c'est ce que Mario a rejeté) ;
+enregistrer les voix nous-mêmes (« pas viable », Mario) ; Storynory (voix de comédiens excellentes, mais licence payante pour une appli) ;
+IA générative de voix (Kokoro, Apache 2.0, serait possible pour lire du texte mais pas pour chanter) ; Spotify ou YouTube (liens externes interdits côté enfant).
+
+**Limites connues** : l'anglais de ces contes est celui du XIXe siècle (« burn », « gobble ») : ce n'est pas du vocabulaire de leçon, c'est de
+l'écoute et de l'imprégnation ; une version d'enfants (4 ans) plus simple reste à chercher. Les contes parlent d'un loup mangeur de cochons et d'un
+troll chassé par un bouc : à valider par Mario. Les minutages viennent d'une transcription automatique : refaire tous les `debut` si on change un fichier.
+
+**NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
+
+## ADR-020 — Chansons : enregistrements chantés LibriVox à la place des comptines « jouées » par la synthèse vocale (21/12/2026)
+
+**Décision** : les 3 anciennes comptines (Twinkle, Baa baa black sheep, One two buckle my shoe), dites par la synthèse vocale avec un air de
+quelques notes, sont RETIRÉES. Elles sont remplacées par 4 chansons CHANTÉES par Carol Stripling (LibriVox, recueil *The Baby's Songbook*, d'après
+Walter Crane, 1877-1889 : textes et airs du domaine public ; enregistrement dédié au domaine public) : Baa baa black sheep, Hot cross buns,
+Hickory dickory dock, Here we go round the mulberry bush. Source : https://librivox.org/the-babys-songbook-by-walter-crane/ (archive.org :
+`babys_songbook_1102_librivox`, fichiers `babyssongbook_NN_crane_64kb.mp3` n° 02, 06, 07, 09). Même mécanique que les contes (ADR-019) :
+`contes-audio.ts`, `LecteurConte` ; l'écran de fin dit « Sung by … ».
+Fabrication : annonce du lecteur coupée (`ffmpeg -ss … -t …`, mono, 22 kHz, 40 kb/s, fondu en entrée/sortie) ; minutages par faster-whisper `small.en`
+SANS `vad_filter` (le modèle `base.en` rate le chant) ; le texte affiché est celui de l'enregistrement.
+
+**Alternatives écartées** : Wikimedia Commons (fichiers CC0/CC BY-SA, mais limite de débit 429 sur les téléchargements, qualité et nature « chantée »
+non vérifiées, attribution à gérer) ; enregistrements de 1889-1890 (qualité trop mauvaise) ; Oranges and lemons (même recueil, mais finit par « chop off your head ») ;
+synthèse vocale (ne sait pas chanter).
+
+**Limites connues** : une seule voix de chanteuse, accompagnement au piano, style 1900 (pas des chansons « modernes » avec gestes) ; Twinkle Twinkle et
+les chansons de comptage manquent encore (un Twinkle CC0 existe sur Commons : « Twinkle Twinkle Little Star - sung with full lyrics.ogg »). Les mots de
+Hot cross buns ont été restitués à partir du chant (les répétitions sont celles de l'enregistrement).
+
+**NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
+
+## ADR-021 — Histoires pour tout-petits : contes de Beatrix Potter (LibriVox) à la place des trois cochons et des trois boucs (21/12/2026)
+
+**Décision** (demande de Mario : « il faut des histoires prévues pour leur âge », puis « 15 à 20 histoires ») :
+- *The Three Little Pigs* et *The Three Billy Goats Gruff* (ADR-019) sont RETIRÉS : loup qui mange, troll jeté à l'eau, trop dur pour des enfants de 4 et 6 ans.
+- Ils sont remplacés par 11 contes de **Beatrix Potter** (1902-1913, domaine public), enregistrement LibriVox *Peter Rabbit and Other Tales*
+  (https://librivox.org/peter-rabbit-and-other-tales-by-beatrix-potter/ ; archive.org `thetaleofpeterrabbitandothers_2008_librivox`, fichiers
+  `peterrabbitandothertales_NN_potter_64kb.mp3`) : Pierre Lapin (01), Tom le chaton (02), Benjamin Lapin (04), Mme Tiggy-Winkle (07), Les deux vilaines
+  souris (08), La souris de la ville et de la campagne (09), Jeremy la grenouille (10), Mme Tittlemouse (11), Miss Moppet (12), Ginger et Pickles (14),
+  Timmy Tiptoes (15). Lecteurs : Julian Pratley, Valentina Vocelli, Jenn Broda, Rina Salmon, Nan Dodge, Adrian Stephens, Bianca Mattison-Amos, Ree Evans, MichaelMaggs.
+- ÉCARTÉS après lecture de la transcription : *Squirrel Nutkin* (le hibou veut l'écorcher), *Fierce Bad Rabbit* (un chasseur tire au fusil), *Flopsy Bunnies*
+  (« je vais les écorcher »), *Jemima Puddle-Duck* (le renard veut la manger), *Mr Tod* (trop long et dur). *Tailor of Gloucester* (23 min, gentil, conte de Noël) et
+  *Pie and Patty Pan* (18 min) sont possibles mais longs : à ajouter si Mario le veut.
+- Fabrication : même chaîne qu'ADR-019 (ffmpeg mono 22 kHz **28 kb/s**, `small.en`), script de génération gardé hors du dépôt (voir PIEGES.md). Total audio : environ 15 Mo.
+- **À valider par Mario** : *Pierre Lapin* dit que le papa de Peter « a été mis dans une tarte » ; *Benjamin Lapin* finit par une fessée avec une badine. Si c'est trop, retire l'entrée dans `contes-audio.ts` et le mp3.
+
+**Règle pour tout contenu futur** : lis la transcription AVANT d'ajouter un conte. Aucune violence (animal mangé ou écorché, arme, enfant qui souffre).
+
+**NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
+
+## ADR-022 — Fin de jeu qui encourage : feu d'artifice, ballons, messages (21/12/2026)
+
+**Décision** (demande de Mario) : `Bravo.tsx` montre un message selon les étoiles. 3 étoiles = feu d'artifice + ballons qui éclatent + « Bravo, continue comme ça, c'est super ! » ;
+2 étoiles = feu d'artifice plus court + « C'est bien ! Continue, tu progresses de plus en plus ! » ; 1 étoile = PAS de feu d'artifice, des petits cœurs et
+« Ne te décourage pas ! À chaque essai, tu apprends. Tu vas y arriver ! ». La voix dit la même phrase (français puis anglais). Animation : `Celebration.tsx` (canvas, sans fichier ni bibliothèque), son « pop » WebAudio (`sonPop`).
+**Alternatives écartées** : bibliothèque de confettis (poids, licence) ; images ou vidéos (poids de l'APK).
+**Règle** : jamais de message qui culpabilise, même à 1 étoile. L'animation respecte « moins de mouvement » de l'appareil.
+**NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
+
 ## ADR-011 — Consignes en français d'abord, puis en anglais au fil des îles
 
 **Décision** (15/12/2026, validée par Mario) : les mots à apprendre restent en anglais, avec image et traduction française dite ; les consignes (« Écoute le mot, et touche le bon dessin »…) sont dites en français tant que l'enfant a terminé moins de 3 îles, en français puis en anglais de 3 à 7 îles, en anglais seul à partir de 8 (`src/metier/consignes.ts`). Une ligne en français s'affiche sous les titres anglais tant que le mode n'est pas « anglais ».

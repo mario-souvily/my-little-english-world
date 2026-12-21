@@ -28,6 +28,9 @@ function estNatif(): boolean {
   }
 }
 
+/** Vitesse normale de la voix (1 = vitesse du téléphone). Ralentie le 21/12/2026 : « elle parle trop vite » (Mario). */
+export const VITESSE_PAR_DEFAUT = 0.65;
+
 async function direNatif(texte: string, langue: Langue, vitesse: number): Promise<void> {
   const { TextToSpeech } = await import("@capacitor-community/text-to-speech");
   try {
@@ -80,7 +83,7 @@ export function regrouper(morceaux: [string, Langue][]): [string, Langue][] {
 }
 
 /** Dit une suite de morceaux dans l'ordre, ex. [["bonjour","fr"],["Hello!","en"]]. */
-export async function direSuite(morceaux: [string, Langue][], vitesse = 0.8): Promise<void> {
+export async function direSuite(morceaux: [string, Langue][], vitesse = VITESSE_PAR_DEFAUT): Promise<void> {
   await arreter();
   const moi = jeton;
   for (const [texte, langue] of regrouper(morceaux)) {
@@ -94,4 +97,4 @@ export async function direSuite(morceaux: [string, Langue][], vitesse = 0.8): Pr
   }
 }
 
-export const dire = (texte: string, langue: Langue = "en", vitesse = 0.8) => direSuite([[texte, langue]], vitesse);
+export const dire = (texte: string, langue: Langue = "en", vitesse = VITESSE_PAR_DEFAUT) => direSuite([[texte, langue]], vitesse);
