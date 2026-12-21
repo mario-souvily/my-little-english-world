@@ -218,6 +218,15 @@ Hot cross buns ont été restitués à partir du chant (les répétitions sont c
 **Règle** : jamais de message qui culpabilise, même à 1 étoile. L'animation respecte « moins de mouvement » de l'appareil.
 **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
 
+## ADR-023 — Mise à jour de l'APK : bouton « Chercher une mise à jour » dans l'espace parent (21/12/2026)
+
+**Décision** : l'espace parent affiche la version installée (`test-NN`, numéro de build GitHub Actions, écrit dans le code à la construction) et un bouton qui ouvre
+la page « Releases » du dépôt dans le navigateur du téléphone. Le parent compare les numéros, télécharge le dernier `.apk` et l'installe par-dessus (un appui). `versionCode` Android = numéro de build.
+**Alternatives écartées** : (1) installation automatique : Android l'interdit sans appui de l'adulte ; (2) détection automatique « mise à jour disponible » : le dépôt est PRIVÉ, il faudrait mettre une clé GitHub dans l'appli (interdit : jamais de clé dans l'appli ni le dépôt) ;
+(3) Google Play en test interne : seule vraie mise à jour automatique, mais compte développeur payant (environ 25 €, une fois) et passage par Google : à reprendre si Mario le décide.
+**Pour avoir la détection automatique un jour** : il faut un fichier de version PUBLIC (autre dépôt public, ou rendre le dépôt public) que l'appli pourrait lire sans clé ; décision de Mario (le dépôt contient les prénoms par défaut des enfants).
+**NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
+
 ## ADR-011 — Consignes en français d'abord, puis en anglais au fil des îles
 
 **Décision** (15/12/2026, validée par Mario) : les mots à apprendre restent en anglais, avec image et traduction française dite ; les consignes (« Écoute le mot, et touche le bon dessin »…) sont dites en français tant que l'enfant a terminé moins de 3 îles, en français puis en anglais de 3 à 7 îles, en anglais seul à partir de 8 (`src/metier/consignes.ts`). Une ligne en français s'affiche sous les titres anglais tant que le mode n'est pas « anglais ».

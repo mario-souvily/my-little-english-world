@@ -33,7 +33,11 @@ jobs:
       - name: Dépendances
         run: npm ci
       - name: Export statique Next.js (dossier out/)
+        env:
+          NEXT_PUBLIC_BUILD: ${{ github.run_number }} # affiché dans l'espace parent (ADR-023)
         run: npm run build
+      - name: Numéro de version Android
+        run: sed -i 's/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName "1.0"/versionName "1.0.${{ github.run_number }}"/' android/app/build.gradle
       - name: Copie dans le projet Android
         run: npx cap sync android
       - name: APK de test
@@ -46,6 +50,8 @@ jobs:
           mkdir -p pc-zip/site && cp -r out/. pc-zip/site/ && cp pc/* pc-zip/
           (cd pc-zip && zip -qr "../my-little-english-world-pc-${{ github.run_number }}.zip" .)
       - name: Version pour Clara (même appli, servie sous /anglais)
+        env:
+          NEXT_PUBLIC_BUILD: ${{ github.run_number }}
         run: |
           npm run build:clara
           (cd out && zip -qr "../my-little-english-world-clara-${{ github.run_number }}.zip" .)

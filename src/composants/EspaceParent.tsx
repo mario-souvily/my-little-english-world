@@ -7,7 +7,8 @@
  * Contenu : pour chaque enfant, niveau (petit 3-4 ans / grand 5-6 ans), progrès (leçons, mots, étoiles,
  * jours joués), mots les plus ratés, remise à zéro (confirmation en deux temps) ;
  * liste des enfants : ajouter (jusqu'à 4), renommer, retirer (ADR-010) ;
- * réglage commun : dire le français pendant la découverte ; test de la voix.
+ * réglage commun : dire le français pendant la découverte ; test de la voix ;
+ * version installée + bouton « Chercher une mise à jour » (ADR-023).
  */
 import { useEffect, useState } from "react";
 import { BoutonRetour } from "@/composants/BoutonRetour";
@@ -22,6 +23,22 @@ import { useFamille } from "@/donnees/useFamille";
 import { hexDe } from "@/metier/compagnons";
 import { SectionPartage } from "@/composants/SectionPartage";
 import { direSuite } from "@/metier/voix";
+import { libelleVersion, PAGE_VERSIONS } from "@/metier/version";
+
+/** Version installée + bouton qui ouvre la page des versions (ADR-023). Le parent installe l'APK d'un appui, Android l'impose. */
+function MiseAJour() {
+  return (
+    <section className="w-full bg-white rounded-[30px] p-5 flex flex-col gap-3 shadow-[0_6px_0_#CFE3F5]">
+      <h2 className="titre text-[22px]">Mise à jour de l’appli</h2>
+      <p className="text-[16px] text-[#3D5A78]">
+        Version installée : <b>{libelleVersion()}</b>. Si la page affiche un numéro plus grand, télécharge le fichier « .apk » le plus récent, puis ouvre-le pour l’installer par-dessus : les enfants et leurs progrès sont conservés.
+      </p>
+      <a href={PAGE_VERSIONS} target="_blank" rel="noopener noreferrer" className="titre h-[56px] rounded-full bg-[#3B82F6] shadow-[0_6px_0_#2563C7] text-white text-[20px] flex items-center justify-center">
+        Chercher une mise à jour
+      </a>
+    </section>
+  );
+}
 
 function Barriere({ onOk }: { onOk: () => void }) {
   const [q, setQ] = useState<[number, number] | null>(null);
@@ -161,6 +178,7 @@ export function EspaceParent() {
           {famille.map((e) => <FicheEnfant key={`${e.cle}-${e.prenom}`} cle={e.cle} prenom={e.prenom} peutRetirer={famille.length > 1} />)}
           <AjoutEnfant nombre={famille.length} />
           <SectionPartage />
+          <MiseAJour />
           <section className="w-full bg-white rounded-[30px] p-5 flex flex-col gap-3 shadow-[0_6px_0_#CFE3F5]">
             <h2 className="titre text-[22px]">Réglages</h2>
             <label className="flex items-center gap-3 text-[16px] font-bold">
