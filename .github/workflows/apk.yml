@@ -46,7 +46,7 @@ jobs:
         run: ./gradlew assembleDebug --no-daemon
       - name: Nom du fichier
         run: cp android/app/build/outputs/apk/debug/app-debug.apk "my-little-english-world-test-${{ github.run_number }}.apk"
-      - name: Export statique SANS la clé (versions PC et Clara : la clé ne doit être que dans l'APK)
+      - name: "Export statique SANS la clé (versions PC et Clara) : la clé ne doit être que dans l'APK"
         env:
           NEXT_PUBLIC_BUILD: ${{ github.run_number }}
         run: |
