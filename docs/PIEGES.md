@@ -128,3 +128,10 @@
 - Les MP3 viennent de LibriVox (domaine public) : garde la mention du chanteur dans `contes-audio.ts`. Ne remplace jamais par un enregistrement commercial.
 - Chaque fichier est coupé AVANT la fin : si tu remplaces un MP3, refais tous les `debut`.
 - Jingle Bells : seul le couplet 1 + refrain est gardé (le couplet 2 parle de tomber dans une congère).
+
+## Navigation (ADR-026)
+- Ne retire pas `<Navigation />` de `layout.tsx` : c'est lui qui coupe la voix entre deux écrans et qui gère le retour Android.
+- Ajoute tout nouvel écran dans `parentDe` (Navigation.tsx) si son parent n'est pas la carte, sinon le retour Android ira à la carte.
+- `@capacitor/app` doit garder la même version majeure que `@capacitor/core` (9).
+- Dans `JeuEcoute`, passe par `plusTard()` et non `setTimeout` : sinon la voix parle encore après avoir quitté le jeu.
+- L'animation `main { animation: apparait }` s'applique à tout `<main>` : un écran qui re-monte son `<main>` (clé qui change) rejoue le fondu, c'est voulu.

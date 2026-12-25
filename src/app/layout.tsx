@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Baloo_2, Nunito } from "next/font/google";
 import "./globals.css";
+import { Navigation } from "@/composants/Navigation";
 import { Partage } from "@/composants/Partage";
 
 // Polices embarquées dans l'appli au moment du build (pas de chargement en ligne : l'APK marche hors réseau).
@@ -19,6 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="fr" className={`${baloo.variable} ${nunito.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <Partage />
+        <Navigation />
         {children}
       </body>
     </html>

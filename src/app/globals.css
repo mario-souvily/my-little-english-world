@@ -22,6 +22,18 @@ body {
   padding-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);
   user-select: none;
+  touch-action: manipulation; /* pas d'attente « double-tap » : les boutons répondent tout de suite */
+  overscroll-behavior: none;
+}
+
+/* Fluidité (25/12/2026) : chaque écran apparaît en fondu court au lieu de « sauter ». */
+@keyframes apparait {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+main { animation: apparait 0.18s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  main { animation: none; }
 }
 
 .titre {

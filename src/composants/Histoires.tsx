@@ -144,15 +144,18 @@ function LecteurConte({ enfant, histoire, audio }: { enfant: string; histoire: H
             Résumé en français
           </label>
           <div className="flex items-center gap-4 w-full">
-            <button type="button" aria-label="Recommencer" onClick={() => aller(0)} className="w-[72px] h-[72px] rounded-full bg-white shadow-[0_6px_0_#DCCFF5] text-[32px] flex items-center justify-center active:translate-y-1">
+            <button type="button" aria-label="Page précédente" onClick={() => aller(Math.max(i - 1, 0))} className="w-[72px] h-[72px] shrink-0 rounded-full bg-white shadow-[0_6px_0_#DCCFF5] text-[32px] flex items-center justify-center active:translate-y-1">
               ⏮
             </button>
             <button
               type="button"
               onClick={() => (enLecture ? lecteur.current?.pause() : void lecteur.current?.play().catch(() => {}))}
-              className={`titre flex-1 h-[72px] rounded-full text-white text-[28px] active:translate-y-1 active:shadow-none ${enLecture ? "bg-[#7E57C2] shadow-[0_7px_0_#4B2F86]" : "bg-feuille shadow-[0_7px_0_#1C6646]"}`}
+              className={`titre flex-1 h-[72px] rounded-full text-white text-[24px] active:translate-y-1 active:shadow-none ${enLecture ? "bg-[#7E57C2] shadow-[0_7px_0_#4B2F86]" : "bg-feuille shadow-[0_7px_0_#1C6646]"}`}
             >
               {enLecture ? "⏸ Pause" : "▶ Play"}
+            </button>
+            <button type="button" aria-label="Page suivante" disabled={i + 1 >= histoire.pages.length} onClick={() => aller(i + 1)} className="w-[72px] h-[72px] shrink-0 rounded-full bg-white shadow-[0_6px_0_#DCCFF5] text-[32px] flex items-center justify-center active:translate-y-1 disabled:opacity-30">
+              ⏭
             </button>
           </div>
         </>
@@ -256,7 +259,7 @@ function LecteurSynthese({ enfant, histoire }: { enfant: string; histoire: Histo
             <button
               type="button"
               onClick={() => setEnLecture(!enLecture)}
-              className={`titre flex-1 h-[72px] rounded-full text-white text-[28px] active:translate-y-1 active:shadow-none ${enLecture ? "bg-[#7E57C2] shadow-[0_7px_0_#4B2F86]" : "bg-feuille shadow-[0_7px_0_#1C6646]"}`}
+              className={`titre flex-1 h-[72px] rounded-full text-white text-[24px] active:translate-y-1 active:shadow-none ${enLecture ? "bg-[#7E57C2] shadow-[0_7px_0_#4B2F86]" : "bg-feuille shadow-[0_7px_0_#1C6646]"}`}
             >
               {enLecture ? "⏸ Pause" : "▶ Play"}
             </button>

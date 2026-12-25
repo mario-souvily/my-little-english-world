@@ -363,3 +363,15 @@ NE PAS REVENIR SUR CE CHOIX sans validation humaine.
 - **Rejeté** : chansons récentes ou sous droits (Mariah Carey, etc.) ; synthèse vocale du téléphone (jugée « nulle »).
 - **Minutages** : lignes de paroles recalées à la main sur la transcription Whisper (`small.en`) ; Jingle Bells, Joy to the World et Away in a Manger ont des lignes estimées (±1 s).
 - **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
+
+## ADR-026 — Navigation commune : voix coupée, retour Android, boutons « précédent », fluidité (25/12/2026, demande de Mario)
+- **Problèmes signalés** : (1) en changeant d'enfant, l'ancien prénom était encore prononcé quelques secondes ; (2) « il y a Next mais pas précédent », impossible de revenir en arrière ; (3) l'appli doit être plus fluide.
+- **Décision** :
+  - `src/composants/Navigation.tsx`, monté UNE fois dans `layout.tsx` : coupe la voix (`arreter()`) à chaque changement d'écran et quand l'appli passe en arrière-plan ; branche la touche/le geste « retour » d'Android (plugin `@capacitor/app`) sur l'écran parent (`parentDe`) ; préchauffe la voix au démarrage.
+  - Leçon (`EcranLecon`) : bouton rond orange « ← » à gauche de « Next » (grisé au premier mot) ; il remplace le petit lien « Revoir le mot d'avant ».
+  - Jeu (`JeuEcoute`) : bouton « ← Back » (question précédente ; sur la première question, retour aux mots via `onRetour`). Les minuteries du jeu sont annulées quand on quitte l'écran.
+  - Histoires et chansons (`LecteurConte`) : ⏮ = page précédente, ⏭ = page suivante (avant : ⏮ = recommencer ; la première barre de progression permet toujours de recommencer).
+  - Fluidité : fondu de 0,18 s à l'arrivée de chaque écran (`main` dans `globals.css`), `touch-action: manipulation`, images de l'île préchargées à l'ouverture d'une leçon.
+- **Rejeté** : arrêter la voix dans chaque écran (un oubli = le bug revient) ; `history.back()` pour le retour Android (les boutons « retour » empilent des pages, l'enfant tournerait en rond).
+- **Limite** : la fluidité et le retour Android ne sont vérifiables que sur un vrai téléphone ; testés ici dans Chrome seulement (voix coupée, boutons précédent).
+- **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**

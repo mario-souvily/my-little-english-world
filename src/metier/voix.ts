@@ -18,7 +18,7 @@ export type Langue = "en" | "fr";
 const CODES: Record<Langue, string> = { en: "en-GB", fr: "fr-FR" };
 let jeton = 0; // numéro de la dernière demande : une phrase plus ancienne ne doit plus parler
 
-function estNatif(): boolean {
+export function estNatif(): boolean {
   try {
     // Capacitor injecte window.Capacitor dans l'APK ; absent dans un navigateur ordinaire.
     const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
@@ -55,6 +55,16 @@ function direWeb(texte: string, langue: Langue, vitesse: number): Promise<void> 
     window.speechSynthesis.speak(u);
     setTimeout(fini, 8000); // filet de sécurité : certains navigateurs n'envoient jamais onend
   });
+}
+
+/** Charge le moteur de voix du téléphone dès l'ouverture : sans cela, la toute première phrase attend 1 à 2 s. */
+export function prechaufferVoix(): void {
+  try {
+    if (estNatif()) void import("@capacitor-community/text-to-speech").then(({ TextToSpeech }) => TextToSpeech.getSupportedLanguages()).catch(() => {});
+    else if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
+  } catch {
+    /* pas de voix : rien à préparer */
+  }
 }
 
 export async function arreter(): Promise<void> {

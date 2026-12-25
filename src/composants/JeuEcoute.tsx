@@ -16,7 +16,7 @@ import { sonBravo, sonEssaieEncore } from "@/metier/sons";
 import { morceauxConsigne, type ModeConsigne } from "@/metier/consignes";
 import { dire, direSuite } from "@/metier/voix";
 
-export function JeuEcoute({ questions, onFin, ileCle, mode = "fr" }: { questions: Question[]; ileCle: string | null; mode?: ModeConsigne; onFin: (r: { resultats: { mot: string; ok: boolean }[]; erreurs: number }) => void }) {
+export function JeuEcoute({ questions, onFin, onRetour, ileCle, mode = "fr" }: { questions: Question[]; onRetour?: () => void; ileCle: string | null; mode?: ModeConsigne; onFin: (r: { resultats: { mot: string; ok: boolean }[]; erreurs: number }) => void }) {
   const [file, setFile] = useState<Question[]>(questions);
   const [index, setIndex] = useState(0);
   const [rates, setRates] = useState<string[]>([]); // cartes déjà touchées à tort pour cette question
@@ -25,6 +25,11 @@ export function JeuEcoute({ questions, onFin, ileCle, mode = "fr" }: { questions
   const dejaRepose = useRef<Set<string>>(new Set());
   const erreurs = useRef(0);
   const q = file[index];
+  // Minuteries en cours (mot redit, question suivante) : annulées si l'enfant quitte l'écran, sinon la voix
+  // parlait encore sur l'écran suivant.
+  const minuteries = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const plusTard = (f: () => void, ms: number) => void minuteries.current.push(setTimeout(f, ms));
+  useEffect(() => () => minuteries.current.forEach(clearTimeout), []);
 
   useEffect(() => {
     if (!q) return;
@@ -42,8 +47,8 @@ export function JeuEcoute({ questions, onFin, ileCle, mode = "fr" }: { questions
       sonBravo();
       setGagne(m.en);
       if (!resultats.current.some((r) => r.mot === m.en)) resultats.current.push({ mot: m.en, ok: rates.length === 0 });
-      setTimeout(() => dire(m.en), 250);
-      setTimeout(() => {
+      plusTard(() => dire(m.en), 250);
+      plusTard(() => {
         setGagne(null);
         setRates([]);
         if (index + 1 < file.length) setIndex(index + 1);
@@ -53,7 +58,7 @@ export function JeuEcoute({ questions, onFin, ileCle, mode = "fr" }: { questions
       sonEssaieEncore();
       erreurs.current += 1;
       setRates([...rates, m.en]);
-      setTimeout(() => direSuite([...morceauxConsigne("rate", mode), [q.mot.en, "en"]]), 450);
+      plusTard(() => direSuite([...morceauxConsigne("rate", mode), [q.mot.en, "en"]]), 450);
       // Le mot raté revient une fois en fin de partie, avec d'autres dessins.
       if (!dejaRepose.current.has(q.mot.en)) {
         dejaRepose.current.add(q.mot.en);
@@ -97,6 +102,20 @@ export function JeuEcoute({ questions, onFin, ileCle, mode = "fr" }: { questions
         })}
       </div>
       {gagne && <p className="titre text-[30px] text-feuille">{q.mot.en}</p>}
+      {/* Précédent : question d'avant ; sur la première question, retour aux mots de la leçon (si `onRetour`). */}
+      {!gagne && (index > 0 || onRetour) && (
+        <button
+          type="button"
+          onClick={() => {
+            setRates([]);
+            if (index > 0) setIndex(index - 1);
+            else onRetour?.();
+          }}
+          className="titre self-start h-[56px] px-6 rounded-full bg-white shadow-[0_5px_0_#CFE3F5] text-encre text-[20px] active:translate-y-1"
+        >
+          ← Back
+        </button>
+      )}
     </div>
   );
 }

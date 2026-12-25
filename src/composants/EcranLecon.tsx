@@ -16,7 +16,8 @@ import { BoutonSon } from "@/composants/BoutonSon";
 import { Bravo } from "@/composants/Bravo";
 import { Compagnon } from "@/composants/Compagnon";
 import { ImageMot } from "@/composants/ImageMot";
-import { LECONS, ileDe, leconDe, type Mot } from "@/contenus/vocabulaire";
+import { imageDe } from "@/contenus/images";
+import { LECONS, ILES, ileDe, leconDe, type Mot } from "@/contenus/vocabulaire";
 import { enregistrerPartie, leconsAujourdhui, lireCompagnon, lireProgres, lireReglagesCommuns, lireReglagesEnfant } from "@/donnees/stockage";
 import { hexDe, type ChoixCompagnon } from "@/metier/compagnons";
 import { etoilesPour, questionsLecon, type Question } from "@/metier/jeu";
@@ -41,6 +42,16 @@ export function EcranLecon({ enfant, leconId }: { enfant: string; leconId: strin
     setDireFr(lireReglagesCommuns().direFrancais);
     setMode(modeConsigne(lireProgres(enfant)));
   }, [enfant, lecon, partie]);
+
+  useEffect(() => {
+    // Fluidité : on charge d'avance les images de l'île (mots de la leçon + dessins du jeu), sinon elles
+    // apparaissent avec un temps de retard au moment où l'enfant arrive sur le mot.
+    const mots = ILES.find((x) => x.cle === lecon.ile)?.lecons.flatMap((l) => l.mots) ?? lecon.mots;
+    for (const m of mots) {
+      const img = imageDe(m.en, m.cat);
+      if (img.type === "fichier") new Image().src = img.valeur;
+    }
+  }, [lecon]);
 
   const carte = `/carte/${enfant}/`;
   const indexLecon = LECONS.findIndex((l) => l.id === leconId);
@@ -94,22 +105,27 @@ export function EcranLecon({ enfant, leconId }: { enfant: string; leconId: strin
             <span className="text-[20px] text-[#8A4B14] font-bold">{mot.fr}</span>
           </button>
           {avecGeste && mode !== "en" && <p className="text-[15px] font-bold text-[#8A4B14] -my-2">Fais le geste en disant le mot !</p>}
-          <div className="flex items-center gap-4 w-full">
+          <div className="flex items-center gap-3 w-full">
+            {/* Précédent (demande de Mario, 25/12/2026 : « il y a Next mais pas précédent ») : grisé sur le premier mot. */}
+            <button
+              type="button"
+              aria-label="Mot précédent"
+              disabled={etape.i === 0}
+              onClick={() => setEtape({ nom: "decouverte", i: etape.i - 1 })}
+              className="titre w-[72px] h-[72px] shrink-0 rounded-full bg-[#F08A3C] shadow-[0_7px_0_#B85F1C] text-white text-[30px] active:translate-y-1 active:shadow-none disabled:opacity-30 disabled:shadow-none"
+            >
+              ←
+            </button>
             <BoutonSon taille={72} onClick={() => direSuite([[mot.en, "en"]], 0.6)} etiquette="Écouter lentement" />
             <button
               type="button"
               onClick={() => (etape.i + 1 < file.length ? setEtape({ nom: "decouverte", i: etape.i + 1 }) : lancerJeu())}
-              className="titre flex-1 h-[72px] rounded-full bg-feuille shadow-[0_7px_0_#1C6646] text-white text-[28px] active:translate-y-1 active:shadow-none"
+              className="titre flex-1 h-[72px] rounded-full bg-feuille shadow-[0_7px_0_#1C6646] text-white text-[26px] active:translate-y-1 active:shadow-none"
             >
               {etape.i + 1 < file.length ? "Next →" : "Let's play!"}
             </button>
           </div>
           {mode !== "en" && <p className="text-[15px] font-bold text-[#8A4B14] -mt-2">{etape.i + 1 < file.length ? "Écoute, répète à voix haute, puis touche la flèche verte." : "Touche « Let's play! » pour jouer."}</p>}
-          {etape.i > 0 && (
-            <button type="button" onClick={() => setEtape({ nom: "decouverte", i: etape.i - 1 })} className="text-[16px] text-[#8A4B14] underline">
-              Revoir le mot d&apos;avant
-            </button>
-          )}
         </>
       )}
 
@@ -118,6 +134,7 @@ export function EcranLecon({ enfant, leconId }: { enfant: string; leconId: strin
           questions={etape.questions}
           ileCle={lecon.ile}
           mode={mode}
+          onRetour={() => setEtape({ nom: "decouverte", i: file.length - 1 })}
           onFin={({ resultats, erreurs }) => {
             const etoiles = etoilesPour(erreurs);
             enregistrerPartie(enfant, resultats, { id: lecon.id, etoiles });
