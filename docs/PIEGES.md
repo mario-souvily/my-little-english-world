@@ -150,3 +150,12 @@
 - Repères des accessoires (`REPERES`) : relevés sur une planche de contrôle ; refais-la si tu ajoutes un animal ou un accessoire.
 - Les attributs `data-jeu`, `data-vrai`, `data-reponse`, `data-depot`, `data-etiquette`, `data-cadeau`, `data-etat`, `data-solde`, `data-tour`… servent au robot de test : garde-les.
 - Le robot remplace `speechSynthesis` par un faux ; il ne prouve rien sur la voix du téléphone.
+
+## Édition publique / Google Play (ADR-028)
+- Toute adresse de serveur doit être écrite `EDITION_PUBLIQUE ? "" : "https://…"` : c'est ce qui la fait disparaître du fichier publié. `play.yml` échoue sinon.
+- N'écris jamais « alessia » ou « eleanor » en dur dans un composant : passe par `EMPLACEMENTS` (l'édition publique utilise `enfant1…`).
+- La famille peut être VIDE dans l'édition publique : ne suppose pas `famille[0]`.
+- L'identifiant `com.mariosouvily.mylittleenglishworld` est définitif dès la première publication. La clé de signature aussi : jamais dans le dépôt.
+- Le texte de la politique existe en deux exemplaires (`src/contenus/mentions.tsx` et `store/politique-de-confidentialite.html`) : modifie les deux et la date.
+- Avant d'ajouter une bibliothèque : vérifie qu'elle n'envoie rien (statistiques, polices chargées en ligne). `tests/robot-public.mjs` échoue à la première requête vers l'extérieur.
+- Toute nouvelle source (image, son, police) doit avoir sa ligne dans `CREDITS` (mentions.tsx) et une licence qui autorise la diffusion publique.

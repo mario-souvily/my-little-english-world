@@ -183,6 +183,19 @@ export function enregistrerPartie(enfant: string, resultats: { mot: string; ok: 
   ecrire(`mlew.progres.${enfant}`, p);
 }
 
+/**
+ * Efface TOUTES les données de l'appli sur cet appareil (famille, progrès, réglages, mots de la famille, code de
+ * partage) : droit à l'effacement (RGPD), bouton « Effacer toutes les données » de l'espace parent (ADR-028).
+ * Passe directement par localStorage (pas par `ecrire`) : on ne veut PAS déclencher un envoi au partage.
+ */
+export function effacerTout(): void {
+  try {
+    for (const cle of Object.keys(localStorage)) if (cle.startsWith("mlew.")) localStorage.removeItem(cle);
+  } catch {
+    /* stockage indisponible : rien à effacer */
+  }
+}
+
 /* ---------- Récompenses : étoiles bonus, cadeaux du compagnon (ADR-027) ---------- */
 
 /** Ajoute des étoiles gagnées dans un mini-jeu (et compte le jour comme joué). */

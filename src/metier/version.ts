@@ -8,8 +8,10 @@
  * D'OÙ VIENT LE NUMÉRO : `NEXT_PUBLIC_BUILD` = numéro de build GitHub Actions, écrit dans le code au moment de la construction
  * (.github/workflows/apk.yml). En développement local il est absent : on affiche « développement ».
  */
+import { EDITION_PUBLIQUE } from "@/metier/edition";
+
 export const NUMERO_VERSION: string = process.env.NEXT_PUBLIC_BUILD ?? "";
-export const PAGE_VERSIONS = "https://github.com/mario-souvily/my-little-english-world/releases";
+export const PAGE_VERSIONS = EDITION_PUBLIQUE ? "" : "https://github.com/mario-souvily/my-little-english-world/releases"; // absent de l'édition publique (ADR-028)
 export const libelleVersion = () => (NUMERO_VERSION ? `test-${NUMERO_VERSION}` : "développement");
 
 /**
@@ -18,7 +20,8 @@ export const libelleVersion = () => (NUMERO_VERSION ? `test-${NUMERO_VERSION}` :
  * L'appli interroge alors GitHub pour savoir si une version plus récente existe. Sans clé : on retombe sur le simple bouton.
  * La clé doit être « fine-grained », limitée à CE dépôt, droit « Contents : lecture seule » : elle ne peut rien modifier.
  */
-export const JETON_LECTURE: string = process.env.NEXT_PUBLIC_LECTURE_TOKEN ?? "";
+export const JETON_LECTURE: string = EDITION_PUBLIQUE ? "" : (process.env.NEXT_PUBLIC_LECTURE_TOKEN ?? "");
+const API_VERSIONS = EDITION_PUBLIQUE ? "" : "https://api.github.com/repos/mario-souvily/my-little-english-world/releases?per_page=10";
 
 export type EtatVersion =
   | { etat: "inconnu" }
@@ -30,7 +33,7 @@ export type EtatVersion =
 export async function chercherMiseAJour(): Promise<EtatVersion> {
   if (!JETON_LECTURE) return { etat: "inconnu" };
   try {
-    const rep = await fetch("https://api.github.com/repos/mario-souvily/my-little-english-world/releases?per_page=10", {
+    const rep = await fetch(API_VERSIONS, {
       headers: { Authorization: `Bearer ${JETON_LECTURE}`, Accept: "application/vnd.github+json" },
     });
     if (!rep.ok) return { etat: "erreur" };

@@ -390,3 +390,16 @@ NE PAS REVENIR SUR CE CHOIX sans validation humaine.
 - **Rejeté** : glisser-déposer HTML5 (ne marche pas au doigt sur Android) → événements « pointer », avec la façon « toucher le mot puis le dessin » en secours ; article devant chaque mot dans les phrases et le vrai ou faux (« a milk » serait faux) → formulations sans article ; photos de famille dans le partage (vie privée) ; classement entre les deux enfants (rivalité, décourageant pour la petite) ; remboursement d'un cadeau (complexe, inutile).
 - **Vérifié** : `npx tsx tests/recompenses.test.ts` (règles, fusion, 1 600 parties tirées au hasard, phrases de tous les mots) et `node tests/robot-nouveautes.mjs` (un robot joue chaque jeu dans Chrome, souris ET doigt simulé, achète, ajoute des photos, joue à deux ; aucune erreur JavaScript). **Non vérifié** : sur un vrai téléphone (choix d'une photo dans la galerie Android, glisser au doigt réel, voix).
 - **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
+
+## ADR-028 — Édition publique pour Google Play (25/12/2026, décision de Mario : « je vais la publier »)
+- **Contexte** : Mario prend un compte développeur Google et veut publier l'appli. Elle vise des enfants : règles « Familles » de Google Play, RGPD, COPPA. Annule le rejet du Play Store de l'ADR-001.
+- **Décision** : DEUX ÉDITIONS à partir du même code (`src/metier/edition.ts`).
+  - **Famille** (défaut) : APK de test, PC, Clara ; inchangée (prénoms de départ, bouton de mise à jour GitHub).
+  - **Publique** (`NEXT_PUBLIC_EDITION=play`) : n'appelle AUCUN serveur ; pas de partage ni de mise à jour hors Play ; famille de départ vide et écran `Bienvenue.tsx` ; clés d'enfants `enfant1…4` ; identifiant Android `com.mariosouvily.mylittleenglishworld` (les deux éditions cohabitent sur un téléphone).
+  - Dans les deux : politique de confidentialité (`/confidentialite/`), crédits (`/credits/`), « Effacer toutes les données » (`effacerTout`).
+  - Construction : `.github/workflows/play.yml` (manuel) → `.aab` signé avec la clé de Mario (secrets) ; une étape échoue si une adresse de serveur ou une clé se trouve dans l'export.
+  - Marche à suivre et déclarations : `docs/GOOGLE-PLAY.md` ; textes de la fiche : `store/`.
+- **Pourquoi « aucun serveur »** : c'est ce qui rend vraies les déclarations « aucune donnée collectée » et évite à Mario d'être responsable de traitement de données d'enfants inconnus.
+- **Rejeté** : publier l'édition famille telle quelle (prénoms des filles de Mario, lien GitHub privé, clé de lecture dans l'APK) ; garder le partage Supabase dans l'appli publique (données d'enfants sur un serveur : consentement parental vérifiable, sécurité, déclarations) ; statistiques d'usage (interdites sans SDK certifié, inutiles).
+- **Non vérifié** : la revue de Google elle-même ; l'installation du `.aab` sur un téléphone ; les déclarations de la console (texte d'aide lu le 25/12/2026).
+- **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**

@@ -10,6 +10,7 @@
  * réglage commun : dire le français pendant la découverte ; test de la voix ;
  * version installée + bouton « Chercher une mise à jour » (ADR-023).
  */
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BoutonRetour } from "@/composants/BoutonRetour";
 import { SectionBilan } from "@/composants/SectionBilan";
@@ -18,12 +19,13 @@ import { Compagnon } from "@/composants/Compagnon";
 import { LECONS } from "@/contenus/vocabulaire";
 import { MAX_ENFANTS, PRENOM_MAX, type Niveau } from "@/donnees/enfants";
 import {
-  ajouterEnfant, ecrireReglagesCommuns, ecrireReglagesEnfant, effacerProgres, lireCompagnon, lireProgres, lireReglagesCommuns, lireReglagesEnfant,
+  ajouterEnfant, ecrireReglagesCommuns, effacerTout, ecrireReglagesEnfant, effacerProgres, lireCompagnon, lireProgres, lireReglagesCommuns, lireReglagesEnfant,
   renommerEnfant, retirerEnfant, surChangement,
 } from "@/donnees/stockage";
 import { useFamille } from "@/donnees/useFamille";
 import { hexDe } from "@/metier/compagnons";
 import { SectionPartage } from "@/composants/SectionPartage";
+import { EDITION_PUBLIQUE } from "@/metier/edition";
 import { direSuite } from "@/metier/voix";
 import { chercherMiseAJour, JETON_LECTURE, libelleVersion, PAGE_VERSIONS, type EtatVersion } from "@/metier/version";
 
@@ -59,6 +61,38 @@ function MiseAJour() {
       <a href={lien} target="_blank" rel="noopener noreferrer" className="titre h-[56px] rounded-full bg-[#3B82F6] shadow-[0_6px_0_#2563C7] text-white text-[20px] flex items-center justify-center">
         {version.etat === "disponible" ? "Télécharger la mise à jour" : "Voir les versions"}
       </a>
+    </section>
+  );
+}
+
+/** Confidentialité, crédits et effacement complet (ADR-028). L'effacement demande une confirmation en deux temps. */
+function APropos() {
+  const [confirme, setConfirme] = useState(false);
+  return (
+    <section className="w-full bg-white rounded-[30px] p-5 flex flex-col gap-3 shadow-[0_6px_0_#CFE3F5]" data-section="apropos">
+      <h2 className="titre text-[22px]">Vie privée et à propos</h2>
+      <p className="text-[15px] text-[#3D5A78]">Aucune donnée ne quitte cet appareil : pas de compte, pas de publicité, pas de traceur.</p>
+      <div className="flex flex-wrap gap-3">
+        <Link href="/confidentialite/" className="h-12 px-5 rounded-full border-2 border-[#9ACFE3] font-bold flex items-center">Politique de confidentialité</Link>
+        <Link href="/credits/" className="h-12 px-5 rounded-full border-2 border-[#9ACFE3] font-bold flex items-center">Crédits et licences</Link>
+      </div>
+      {!confirme ? (
+        <button type="button" onClick={() => setConfirme(true)} className="self-start text-[15px] font-bold text-corail underline">
+          Effacer toutes les données de l’appli…
+        </button>
+      ) : (
+        <div className="rounded-2xl bg-[#FFF1EC] p-3 flex flex-col gap-2" role="alert">
+          <p className="text-[15px] font-bold">Tout sera effacé sur cet appareil : enfants, progrès, étoiles, maison, mots de la famille et leurs photos. C’est définitif.</p>
+          <div className="flex gap-3">
+            <button type="button" onClick={() => { effacerTout(); window.location.href = `${process.env.NEXT_PUBLIC_BASE ?? ""}/`; }} className="h-12 px-5 rounded-full bg-corail text-white font-extrabold">
+              Oui, tout effacer
+            </button>
+            <button type="button" onClick={() => setConfirme(false)} className="h-12 px-5 rounded-full border-2 border-[#9ACFE3] font-bold">
+              Annuler
+            </button>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
@@ -202,8 +236,9 @@ export function EspaceParent() {
           {famille.map((e) => <FicheEnfant key={`${e.cle}-${e.prenom}`} cle={e.cle} prenom={e.prenom} peutRetirer={famille.length > 1} />)}
           <AjoutEnfant nombre={famille.length} />
           <SectionMesMots />
-          <SectionPartage />
-          <MiseAJour />
+          {/* Édition publique (Google Play) : ni partage ni mise à jour hors Play (edition.ts, ADR-028). */}
+          {!EDITION_PUBLIQUE && <SectionPartage />}
+          {!EDITION_PUBLIQUE && <MiseAJour />}
           <section className="w-full bg-white rounded-[30px] p-5 flex flex-col gap-3 shadow-[0_6px_0_#CFE3F5]">
             <h2 className="titre text-[22px]">Réglages</h2>
             <label className="flex items-center gap-3 text-[16px] font-bold">
@@ -215,9 +250,10 @@ export function EspaceParent() {
             </button>
             <p className="text-[14px] text-[#3D5A78]">
               Pas de son sur le téléphone ? Réglages Android → Accessibilité → Synthèse vocale : choisis « Services vocaux Google » et installe la voix anglaise (Royaume-Uni).
-              Les progrès sont enregistrés sur cet appareil ; pour les retrouver sur un autre appareil, utilise « Partager entre appareils ».
+              Les progrès sont enregistrés sur cet appareil{EDITION_PUBLIQUE ? "." : " ; pour les retrouver sur un autre appareil, utilise « Partager entre appareils »."}
             </p>
           </section>
+          <APropos />
         </>
       )}
     </main>

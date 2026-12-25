@@ -20,7 +20,8 @@ export function parentDe(chemin: string): string | null {
   const p = chemin.split("/").filter(Boolean); // "/lecon/alessia/animaux-1/" → ["lecon","alessia","animaux-1"]
   if (p.length === 0) return null;
   const [ecran, enfant, detail] = p;
-  if (!enfant) return "/"; // /parents/
+  if (ecran === "confidentialite" || ecran === "credits") return "/parents/";
+  if (!enfant) return "/"; // /parents/, /duo/
   if (ecran === "enfant") return "/";
   if (ecran === "carte" || ecran === "compagnon") return `/enfant/${enfant}/`;
   if (ecran === "mesmots" || ecran === "revision") return `/jeux/${enfant}/`;

@@ -11,7 +11,10 @@ android {
     namespace = "com.mariosouvily.littleenglish"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.mariosouvily.littleenglish"
+        // Édition publique (Google Play, ADR-028) : identifiant DIFFÉRENT, posé par .github/workflows/play.yml, pour que
+        // l'appli du Play Store et l'APK de test de Mario puissent être installés tous les deux sur le même téléphone.
+        // Une fois l'appli publiée sur Google Play, cet identifiant ne peut PLUS JAMAIS changer.
+        applicationId System.getenv("MLEW_APP_ID") ?: "com.mariosouvily.littleenglish"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName "1.0"

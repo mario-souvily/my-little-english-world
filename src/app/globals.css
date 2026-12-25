@@ -62,3 +62,8 @@ main { animation: apparait 0.18s ease-out; }
 @media (prefers-reduced-motion: reduce) {
   .coeur-flotte { animation: none; opacity: 0; }
 }
+
+/* Pages légales (confidentialité, crédits) : texte courant lisible, sélectionnable. */
+.mentions { font-size: 16px; line-height: 1.55; -webkit-user-select: text; user-select: text; }
+.mentions h2 { font-family: var(--font-titre), sans-serif; font-size: 20px; line-height: 1.2; margin-top: 6px; }
+.mentions ul { list-style: disc; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; }

@@ -7,6 +7,7 @@
  */
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Bienvenue } from "@/composants/Bienvenue";
 import { BoutonSon } from "@/composants/BoutonSon";
 import { CompagnonHabille } from "@/composants/CompagnonHabille";
 import { lireCompagnon, lireProgres, surChangement } from "@/donnees/stockage";
@@ -29,6 +30,8 @@ export default function Accueil() {
     lire();
     return surChangement(lire);
   }, [famille]);
+
+  if (famille && famille.length === 0) return <Bienvenue />; // édition publique, premier lancement (ADR-028)
 
   return (
     <main className="min-h-screen bg-ciel flex flex-col items-center px-6 pt-14 pb-8 gap-7">
