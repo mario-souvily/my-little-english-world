@@ -23,8 +23,9 @@ export function parentDe(chemin: string): string | null {
   if (!enfant) return "/"; // /parents/
   if (ecran === "enfant") return "/";
   if (ecran === "carte" || ecran === "compagnon") return `/enfant/${enfant}/`;
-  if (ecran === "histoires" && detail) return `/histoires/${enfant}/`;
-  return `/carte/${enfant}/`; // leçon, révision, liste des histoires
+  if (ecran === "mesmots" || ecran === "revision") return `/jeux/${enfant}/`;
+  if ((ecran === "histoires" || ecran === "jeux") && detail) return `/${ecran}/${enfant}/`; // une histoire, un jeu → leur liste
+  return `/carte/${enfant}/`; // leçon, révision, listes (histoires, jeux), maison, album
 }
 
 export function Navigation() {

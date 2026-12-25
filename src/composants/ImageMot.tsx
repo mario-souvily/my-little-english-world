@@ -5,7 +5,10 @@
 import { Compagnon } from "@/composants/Compagnon";
 import { imageDe } from "@/contenus/images";
 
-export function ImageMot({ en, cat, taille = 120 }: { en: string; cat?: string; taille?: number }) {
+export function ImageMot({ en, cat, taille = 120, photo }: { en: string; cat?: string; taille?: number; photo?: string }) {
+  if (photo)
+    // eslint-disable-next-line @next/next/no-img-element -- photo de famille enregistrée sur l'appareil (data URL)
+    return <img src={photo} alt="" aria-hidden="true" draggable={false} className="select-none rounded-[22%] object-cover" style={{ width: taille, height: taille }} />;
   const img = imageDe(en, cat);
   if (img.type === "couleur")
     return <span aria-hidden="true" className="block rounded-full border-[6px] border-[#E3E8EF]" style={{ width: taille * 0.78, height: taille * 0.78, background: img.valeur }} />;

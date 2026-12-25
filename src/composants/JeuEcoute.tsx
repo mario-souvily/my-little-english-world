@@ -16,7 +16,7 @@ import { sonBravo, sonEssaieEncore } from "@/metier/sons";
 import { morceauxConsigne, type ModeConsigne } from "@/metier/consignes";
 import { dire, direSuite } from "@/metier/voix";
 
-export function JeuEcoute({ questions, onFin, onRetour, ileCle, mode = "fr" }: { questions: Question[]; onRetour?: () => void; ileCle: string | null; mode?: ModeConsigne; onFin: (r: { resultats: { mot: string; ok: boolean }[]; erreurs: number }) => void }) {
+export function JeuEcoute({ questions, onFin, onRetour, ileCle, mode = "fr", annonce, sansRattrapage = false }: { questions: Question[]; onRetour?: () => void; /** dit à la place de la consigne avant le premier mot (jeu à deux : « À toi, … ! ») */ annonce?: [string, "fr" | "en"][]; /** ne repose pas un mot raté en fin de partie (jeu à deux, mots de la famille) */ sansRattrapage?: boolean; ileCle: string | null; mode?: ModeConsigne; onFin: (r: { resultats: { mot: string; ok: boolean }[]; erreurs: number }) => void }) {
   const [file, setFile] = useState<Question[]>(questions);
   const [index, setIndex] = useState(0);
   const [rates, setRates] = useState<string[]>([]); // cartes déjà touchées à tort pour cette question
@@ -34,8 +34,9 @@ export function JeuEcoute({ questions, onFin, onRetour, ileCle, mode = "fr" }: {
   useEffect(() => {
     if (!q) return;
     // Première question : la consigne (français d'abord, puis anglais au fil des îles, consignes.ts), puis le mot.
-    const t = setTimeout(() => direSuite(index === 0 ? [...morceauxConsigne("jeu", mode), [q.mot.en, "en"]] : [[q.mot.en, "en"]]), 350);
+    const t = setTimeout(() => direSuite(index === 0 ? [...(annonce ?? morceauxConsigne("jeu", mode)), [q.mot.en, "en"]] : [[q.mot.en, "en"]]), 350);
     return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `annonce` est recréée à chaque rendu : la suivre redirait le mot sans arrêt
   }, [q, index, mode]);
 
   if (!q) return null;
@@ -60,7 +61,7 @@ export function JeuEcoute({ questions, onFin, onRetour, ileCle, mode = "fr" }: {
       setRates([...rates, m.en]);
       plusTard(() => direSuite([...morceauxConsigne("rate", mode), [q.mot.en, "en"]]), 450);
       // Le mot raté revient une fois en fin de partie, avec d'autres dessins.
-      if (!dejaRepose.current.has(q.mot.en)) {
+      if (!sansRattrapage && !dejaRepose.current.has(q.mot.en)) {
         dejaRepose.current.add(q.mot.en);
         setFile((f) => [...f, questionPour(q.mot, q.choix.length, ileCle)]);
       }
@@ -96,7 +97,7 @@ export function JeuEcoute({ questions, onFin, onRetour, ileCle, mode = "fr" }: {
                 bon ? "bg-[#DFF5E8] border-feuille scale-105" : rate ? "bg-[#EEF1F5] border-transparent opacity-40 animate-[secoue_0.4s]" : "bg-white border-transparent shadow-[0_6px_0_#CFE3F5] active:translate-y-1"
               }`}
             >
-              <ImageMot en={m.en} cat={m.cat} taille={q.choix.length > 2 ? 96 : 116} />
+              <ImageMot en={m.en} cat={m.cat} photo={m.photo} taille={q.choix.length > 2 ? 96 : 116} />
             </button>
           );
         })}

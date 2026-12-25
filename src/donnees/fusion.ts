@@ -7,6 +7,9 @@
  *     étoiles d'une leçon = le meilleur des deux ; réponses d'un mot = le maximum de chaque compteur
  *     (pas la somme : sinon chaque synchronisation compterait deux fois les mêmes réponses) ;
  *     jours joués = l'union ;
+ *     récompenses (ADR-027) : étoiles bonus = le maximum (comme les compteurs de mots) ; cadeaux achetés = l'union ;
+ *     tenue du compagnon = la plus récente ; journal = par jour, union des mots (un mot réussi d'un côté l'emporte) ;
+ *     leçons du jour (pause après 3) = le compteur du jour le plus récent, le plus grand si même jour ;
  * - remise à zéro : le côté qui a la remise à zéro la plus récente gagne seul (les progrès de l'autre côté
  *   datent d'avant et ne doivent pas revenir).
  * Fonctions pures : testées sans navigateur.
@@ -35,7 +38,32 @@ export function fusionnerProgres(a: Progres | null, b: Progres | null): Progres 
     oral[m] = { ok: Math.max(x.ok, s.ok), ko: Math.max(x.ko, s.ko) };
   }
   const jours = [...new Set([...(a.jours ?? []), ...(b.jours ?? [])])].sort().slice(-60);
-  return { lecons, mots, jours, oral, ...(ra ? { remiseAZero: ra } : {}) };
+  const bonus = Math.max(a.bonus ?? 0, b.bonus ?? 0);
+  const achats = [...new Set([...(a.achats ?? []), ...(b.achats ?? [])])];
+  const tenue = (a.tenue?.maj ?? 0) >= (b.tenue?.maj ?? 0) ? (a.tenue ?? b.tenue) : (b.tenue ?? a.tenue);
+  const journal: NonNullable<Progres["journal"]> = {};
+  for (const j of new Set([...Object.keys(a.journal ?? {}), ...Object.keys(b.journal ?? {})])) {
+    const x = a.journal?.[j];
+    const y = b.journal?.[j];
+    const ok = [...new Set([...(x?.ok ?? []), ...(y?.ok ?? [])])];
+    const ko = [...new Set([...(x?.ko ?? []), ...(y?.ko ?? [])])].filter((m) => !ok.includes(m));
+    journal[j] = { lecons: Math.max(x?.lecons ?? 0, y?.lecons ?? 0), ok, ko };
+  }
+  const ja = a.jourLecons;
+  const jb = b.jourLecons;
+  const jourLecons = !ja ? jb : !jb ? ja : ja.date === jb.date ? { date: ja.date, n: Math.max(ja.n, jb.n) } : ja.date > jb.date ? ja : jb;
+  return {
+    lecons,
+    mots,
+    jours,
+    oral,
+    ...(bonus ? { bonus } : {}),
+    ...(achats.length ? { achats } : {}),
+    ...(tenue ? { tenue } : {}),
+    ...(Object.keys(journal).length ? { journal: Object.fromEntries(Object.entries(journal).sort().slice(-21)) } : {}),
+    ...(jourLecons ? { jourLecons } : {}),
+    ...(ra ? { remiseAZero: ra } : {}),
+  };
 }
 
 export function fusionner(local: Instantane, distant: Instantane | null): Instantane {

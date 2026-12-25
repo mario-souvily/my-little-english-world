@@ -8,11 +8,12 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BoutonRetour } from "@/composants/BoutonRetour";
-import { Compagnon } from "@/composants/Compagnon";
+import { CompagnonHabille } from "@/composants/CompagnonHabille";
 import { ILES, LECONS, estOuverte, prochaineLecon } from "@/contenus/vocabulaire";
 import { lireCompagnon, lireProgres, surChangement, type Progres } from "@/donnees/stockage";
 import { hexDe, type ChoixCompagnon } from "@/metier/compagnons";
 import { modeConsigne, morceauxConsigne, sousTitre } from "@/metier/consignes";
+import { accessoiresPortes, solde } from "@/metier/recompenses";
 import { dire, direSuite } from "@/metier/voix";
 
 export function Carte({ enfant }: { enfant: string }) {
@@ -49,19 +50,30 @@ export function Carte({ enfant }: { enfant: string }) {
         <BoutonRetour vers={`/enfant/${enfant}/`} />
         <h1 className="titre text-[32px] text-encre">Where to?</h1>
         <Link href={`/compagnon/${enfant}/`} aria-label="Changer de compagnon" className="w-[56px] h-[56px] rounded-full bg-white flex items-center justify-center shadow-[0_4px_0_#9ACFE3]">
-          {compagnon && <Compagnon animal={compagnon.animal} couleur={hexDe(compagnon.couleur)} taille={46} />}
+          {compagnon && <CompagnonHabille animal={compagnon.animal} couleur={hexDe(compagnon.couleur)} taille={46} accessoires={accessoiresPortes(progres)} />}
         </Link>
       </div>
 
       {st && <p className="text-[16px] font-bold text-[#1F4E6B] -mt-2 text-center">{st}</p>}
-      <Link href={`/histoires/${enfant}/`} className="titre self-stretch h-[60px] rounded-full bg-[#7E57C2] shadow-[0_6px_0_#4E3496] text-white text-[22px] flex items-center justify-center gap-2">
-        📖 🎵 Stories and songs
-      </Link>
-      {motsAppris >= 4 && (
-        <Link href={`/revision/${enfant}/`} className="titre self-stretch h-[60px] rounded-full bg-[#F08A3C] shadow-[0_6px_0_#B85F1C] text-white text-[22px] flex items-center justify-center gap-2">
-          🔁 Play again <span className="text-[15px] font-bold opacity-90">({motsAppris} words)</span>
-        </Link>
-      )}
+      {/* Les quatre « coins » de l'enfant (ADR-027) : histoires, jeux, maison du compagnon, album. */}
+      <div className="grid grid-cols-4 gap-2 self-stretch">
+        {(
+          [
+            [`/histoires/${enfant}/`, "📖", "Stories", "#7E57C2", "#4E3496"],
+            [`/jeux/${enfant}/`, "🎮", "Games", "#F08A3C", "#B85F1C"],
+            [`/maison/${enfant}/`, "🏠", "My house", "#26875C", "#1C6646"],
+            [`/album/${enfant}/`, "📒", "Stickers", "#EC407A", "#AD1457"],
+          ] as const
+        ).map(([vers, emoji, nom, fond, ombre]) => (
+          <Link key={vers} href={vers} className="titre h-[86px] rounded-[24px] text-white flex flex-col items-center justify-center gap-0.5 active:translate-y-1" style={{ background: fond, boxShadow: `0 6px 0 ${ombre}` }}>
+            <span className="text-[30px] leading-none">{emoji}</span>
+            <span className="text-[15px] leading-none">{nom}</span>
+          </Link>
+        ))}
+      </div>
+      <p className="titre text-[18px] text-[#1F4E6B] -mb-2" data-etoiles={solde(progres)}>
+        ⭐ {solde(progres)} · {motsAppris} words
+      </p>
 
       {ILES.map((ile) => {
         const ouverteIle = estOuverte(ile.lecons[0].id, progres.lecons);

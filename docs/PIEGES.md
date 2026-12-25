@@ -135,3 +135,18 @@
 - `@capacitor/app` doit garder la même version majeure que `@capacitor/core` (9).
 - Dans `JeuEcoute`, passe par `plusTard()` et non `setTimeout` : sinon la voix parle encore après avoir quitté le jeu.
 - L'animation `main { animation: apparait }` s'applique à tout `<main>` : un écran qui re-monte son `<main>` (clé qui change) rejoue le fondu, c'est voulu.
+
+## Mini-jeux, maison, album, mots de la famille, jeu à deux (ADR-027)
+- Ne change JAMAIS l'`id` d'un cadeau (`recompenses.ts`) : les achats enregistrés le référencent. Un prix peut changer ; le solde ne descend jamais sous zéro.
+- Tout nouveau champ des progrès DOIT être ajouté dans `fusionnerProgres` (`fusion.ts`), sinon il est effacé à la première synchronisation. Ajoute son test dans `tests/recompenses.test.ts`.
+- Un appareil resté sur une ANCIENNE version de l'appli ne connaît pas `bonus`, `achats`, `tenue`, `journal` : il les ignore chez lui, mais ne les efface pas chez les autres (le maximum / l'union les conserve). Mets à jour tous les appareils.
+- `mlew.mesmots` (photos) n'est PAS dans `instantane()` et utilise son propre événement (`surMesMots`) : ne l'ajoute pas au partage.
+- Les photos sont réduites à 320 px AVANT l'enregistrement (`reduirePhoto`) : sans cela, 3 photos de téléphone remplissent le stockage.
+- `JeuGlisser` : garde `touch-action: none` sur les étiquettes et `setPointerCapture` ; sinon la page défile au lieu de glisser. Les deux façons de jouer (glisser, toucher-toucher) doivent rester.
+- `JeuMemory` : le `verrou` empêche une 3e carte pendant l'attente ; ne le retire pas.
+- Dans les jeux, les minuteries passent par `plusTard()` (annulées en quittant l'écran) : n'utilise pas `setTimeout` nu, la voix parlerait sur l'écran suivant.
+- `JeuEcoute` : `annonce` (jeu à deux) n'est volontairement pas dans les dépendances de l'effet ; `sansRattrapage` évite de mélanger des mots du vocabulaire aux photos de famille.
+- Vrai ou faux et phrases du bilan : pas d'article devant le mot (« a », « the » selon le cas) sauf modèles vérifiés dans `bilan.ts`. Si tu ajoutes une catégorie de vocabulaire, relis les phrases produites (le test les parcourt toutes).
+- Repères des accessoires (`REPERES`) : relevés sur une planche de contrôle ; refais-la si tu ajoutes un animal ou un accessoire.
+- Les attributs `data-jeu`, `data-vrai`, `data-reponse`, `data-depot`, `data-etiquette`, `data-cadeau`, `data-etat`, `data-solde`, `data-tour`… servent au robot de test : garde-les.
+- Le robot remplace `speechSynthesis` par un faux ; il ne prouve rien sur la voix du téléphone.

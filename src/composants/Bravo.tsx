@@ -10,7 +10,8 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { Celebration } from "@/composants/Celebration";
-import { Compagnon } from "@/composants/Compagnon";
+import { CompagnonHabille } from "@/composants/CompagnonHabille";
+import type { Accessoire } from "@/metier/recompenses";
 import { hexDe, type ChoixCompagnon } from "@/metier/compagnons";
 import { sonFin } from "@/metier/sons";
 import { morceauxConsigne, type ModeConsigne } from "@/metier/consignes";
@@ -23,7 +24,7 @@ const MESSAGES: Record<1 | 2 | 3, { titre: string; fr: string; voixFr: string; v
   1: { titre: "Keep going!", fr: "Ne te décourage pas ! À chaque essai, tu apprends. Tu vas y arriver !", voixFr: "Ne te décourage pas ! À chaque essai, tu apprends. Tu vas y arriver !", voixEn: "Don't give up! You can do it!" },
 };
 
-export function Bravo({ etoiles, compagnon, suite, carte, rejouer, message, mode = "fr", pause = false }: { pause?: boolean; etoiles: number; compagnon: ChoixCompagnon; suite?: string; carte: string; rejouer: () => void; message?: string; mode?: ModeConsigne }) {
+export function Bravo({ etoiles, compagnon, suite, carte, rejouer, message, mode = "fr", pause = false, retour = "Map", accessoires }: { pause?: boolean; /** texte du bouton bleu (« Map » par défaut, « Games » depuis un mini-jeu) */ retour?: string; /** accessoires portés par le compagnon (recompenses.ts) */ accessoires?: Accessoire[]; etoiles: number; compagnon: ChoixCompagnon; suite?: string; carte: string; rejouer: () => void; message?: string; mode?: ModeConsigne }) {
   const niveau = (etoiles >= 3 ? 3 : etoiles === 2 ? 2 : 1) as 1 | 2 | 3;
   const m = MESSAGES[niveau];
   useEffect(() => {
@@ -45,7 +46,7 @@ export function Bravo({ etoiles, compagnon, suite, carte, rejouer, message, mode
         ))}
       </div>
       <div className="saute relative">
-        <Compagnon animal={compagnon.animal} couleur={hexDe(compagnon.couleur)} taille={170} />
+        <CompagnonHabille animal={compagnon.animal} couleur={hexDe(compagnon.couleur)} taille={170} accessoires={accessoires} />
         {niveau === 1 &&
           [0, 1, 2, 3].map((i) => (
             <span key={i} aria-hidden="true" className="coeur-flotte absolute text-[26px]" style={{ left: `${15 + i * 22}%`, top: "40%", animationDelay: `${i * 0.7}s` }}>
@@ -64,7 +65,7 @@ export function Bravo({ etoiles, compagnon, suite, carte, rejouer, message, mode
           Again!
         </button>
         <Link href={carte} className="titre flex-1 h-[60px] rounded-full bg-[#3B82F6] shadow-[0_6px_0_#2563C7] text-white text-[22px] flex items-center justify-center">
-          Map
+          {retour}
         </Link>
       </div>
     </div>

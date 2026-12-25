@@ -19,6 +19,8 @@ export interface Mot {
   fr: string;
   /** catégorie (île) du mot : sert à choisir l'image quand un mot existe dans deux catégories (orange) */
   cat: string;
+  /** photo d'un mot de la famille (stockage.ts, MonMot) : affichée à la place de l'image du vocabulaire */
+  photo?: string;
 }
 export interface Lecon {
   id: string;

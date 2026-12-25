@@ -12,6 +12,8 @@
  */
 import { useEffect, useState } from "react";
 import { BoutonRetour } from "@/composants/BoutonRetour";
+import { SectionBilan } from "@/composants/SectionBilan";
+import { SectionMesMots } from "@/composants/SectionMesMots";
 import { Compagnon } from "@/composants/Compagnon";
 import { LECONS } from "@/contenus/vocabulaire";
 import { MAX_ENFANTS, PRENOM_MAX, type Niveau } from "@/donnees/enfants";
@@ -196,8 +198,10 @@ export function EspaceParent() {
       {!ouvert && <Barriere onOk={() => setOuvert(true)} />}
       {ouvert && (
         <>
+          <SectionBilan famille={famille} />
           {famille.map((e) => <FicheEnfant key={`${e.cle}-${e.prenom}`} cle={e.cle} prenom={e.prenom} peutRetirer={famille.length > 1} />)}
           <AjoutEnfant nombre={famille.length} />
+          <SectionMesMots />
           <SectionPartage />
           <MiseAJour />
           <section className="w-full bg-white rounded-[30px] p-5 flex flex-col gap-3 shadow-[0_6px_0_#CFE3F5]">

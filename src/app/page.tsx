@@ -8,8 +8,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BoutonSon } from "@/composants/BoutonSon";
-import { Compagnon } from "@/composants/Compagnon";
-import { lireCompagnon, surChangement } from "@/donnees/stockage";
+import { CompagnonHabille } from "@/composants/CompagnonHabille";
+import { lireCompagnon, lireProgres, surChangement } from "@/donnees/stockage";
+import { accessoiresPortes, type Accessoire } from "@/metier/recompenses";
 import { useFamille } from "@/donnees/useFamille";
 import { hexDe, type ChoixCompagnon } from "@/metier/compagnons";
 import { morceauxConsigne } from "@/metier/consignes";
@@ -18,9 +19,13 @@ import { direSuite } from "@/metier/voix";
 export default function Accueil() {
   const famille = useFamille(); // liste des enfants choisie par le parent (ADR-010)
   const [choix, setChoix] = useState<Record<string, ChoixCompagnon>>({});
+  const [tenues, setTenues] = useState<Record<string, Accessoire[]>>({}); // accessoires gagnés (recompenses.ts)
   useEffect(() => {
     if (!famille) return;
-    const lire = () => setChoix(Object.fromEntries(famille.map((e) => [e.cle, lireCompagnon(e.cle)])));
+    const lire = () => {
+      setChoix(Object.fromEntries(famille.map((e) => [e.cle, lireCompagnon(e.cle)])));
+      setTenues(Object.fromEntries(famille.map((e) => [e.cle, accessoiresPortes(lireProgres(e.cle))])));
+    };
     lire();
     return surChangement(lire);
   }, [famille]);
@@ -39,13 +44,18 @@ export default function Accueil() {
           return (
             <Link key={e.cle} href={`/enfant/${e.cle}/`} className="w-[150px] flex flex-col items-center gap-2.5 bg-white rounded-[32px] px-3 py-5 shadow-[0_8px_0_#CFE3F5] active:translate-y-1">
               <span className="w-[104px] h-[104px] flex items-center justify-center">
-                {c && <Compagnon animal={c.animal} couleur={hexDe(c.couleur)} taille={104} etiquette={`Compagnon de ${e.prenom}`} />}
+                {c && <CompagnonHabille animal={c.animal} couleur={hexDe(c.couleur)} taille={104} accessoires={tenues[e.cle]} etiquette={`Compagnon de ${e.prenom}`} />}
               </span>
               <span className="titre text-[24px] text-encre">{e.prenom}</span>
             </Link>
           );
         })}
       </div>
+      {(famille ?? []).length >= 2 && (
+        <Link href="/duo/" className="titre h-[64px] px-8 rounded-full bg-[#F08A3C] shadow-[0_6px_0_#B85F1C] text-white text-[24px] flex items-center gap-2 active:translate-y-1">
+          👭 Play together!
+        </Link>
+      )}
       <Link href="/parents/" className="mt-auto text-[15px] font-bold text-[#3D5A78] flex items-center gap-2 opacity-80">
         🔒 Parents
       </Link>

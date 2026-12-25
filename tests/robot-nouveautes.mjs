@@ -1,0 +1,344 @@
+/**
+ * robot-nouveautes.mjs — Robot qui JOUE aux nouveautés de l'ADR-027 dans un vrai navigateur (Chrome sans écran).
+ * Lancer : `npx next build && npx serve@14 out -l 4173 &` puis `node tests/robot-nouveautes.mjs`
+ * (variable PLAYWRIGHT = chemin de playwright-core si elle n'est pas dans node_modules ; CAPTURES = dossier d'images).
+ * Vérifie : carte, 4 mini-jeux (bonne et mauvaise réponse), maison (achat, refus, tenue), album, mots de la famille
+ * (ajout avec photo, jeu), bilan du parent, jeu à deux, profil sans progrès, et qu'aucune erreur JavaScript n'apparaît.
+ * La voix est remplacée par un faux qui note les phrases (pas de son dans le robot).
+ */
+const { chromium } = await import(process.env.PLAYWRIGHT ?? "playwright-core");
+const BASE = process.env.BASE ?? "http://localhost:4173";
+const CAPTURES = process.env.CAPTURES;
+let n = 0;
+const erreurs = [];
+const ok = (c, m) => { if (!c) throw new Error("ÉCHEC : " + m); n++; };
+const b = await chromium.launch({ executablePath: process.env.CHROME ?? "/usr/bin/google-chrome", args: ["--no-sandbox"] });
+
+async function ouvrir(graine) {
+  const ctx = await b.newContext({ viewport: { width: 390, height: 800 }, hasTouch: false });
+  const p = await ctx.newPage();
+  p.on("pageerror", (e) => erreurs.push(`${p.url()} : ${e.message}`));
+  p.on("console", (m) => { if (m.type() === "error" && !/favicon|404/.test(m.text())) erreurs.push(`${p.url()} console : ${m.text()}`); });
+  await p.addInitScript((g) => {
+    window.__dit = [];
+    window.speechSynthesis.speak = (u) => { window.__dit.push(u.text); setTimeout(() => u.onend?.(), 30); };
+    window.speechSynthesis.cancel = () => {};
+    if (g && !localStorage.getItem("mlew.graine")) { localStorage.setItem("mlew.graine", "1"); for (const [k, v] of Object.entries(g)) localStorage.setItem(k, JSON.stringify(v)); }
+  }, graine);
+  return p;
+}
+const progres = (p, e) => p.evaluate((x) => JSON.parse(localStorage.getItem(`mlew.progres.${x}`) ?? "{}"), e);
+const photo = async (p, nom) => { if (CAPTURES) await p.screenshot({ path: `${CAPTURES}/${nom}.png`, fullPage: true }); };
+const LECONS = ["politesse-1", "politesse-2", "couleurs-1", "couleurs-2", "couleurs-3", "chiffres-1", "chiffres-2", "chiffres-3", "animaux-1", "animaux-2", "animaux-3"];
+const graine = { "mlew.progres.alessia": { lecons: Object.fromEntries(LECONS.map((l) => [l, 3])), mots: { red: { ok: 4, ko: 0 } }, jours: [] } };
+const fin = (p) => p.getByRole("button", { name: "Again!" }).waitFor({ timeout: 60000 });
+
+// ---------- A. Carte ----------
+let p = await ouvrir(graine);
+await p.goto(`${BASE}/carte/alessia/`);
+await p.waitForSelector("[data-etoiles]");
+ok((await p.getAttribute("[data-etoiles]", "data-etoiles")) === "33", "33 étoiles sur la carte");
+for (const t of ["Stories", "Games", "My house", "Stickers"]) ok(await p.getByRole("link", { name: t }).count(), `tuile ${t}`);
+await photo(p, "carte");
+
+// ---------- B. Mini-jeux ----------
+await p.getByRole("link", { name: "Games" }).click();
+await p.waitForURL("**/jeux/alessia/");
+await p.getByRole("link", { name: "Memory" }).waitFor();
+for (const t of ["Memory", "Drag and drop", "Odd one out", "Yes or no?", "Listen and find"]) ok(await p.getByRole("link", { name: t }).count(), `jeu ${t}`);
+await photo(p, "jeux");
+
+// Vrai ou faux : tout juste → 3 étoiles
+await p.getByRole("link", { name: "Yes or no?" }).click();
+await p.waitForSelector('[data-jeu="vraifaux"]');
+await photo(p, "vraifaux");
+for (let i = 0; i < 12 && (await p.locator('[data-jeu="vraifaux"]').count()); i++) {
+  const vrai = await p.getAttribute('[data-jeu="vraifaux"]', "data-vrai");
+  await p.locator(`[data-reponse="${vrai}"]:not([disabled])`).click();
+  await p.waitForTimeout(2500);
+}
+await fin(p);
+let pr = await progres(p, "alessia");
+ok(pr.bonus === 3, `vrai/faux juste : bonus 3 (${pr.bonus})`);
+ok(Object.keys(pr.journal ?? {}).length === 1 && Object.values(pr.journal)[0].ok.length >= 4, "journal rempli");
+ok((await p.getByText("pour la maison").count()) === 1, "message étoiles");
+await photo(p, "bravo-jeu");
+// Rejouer en se trompant partout → 1 étoile, pas de plantage
+await p.getByRole("button", { name: "Again!" }).click();
+await p.waitForSelector('[data-jeu="vraifaux"]');
+for (let i = 0; i < 12 && (await p.locator('[data-jeu="vraifaux"]').count()); i++) {
+  const vrai = await p.getAttribute('[data-jeu="vraifaux"]', "data-vrai");
+  await p.locator(`[data-reponse="${vrai === "oui" ? "non" : "oui"}"]:not([disabled])`).click();
+  await p.waitForTimeout(2500);
+}
+await fin(p);
+pr = await progres(p, "alessia");
+ok(pr.bonus === 4, `vrai/faux faux : +1 (${pr.bonus})`);
+ok((await p.getByText("Keep going!").count()) === 1, "message doux à 1 étoile");
+
+// Memory
+await p.goto(`${BASE}/jeux/alessia/memory/`);
+await p.waitForSelector('[data-jeu="memory"]');
+ok((await p.locator('[data-jeu="memory"] button').count()) === 6, "memory petit : 6 cartes");
+await photo(p, "memory");
+{
+  const cartes = p.locator('[data-jeu="memory"] button');
+  const mots = await cartes.evaluateAll((els) => els.map((e) => e.dataset.en));
+  // un essai raté volontaire (deux cartes différentes), puis triple-clic pendant le verrou
+  const j = mots.findIndex((m) => m !== mots[0]);
+  await cartes.nth(0).click(); await cartes.nth(j).click();
+  await cartes.nth(mots.findIndex((m, k) => k !== 0 && k !== j)).click({ force: true });
+  ok((await p.locator('[data-etat="ouverte"]').count()) === 2, "jamais 3 cartes visibles");
+  await p.waitForTimeout(1300);
+  ok((await p.locator('[data-etat="ouverte"]').count()) === 0, "cartes retournées");
+  for (const m of [...new Set(mots)]) {
+    const idx = mots.map((x, k) => (x === m ? k : -1)).filter((k) => k >= 0);
+    await cartes.nth(idx[0]).click(); await cartes.nth(idx[1]).click();
+    await p.waitForTimeout(800);
+  }
+}
+await fin(p);
+pr = await progres(p, "alessia");
+ok(pr.bonus === 7, `memory : +3 (${pr.bonus})`);
+
+// Intrus : une erreur volontaire puis juste
+await p.goto(`${BASE}/jeux/alessia/intrus/`);
+await p.waitForSelector('[data-jeu="intrus"]');
+await photo(p, "intrus");
+for (let i = 0; i < 8 && (await p.locator('[data-jeu="intrus"]').count()); i++) {
+  const cible = await p.getAttribute('[data-jeu="intrus"]', "data-cible");
+  if (i === 0) { await p.locator(`[data-jeu="intrus"] button:not([data-en="${cible}"])`).first().click(); await p.waitForTimeout(500); }
+  await p.locator(`[data-jeu="intrus"] button[data-en="${cible}"]`).click();
+  await p.waitForTimeout(2100);
+}
+await fin(p);
+pr = await progres(p, "alessia");
+ok(pr.bonus === 9, `intrus avec 1 erreur : +2 (${pr.bonus})`);
+
+// Glisser : vrai glisser à la souris, un mauvais dépôt, et la façon « toucher puis toucher »
+await p.goto(`${BASE}/jeux/alessia/glisser/`);
+await p.waitForSelector('[data-jeu="glisser"]');
+await photo(p, "glisser");
+const centre = async (sel) => { const r = await p.locator(sel).boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; };
+const glisser = async (mot, cible) => {
+  const [x1, y1] = await centre(`[data-etiquette="${mot}"]`);
+  const [x2, y2] = await centre(`[data-depot="${cible}"]`);
+  await p.mouse.move(x1, y1); await p.mouse.down(); await p.mouse.move((x1 + x2) / 2, (y1 + y2) / 2, { steps: 4 }); await p.mouse.move(x2, y2, { steps: 4 }); await p.mouse.up();
+};
+let manche = 0;
+while (await p.locator('[data-jeu="glisser"]').count()) {
+  const mots = await p.locator("[data-etiquette]").evaluateAll((els) => els.map((e) => e.dataset.etiquette));
+  if (!mots.length) { await p.waitForTimeout(400); continue; }
+  if (manche === 0) {
+    await glisser(mots[0], mots[1]); // mauvais dessin
+    await p.waitForTimeout(600);
+    ok((await p.locator(`[data-etiquette="${mots[0]}"]`).count()) === 1, "mauvais dépôt : l'étiquette reste");
+    await p.locator(`[data-etiquette="${mots[0]}"]`).click(); // façon 2 : toucher le mot…
+    await p.locator(`[data-depot="${mots[0]}"]`).click(); // …puis le dessin
+    await p.waitForTimeout(500);
+    ok((await p.locator(`[data-etiquette="${mots[0]}"]`).count()) === 0, "toucher-toucher : mot posé");
+    for (const m of mots.slice(1)) { await glisser(m, m); await p.waitForTimeout(500); }
+  } else for (const m of mots) { await glisser(m, m); await p.waitForTimeout(500); }
+  manche++;
+  await p.waitForTimeout(1900);
+  ok(manche < 6, "le glisser se termine");
+}
+await fin(p);
+pr = await progres(p, "alessia");
+ok(pr.bonus === 11, `glisser avec 1 erreur : +2 (${pr.bonus})`);
+ok(manche === 3, `3 manches (${manche})`);
+
+// ---------- C. Maison ----------
+await p.goto(`${BASE}/maison/alessia/`);
+await p.waitForSelector("[data-solde]");
+ok((await p.getAttribute("[data-solde]", "data-solde")) === "44", "solde 44");
+ok((await p.getAttribute("[data-age]", "data-age")) === "3", "âge : Strong (44 étoiles)");
+await p.locator('[data-cadeau="a-bow"]').click();
+ok((await p.getAttribute('[data-cadeau="a-bow"]', "data-etat")) === "porte", "nœud acheté et porté");
+ok((await p.getAttribute("[data-solde]", "data-solde")) === "40", "solde 40 après le nœud");
+await p.locator('[data-cadeau="a-crown"]').click(); // 20
+await p.locator('[data-cadeau="a-hat"]').click(); // 10 → reste 10
+ok((await p.getAttribute('[data-cadeau="a-hat"]', "data-etat")) === "porte" && (await p.getAttribute('[data-cadeau="a-crown"]', "data-etat")) === "achete", "un seul accessoire sur la tête");
+await p.locator('[data-cadeau="a-wand"]').click(); // 14 : trop cher
+ok((await p.getAttribute('[data-cadeau="a-wand"]', "data-etat")) === "cher" && (await p.getAttribute("[data-solde]", "data-solde")) === "10", "achat refusé sans étoiles");
+ok((await p.evaluate(() => window.__dit.some((t) => t.includes("Il te manque 4 étoiles")))), "la voix dit ce qui manque");
+await p.locator('[data-cadeau="a-hat"]').click(); // enlève
+ok((await p.getAttribute('[data-cadeau="a-hat"]', "data-etat")) === "achete", "accessoire enlevé");
+await p.locator('[data-cadeau="a-crown"]').click();
+await p.getByRole("button", { name: "🛋️ Home" }).click();
+await p.locator('[data-cadeau="m-ball"]').click(); await p.locator('[data-cadeau="m-plant"]').click();
+ok((await p.getAttribute("[data-solde]", "data-solde")) === "1", "solde 1");
+ok((await p.getByRole("button", { name: "une plante", exact: true }).count()) === 1, "la plante est dans la pièce");
+await p.reload(); await p.waitForSelector("[data-solde]");
+ok((await p.getAttribute("[data-solde]", "data-solde")) === "1" && (await p.getAttribute('[data-cadeau="a-crown"]', "data-etat")) === "porte", "maison conservée après rechargement");
+ok((await p.getAttribute("[data-age]", "data-age")) === "3", "dépenser ne fait pas rapetisser");
+await photo(p, "maison");
+await p.getByRole("button", { name: "🛋️ Home" }).click(); await photo(p, "maison-meubles");
+
+// ---------- D. Album ----------
+await p.goto(`${BASE}/album/alessia/`);
+await p.waitForSelector("[data-total]");
+ok((await p.getAttribute("[data-total]", "data-total")) === String(await p.locator("[data-autocollant]").count()), "autant d'autocollants que de mots appris");
+ok((await p.locator("[data-autocollant]").count()) === 36, `36 autocollants (${await p.locator("[data-autocollant]").count()})`);
+ok((await p.locator('[data-autocollant="red"] [aria-label="brillant"]').count()) === 1, "red est brillant");
+await p.evaluate(() => (window.__dit = []));
+await p.locator('[data-autocollant="red"]').click(); await p.waitForTimeout(300);
+ok(await p.evaluate(() => window.__dit.join("|").includes("red")), "l'autocollant dit son mot");
+await photo(p, "album");
+
+// ---------- E. Espace parent : mots de la famille et bilan ----------
+await p.goto(`${BASE}/parents/`);
+const q = await p.getByText(/Combien font/).innerText();
+const [x, y] = q.match(/\d+/g).map(Number);
+await p.locator("#rep").fill(String(x * y)); await p.locator("#rep").press("Enter");
+await p.waitForSelector('[data-section="bilan"]');
+ok((await p.locator('[data-bilan="alessia"]').innerText()).includes("Mots acquis"), "bilan d'Alessia");
+ok((await p.locator('[data-bilan="alessia"] button').count()) === 3, "trois phrases à dire");
+ok((await p.locator('[data-bilan="eleanor"]').innerText()).includes("Pas encore de partie"), "bilan vide d'Eléanor");
+await photo(p, "parent-bilan");
+const png = (couleur) => p.evaluate(async (c) => { const k = document.createElement("canvas"); k.width = 900; k.height = 600; const g = k.getContext("2d"); g.fillStyle = c; g.fillRect(0, 0, 900, 600); g.fillStyle = "#fff"; g.beginPath(); g.arc(450, 300, 200, 0, 7); g.fill(); return k.toDataURL("image/png").split(",")[1]; }, couleur);
+for (const [en, fr, c] of [["Minou", "notre chat", "#c33"], ["grandma Rosa", "mamie Rosa", "#36c"], ["my bedroom", "ma chambre", "#3a6"]]) {
+  await p.locator("#mot-en").fill(en); await p.locator("#mot-fr").fill(fr);
+  await p.locator('[data-section="mesmots"] input[type=file]').setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: Buffer.from(await png(c), "base64") });
+  await p.getByAltText("Aperçu de la photo").waitFor();
+  await p.getByRole("button", { name: "Ajouter", exact: true }).last().click();
+  await p.locator(`[data-mot="${en}"]`).waitFor();
+}
+ok((await p.locator("[data-mot]").count()) === 3, "3 mots de la famille");
+const poids = await p.evaluate(() => localStorage.getItem("mlew.mesmots").length);
+ok(poids < 120000, `photos réduites (${poids} caractères pour 3)`);
+// doublon refusé, image illisible refusée
+await p.locator("#mot-en").fill("minou");
+await p.locator('[data-section="mesmots"] input[type=file]').setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: Buffer.from(await png("#000"), "base64") });
+await p.getByAltText("Aperçu de la photo").waitFor();
+await p.getByRole("button", { name: "Ajouter", exact: true }).last().click();
+ok((await p.getByText("Ce mot est déjà dans la liste.").count()) === 1, "doublon refusé");
+await p.locator('[data-section="mesmots"] input[type=file]').setInputFiles({ name: "x.png", mimeType: "image/png", buffer: Buffer.from("pas une image") });
+await p.getByText("n'a pas pu être lue").waitFor();
+await p.getByRole("button", { name: "Retirer my bedroom" }).click();
+ok((await p.locator("[data-mot]").count()) === 2, "mot retiré");
+ok(!(await p.evaluate(() => Object.keys(localStorage).some((k) => k.includes("partage") && localStorage.getItem(k).includes("data:image")))), "aucune photo dans le partage");
+await photo(p, "parent-mots");
+
+// Côté enfant : découverte puis jeu avec les 2 mots
+await p.goto(`${BASE}/jeux/alessia/`);
+await p.getByRole("link", { name: /My family words/ }).click();
+await p.waitForURL("**/mesmots/alessia/");
+await p.getByText("Minou").waitFor();
+await photo(p, "mesmots");
+ok(await p.getByLabel("Mot précédent").isDisabled(), "précédent grisé au premier mot");
+await p.getByRole("button", { name: "Next →" }).click();
+await p.getByRole("button", { name: "Let's play!" }).click();
+while (await p.locator("[data-cible]").count()) {
+  const cible = await p.getAttribute("[data-cible]", "data-cible");
+  await p.locator(`button[data-en="${cible}"]`).click({ force: true });
+  await p.waitForTimeout(1700);
+}
+await fin(p);
+pr = await progres(p, "alessia");
+ok(pr.bonus === 14, `mots de la famille : +3 (${pr.bonus})`);
+await p.goto(`${BASE}/album/alessia/`); await p.waitForSelector("[data-total]");
+ok((await p.locator('[data-autocollant="Minou"] img').count()) === 1, "photo dans l'album");
+
+// ---------- F. Jeu à deux ----------
+await p.goto(`${BASE}/`);
+await p.getByRole("link", { name: /Play together/ }).click();
+await p.waitForURL("**/duo/");
+await p.locator("[data-joueur]").first().waitFor();
+ok((await p.locator('[data-joueur][aria-pressed="true"]').count()) === 2, "deux joueurs déjà choisis");
+await photo(p, "duo-choix");
+await p.getByRole("button", { name: "Let's play!" }).click();
+const choixParJoueur = [];
+for (let t = 0; t < 10; t++) {
+  await p.waitForSelector(`[data-tour="${t}"]`);
+  choixParJoueur[t % 2] = await p.locator("button[data-en]").count();
+  if (t === 0) await photo(p, "duo-tour");
+  const cible = await p.getAttribute("[data-cible]", "data-cible");
+  if (t === 1) { await p.locator(`button[data-en]:not([data-en="${cible}"])`).first().click({ force: true }); await p.waitForTimeout(600); } // Eléanor se trompe une fois
+  await p.locator(`button[data-en="${cible}"]`).click({ force: true });
+}
+await p.getByText("Great team!").waitFor();
+ok(choixParJoueur[0] === 2 && choixParJoueur[1] === 4, `chacun son niveau : ${choixParJoueur}`);
+const points = await p.locator("[data-points]").evaluateAll((els) => els.map((e) => e.dataset.points));
+ok(points.join() === "5,4", `points ${points}`);
+await p.waitForTimeout(300);
+pr = await progres(p, "alessia");
+const pe = await progres(p, "eleanor");
+ok(pr.bonus === 17 && pe.bonus === 3, `bonus du duo : ${pr.bonus} et ${pe.bonus}`);
+ok(Object.values(pe.journal)[0].ko.length === 1, "réponses d'Eléanor enregistrées");
+ok(await p.evaluate(() => window.__dit.some((t) => t.includes("À toi, Eléanor"))), "« À toi, Eléanor ! » est dit");
+await photo(p, "duo-fin");
+await p.getByRole("button", { name: "Again!" }).click();
+ok((await p.locator("[data-joueur]").count()) === 2, "retour au choix des joueurs");
+
+// ---------- G. Non-régression : une leçon entière ----------
+await p.goto(`${BASE}/lecon/eleanor/politesse-1/`);
+for (let i = 0; i < 8 && !(await p.locator("[data-cible]").count()); i++) { await p.getByRole("button", { name: /Next →|Let's play!/ }).click(); await p.waitForTimeout(300); }
+while (await p.locator("[data-cible]").count()) {
+  const cible = await p.getAttribute("[data-cible]", "data-cible");
+  await p.locator(`button[data-en="${cible}"]`).click({ force: true });
+  await p.waitForTimeout(1700);
+}
+await fin(p);
+const pe2 = await progres(p, "eleanor");
+ok(pe2.lecons["politesse-1"] === 3 && Object.values(pe2.journal)[0].lecons === 1 && pe2.bonus === 3, "leçon enregistrée, journal et bonus intacts");
+await p.context().close();
+
+// ---------- G2. Glisser AU DOIGT (écran tactile simulé, comme sur le téléphone) ----------
+{
+  const ctx = await b.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true });
+  const t = await ctx.newPage();
+  t.on("pageerror", (e) => erreurs.push(`tactile : ${e.message}`));
+  await t.addInitScript((g) => { window.speechSynthesis.speak = () => {}; window.speechSynthesis.cancel = () => {}; for (const [k, v] of Object.entries(g)) if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(v)); }, graine);
+  await t.goto(`${BASE}/jeux/alessia/glisser/`);
+  await t.waitForSelector("[data-etiquette]");
+  const cdp = await ctx.newCDPSession(t);
+  const doigt = async (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+  const milieu = async (sel) => { const r = await t.locator(sel).boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; };
+  const mots = await t.locator("[data-etiquette]").evaluateAll((els) => els.map((e) => e.dataset.etiquette));
+  const defilement = await t.evaluate(() => window.scrollY);
+  for (const m of mots) {
+    const [x1, y1] = await milieu(`[data-etiquette="${m}"]`);
+    const [x2, y2] = await milieu(`[data-depot="${m}"]`);
+    await doigt("touchStart", x1, y1);
+    for (let k = 1; k <= 6; k++) await doigt("touchMove", x1 + ((x2 - x1) * k) / 6, y1 + ((y2 - y1) * k) / 6);
+    await doigt("touchEnd");
+    await t.waitForTimeout(500);
+    ok((await t.locator(`[data-etiquette="${m}"]`).count()) === 0, `au doigt : « ${m} » posé`);
+  }
+  ok((await t.evaluate(() => window.scrollY)) === defilement, "la page ne défile pas pendant le glisser");
+  if (CAPTURES) await t.screenshot({ path: `${CAPTURES}/glisser-tactile.png` });
+  for (const [u, nom] of [["jeux/alessia/memory/", "t-memory"], ["maison/alessia/", "t-maison"], ["jeux/alessia/vraifaux/", "t-vraifaux"]]) {
+    await t.goto(`${BASE}/${u}`); await t.waitForTimeout(900);
+    ok(await t.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${u} : pas de débordement en largeur à 360 px`);
+    if (CAPTURES) await t.screenshot({ path: `${CAPTURES}/${nom}.png`, fullPage: true });
+  }
+  await ctx.close();
+}
+
+// ---------- H. Profil tout neuf ----------
+p = await ouvrir(null);
+await p.goto(`${BASE}/jeux/alessia/`);
+await p.getByText("Fais d'abord une leçon").first().waitFor();
+ok((await p.locator(".pointer-events-none").count()) === 1, "jeux fermés sans mots appris");
+await p.goto(`${BASE}/jeux/alessia/memory/`); await p.getByText("Fais d'abord une leçon").waitFor();
+ok((await p.locator('[data-jeu]').count()) === 0, "pas de memory sans mots");
+await p.goto(`${BASE}/maison/alessia/`); await p.waitForSelector("[data-solde]");
+ok((await p.getAttribute("[data-solde]", "data-solde")) === "0" && (await p.getAttribute("[data-age]", "data-age")) === "0", "maison à zéro : bébé");
+await p.locator('[data-cadeau="a-bow"]').click();
+ok((await p.getAttribute('[data-cadeau="a-bow"]', "data-etat")) === "cher", "rien à acheter sans étoiles");
+await photo(p, "maison-vide");
+await p.goto(`${BASE}/album/alessia/`); await p.waitForSelector("[data-total]");
+ok((await p.locator("[data-autocollant]").count()) === 0 && (await p.getByText("Ton album est vide").count()) === 1, "album vide");
+await p.goto(`${BASE}/mesmots/alessia/`); await p.getByText("Pas encore de mots").waitFor();
+await p.goto(`${BASE}/duo/`); await p.getByRole("button", { name: "Let's play!" }).click();
+await p.waitForSelector('[data-tour="0"]');
+ok((await p.locator("[data-cible]").count()) === 1, "le duo marche sans progrès (mots des premières îles)");
+await p.goto(`${BASE}/enfant3/`).catch(() => {});
+await p.goto(`${BASE}/maison/enfant3/`); await p.getByRole("link", { name: "OK" }).waitFor();
+ok(true, "enfant inconnu géré");
+await p.context().close();
+
+await b.close();
+if (erreurs.length) { console.log(erreurs.join("\n")); throw new Error(`${erreurs.length} erreur(s) JavaScript`); }
+console.log("OK", n);

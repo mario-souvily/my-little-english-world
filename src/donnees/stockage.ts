@@ -7,7 +7,10 @@
  * sans changer les écrans.
  * PIÈGE : localStorage peut être indisponible ou corrompu : tout est dans try/catch, et une lecture ratée
  * rend la valeur par défaut, jamais une erreur à l'écran.
- * Clés : mlew.famille (liste des enfants, ADR-010), mlew.compagnon.<enfant>, mlew.progres.<enfant>,
+ * Récompenses (ADR-027) : étoiles bonus, achats et tenue du compagnon sont rangés DANS les progrès de l'enfant
+ * (une remise à zéro efface tout d'un coup, et le partage les fusionne avec le reste).
+ * Mots de la famille (ADR-027) : mlew.mesmots, avec les photos ; JAMAIS envoyés au partage (photos de famille).
+ * Clés : mlew.mesmots, mlew.famille (liste des enfants, ADR-010), mlew.compagnon.<enfant>, mlew.progres.<enfant>,
  * mlew.reglages.<enfant>, mlew.reglages.
  */
 import { ANIMAUX, COULEURS, type ChoixCompagnon } from "@/metier/compagnons";
@@ -132,6 +135,14 @@ export interface Progres {
   oral?: Record<string, { ok: number; ko: number }>;
   /** leçons terminées aujourd'hui sur cet appareil (pour proposer une pause après 3 : séances courtes, ADR-014) */
   jourLecons?: { date: string; n: number };
+  /** étoiles gagnées dans les mini-jeux et le jeu à deux (les étoiles des leçons sont dans `lecons`) — ADR-027 */
+  bonus?: number;
+  /** identifiants des cadeaux achetés pour le compagnon (recompenses.ts) */
+  achats?: string[];
+  /** accessoires portés en ce moment ; `maj` : le plus récent gagne entre deux appareils */
+  tenue?: { liste: string[]; maj: number };
+  /** journal des 21 derniers jours (pour le bilan du parent) : leçons finies, mots réussis / ratés ce jour-là */
+  journal?: Record<string, { lecons: number; ok: string[]; ko: string[] }>;
   /** date (ms) de la dernière remise à zéro par un parent : les progrès plus anciens venant du partage sont ignorés */
   remiseAZero?: number;
 }
@@ -160,7 +171,90 @@ export function enregistrerPartie(enfant: string, resultats: { mot: string; ok: 
   const j = aujourdhui();
   if (lecon) p.jourLecons = { date: j, n: (p.jourLecons?.date === j ? p.jourLecons.n : 0) + 1 };
   if (!p.jours.includes(j)) p.jours = [...p.jours, j].slice(-60);
+  // Journal du jour (bilan du parent) : un mot réussi sort de la liste « ratés » du jour, et inversement.
+  const jour = p.journal?.[j] ?? { lecons: 0, ok: [], ko: [] };
+  for (const r of resultats) {
+    jour.ok = jour.ok.filter((m) => m !== r.mot);
+    jour.ko = jour.ko.filter((m) => m !== r.mot);
+    (r.ok ? jour.ok : jour.ko).push(r.mot);
+  }
+  if (lecon) jour.lecons += 1;
+  p.journal = Object.fromEntries(Object.entries({ ...(p.journal ?? {}), [j]: jour }).sort().slice(-21));
   ecrire(`mlew.progres.${enfant}`, p);
+}
+
+/* ---------- Récompenses : étoiles bonus, cadeaux du compagnon (ADR-027) ---------- */
+
+/** Ajoute des étoiles gagnées dans un mini-jeu (et compte le jour comme joué). */
+export function ajouterBonus(enfant: string, etoiles: number): void {
+  const p = lireProgres(enfant);
+  p.bonus = (p.bonus ?? 0) + Math.max(0, Math.round(etoiles));
+  const j = aujourdhui();
+  if (!p.jours.includes(j)) p.jours = [...p.jours, j].slice(-60);
+  ecrire(`mlew.progres.${enfant}`, p);
+}
+
+/** Enregistre un cadeau acheté. Le contrôle du prix est fait par recompenses.ts (acheterCadeau). */
+export function enregistrerAchat(enfant: string, id: string, portes?: string[]): void {
+  const p = lireProgres(enfant);
+  if (!(p.achats ?? []).includes(id)) p.achats = [...(p.achats ?? []), id];
+  if (portes) p.tenue = { liste: portes, maj: Date.now() };
+  ecrire(`mlew.progres.${enfant}`, p);
+}
+
+/** Change les accessoires portés par le compagnon. */
+export function ecrireTenue(enfant: string, liste: string[]): void {
+  const p = lireProgres(enfant);
+  p.tenue = { liste, maj: Date.now() };
+  ecrire(`mlew.progres.${enfant}`, p);
+}
+
+/* ---------- Mots de la famille (ADR-027) ---------- */
+
+/** Un mot ajouté par le parent, avec sa photo (image réduite, en « data URL »). */
+export interface MonMot {
+  id: string;
+  en: string;
+  fr: string;
+  photo: string;
+}
+export const MAX_MES_MOTS = 24;
+
+export function lireMesMots(): MonMot[] {
+  const m = lire<{ liste: MonMot[] }>("mlew.mesmots");
+  if (!m || !Array.isArray(m.liste)) return [];
+  return m.liste.filter((x) => x && typeof x.en === "string" && typeof x.photo === "string" && x.photo.startsWith("data:image/")).slice(0, MAX_MES_MOTS);
+}
+
+/** Ajoute un mot. Renvoie false si la liste est pleine, le mot vide, déjà présent, ou si le stockage est plein. */
+export function ajouterMonMot(en: string, fr: string, photo: string): boolean {
+  const liste = lireMesMots();
+  const mot = en.replace(/\s+/g, " ").trim().slice(0, 30);
+  if (!mot || !photo.startsWith("data:image/") || liste.length >= MAX_MES_MOTS || liste.some((x) => x.en.toLowerCase() === mot.toLowerCase())) return false;
+  const suivante = [...liste, { id: `m${Date.now()}`, en: mot, fr: fr.replace(/\s+/g, " ").trim().slice(0, 30), photo }];
+  try {
+    localStorage.setItem("mlew.mesmots", JSON.stringify({ liste: suivante })); // direct : on veut SAVOIR si le stockage est plein
+    window.dispatchEvent(new Event(EVENEMENT_MES_MOTS));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function retirerMonMot(id: string): void {
+  try {
+    localStorage.setItem("mlew.mesmots", JSON.stringify({ liste: lireMesMots().filter((x) => x.id !== id) }));
+    window.dispatchEvent(new Event(EVENEMENT_MES_MOTS));
+  } catch {
+    /* stockage indisponible */
+  }
+}
+
+/** Événement séparé : les mots de la famille ne déclenchent PAS le partage (partage.ts écoute EVENEMENT). */
+const EVENEMENT_MES_MOTS = "mlew-mesmots";
+export function surMesMots(rappel: () => void): () => void {
+  window.addEventListener(EVENEMENT_MES_MOTS, rappel);
+  return () => window.removeEventListener(EVENEMENT_MES_MOTS, rappel);
 }
 
 /** Remise à zéro : on garde la date de remise à zéro pour que le partage ne ramène pas les anciens progrès. */

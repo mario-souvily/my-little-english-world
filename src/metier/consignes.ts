@@ -42,6 +42,16 @@ export const CONSIGNES = {
   bravo: { fr: "Bravo !", en: "Great job!" },
   revision: { fr: "On révise les mots que tu connais.", en: "Let's play again!" },
   geste: { fr: "Fais le geste en disant le mot !", en: "Do the action and say it!" },
+  // Mini-jeux, maison, album (ADR-027)
+  jeux: { fr: "Choisis un jeu !", en: "Let's play a game!" },
+  vraifaux: { fr: "Regarde le dessin et écoute le mot. Si c'est le bon mot, touche le pouce vert. Sinon, touche le pouce rouge.", en: "Look and listen. Yes or no?" },
+  memory: { fr: "Retourne deux cartes pour trouver les deux mêmes dessins.", en: "Find the pairs!" },
+  glisser: { fr: "Touche un mot pour l'écouter, puis glisse-le sur le bon dessin.", en: "Drag the word to the right picture." },
+  intrus: { fr: "Trois dessins vont ensemble. Touche celui qui ne va pas avec les autres.", en: "Which one is different?" },
+  maison: { fr: "Voici la maison de ton ami. Avec tes étoiles, offre-lui des cadeaux !", en: "Welcome home!" },
+  album: { fr: "Voici tes autocollants. Touche un dessin pour écouter le mot.", en: "Your stickers!" },
+  mesMots: { fr: "Voici les mots de ta famille. Écoute et répète.", en: "My family words!" },
+  duo: { fr: "On joue à deux, chacun son tour. Écoute le mot, et touche le bon dessin.", en: "Let's play together!" },
   pause: { fr: "Tu as bien travaillé ! C'est assez pour aujourd'hui. À demain !", en: "Well done! That's enough for today. See you tomorrow!" },
 } as const;
 export type CleConsigne = keyof typeof CONSIGNES;

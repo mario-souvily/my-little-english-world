@@ -27,7 +27,8 @@ export function melanger<T>(liste: T[]): T[] {
   return r;
 }
 
-const signature = (m: Mot) => JSON.stringify(imageDe(m.en, m.cat));
+/** Identité visuelle d'un mot : deux mots de même signature ont la même image et ne sont jamais proposés ensemble. */
+export const signature = (m: Mot) => (m.photo ? `photo:${m.en}` : JSON.stringify(imageDe(m.en, m.cat)));
 
 export function nombreDeChoix(niveau: Niveau, ileCle: string | null): number {
   if (niveau === "petit") return 2;
