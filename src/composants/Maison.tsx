@@ -78,8 +78,26 @@ export function Maison({ enfant }: { enfant: string }) {
       </div>
 
       {/* La pièce : mur, sol, tapis ; meubles posés à leurs repères ; compagnon au milieu. */}
-      <div className="relative w-full aspect-[4/3] rounded-[30px] overflow-hidden shadow-[0_8px_0_#F1DFA0]" style={{ background: "linear-gradient(#CFEAFB 0 62%, #E9C99A 62% 100%)" }}>
-        <span aria-hidden="true" className="absolute left-[32%] right-[32%] top-[84%] h-[13%] rounded-[50%] bg-[#F58FB5] opacity-70" />
+      <div className="relative w-full aspect-[4/3] rounded-[30px] overflow-hidden shadow-[0_8px_0_#F1DFA0] bg-[#D9EEFB]">
+        {/* Pièce illustrée (ADR-029, choix « 4B ») : papier peint rayé, plinthe, parquet, tapis. Dessin original.
+            Le mur s'arrête à 63 % de la hauteur : les repères des meubles (recompenses.ts) en dépendent. */}
+        <svg viewBox="0 0 160 120" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-0 w-full h-full">
+          <rect width="160" height="76" fill="#D9EEFB" />
+          <g fill="#C7E4F6">
+            {[8, 32, 56, 80, 104, 128, 152].map((x) => (
+              <rect key={x} x={x} width="8" height="76" />
+            ))}
+          </g>
+          <rect y="72" width="160" height="5" fill="#fff" />
+          <rect y="77" width="160" height="43" fill="#E6C08A" />
+          <g stroke="#D3A96E" strokeWidth="1.2">
+            <path d="M0 88h160M0 100h160M0 111h160" />
+            <path d="M30 77v11M90 77v11M130 77v11M60 88v12M110 88v12M20 100v11M80 100v11M140 100v11M50 111v9M120 111v9" />
+          </g>
+          <ellipse cx="80" cy="106" rx="34" ry="9" fill="#A77BE0" />
+          <ellipse cx="80" cy="106" rx="26" ry="6.5" fill="#C9A7F5" />
+          <ellipse cx="80" cy="106" rx="16" ry="4" fill="#F4EEFF" />
+        </svg>
         {MEUBLES.filter((m) => achats.includes(m.id)).map((m) => (
           <button key={m.id} type="button" aria-label={m.fr} onClick={() => direMot(m)} className="absolute leading-none" style={{ left: `${m.x}%`, top: `${m.y}%`, fontSize: `min(${m.taille}vw, ${(m.taille * 520) / 100}px)`, transform: "translate(-50%, -50%)" }}>
             {m.emoji}

@@ -1,6 +1,6 @@
 /**
  * images-3d.ts — FICHIER GÉNÉRÉ par scripts/images/generer_images.py : ne le modifie pas à la main.
- * « catégorie|mot anglais » → fichier dans public/images/mots/ (Fluent Emoji 3D, Microsoft, licence MIT).
+ * « catégorie|mot anglais » → fichier dans public/images/mots/ (Fluent Emoji « Color », Microsoft, licence MIT).
  */
 export const IMAGES_3D: Record<string, string> = {
  "aliments|bread": "aliments-bread.webp",

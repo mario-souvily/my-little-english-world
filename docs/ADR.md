@@ -403,3 +403,14 @@ NE PAS REVENIR SUR CE CHOIX sans validation humaine.
 - **Rejeté** : publier l'édition famille telle quelle (prénoms des filles de Mario, lien GitHub privé, clé de lecture dans l'APK) ; garder le partage Supabase dans l'appli publique (données d'enfants sur un serveur : consentement parental vérifiable, sécurité, déclarations) ; statistiques d'usage (interdites sans SDK certifié, inutiles).
 - **Non vérifié** : la revue de Google elle-même ; l'installation du `.aab` sur un téléphone ; les déclarations de la console (texte d'aide lu le 25/12/2026).
 - **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
+
+## ADR-029 — Refonte des images (25/12/2026, choix de Mario sur deux pages de comparaison : « 1B 2C 3B 4B 5B », puis « 6D 7A 8A »)
+- **Décisions**
+  - **1B — dessins nets** : les images des mots passent des Fluent Emoji « 3D » (256 px, floues sur téléphone) aux Fluent Emoji « Color » (vectoriel), converties en 512 px par `scripts/images/generer_images.py`. FAIT.
+  - **2C — pastille** : chaque image de mot est posée dans un rond blanc cerclé de la couleur de son île (`ImageMot.tsx`). FAIT.
+  - **4B — pièce illustrée** : la maison du compagnon a un papier peint, une plinthe, un parquet et un tapis (`Maison.tsx`, dessin original). FAIT.
+  - **3B — compagnons redessinés** avec un corps et une expression ; **5B** — taches de peinture pour les couleurs, petites scènes jouées par le compagnon pour les phrases. À FAIRE.
+  - **6D / 7A — vraies photos** pour tout ce qui se photographie (environ 160 mots : animaux, nourriture, vêtements, objets, maison, transports, météo, corps) : détourées dans la pastille quand la découpe est propre, carrées sinon. **8A** — émotions et famille restent en dessin (pas de visage d'inconnu dans une appli publique pour enfants). À FAIRE : il faut une source de photos libres interrogeable (clé Pexels de Mario, rangée en secret GitHub).
+- **Rejeté** : dessin au trait OpenMoji (licence à citer, style moins chaleureux) ; aplats ; photos de personnes ; photos avec marque visible.
+- **Règles pour les photos à venir** : licence qui autorise la diffusion publique sans redevance ; aucun visage ; aucune marque ou logo ; une ligne dans `CREDITS` ; chaque photo REGARDÉE avant d'être gardée.
+- **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**

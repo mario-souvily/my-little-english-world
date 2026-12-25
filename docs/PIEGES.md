@@ -159,3 +159,9 @@
 - Le texte de la politique existe en deux exemplaires (`src/contenus/mentions.tsx` et `store/politique-de-confidentialite.html`) : modifie les deux et la date.
 - Avant d'ajouter une bibliothèque : vérifie qu'elle n'envoie rien (statistiques, polices chargées en ligne). `tests/robot-public.mjs` échoue à la première requête vers l'extérieur.
 - Toute nouvelle source (image, son, police) doit avoir sa ligne dans `CREDITS` (mentions.tsx) et une licence qui autorise la diffusion publique.
+
+## Images (ADR-029)
+- `generer_images.py` a besoin de `rsvg-convert` et du module Python `regex` ; il met environ 10 minutes (212 images en 512 px).
+- `images-3d.ts` garde son nom mais contient les dessins « Color » : ne le renomme pas (imports).
+- La pastille de `ImageMot` réduit l'image à 72 % du carré : en dessous de 50 px de côté, l'image devient très petite.
+- Dans `Maison.tsx`, le mur s'arrête à 63 % de la hauteur : si tu changes le dessin de la pièce, revois les repères `x`, `y` des meubles (`recompenses.ts`).

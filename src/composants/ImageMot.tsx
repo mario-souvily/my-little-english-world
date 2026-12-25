@@ -4,6 +4,7 @@
  */
 import { Compagnon } from "@/composants/Compagnon";
 import { imageDe } from "@/contenus/images";
+import { ILES } from "@/contenus/vocabulaire";
 
 export function ImageMot({ en, cat, taille = 120, photo }: { en: string; cat?: string; taille?: number; photo?: string }) {
   if (photo)
@@ -23,9 +24,16 @@ export function ImageMot({ en, cat, taille = 120, photo }: { en: string; cat?: s
         </span>
       </span>
     );
-  if (img.type === "fichier")
-    // eslint-disable-next-line @next/next/no-img-element -- export statique : images déjà à la bonne taille (256 px, webp)
-    return <img src={img.valeur} alt="" aria-hidden="true" width={taille} height={taille} draggable={false} className="select-none" style={{ width: taille, height: taille, objectFit: "contain" }} />;
+  if (img.type === "fichier") {
+    // Pastille (ADR-029, choix « 2C ») : l'image dans un rond blanc cerclé de la couleur de son île.
+    const teinte = ILES.find((i) => i.cle === cat)?.couleur ?? "#5BA8F0";
+    return (
+      <span aria-hidden="true" className="flex items-center justify-center rounded-full bg-white shrink-0" style={{ width: taille, height: taille, border: `${Math.max(3, Math.round(taille * 0.045))}px solid ${teinte}55`, boxSizing: "border-box" }}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- export statique : images déjà à la bonne taille (512 px, webp) */}
+        <img src={img.valeur} alt="" draggable={false} className="select-none" style={{ width: "72%", height: "72%", objectFit: "contain" }} />
+      </span>
+    );
+  }
   if (img.type === "animal") return <Compagnon animal={img.valeur} couleur={img.couleur} taille={taille} />;
   return (
     <span aria-hidden="true" className="leading-none select-none" style={{ fontSize: img.valeur.length > 3 ? taille * 0.42 : taille * 0.66 }}>
