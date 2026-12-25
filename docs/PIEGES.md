@@ -152,7 +152,7 @@
 - Le robot remplace `speechSynthesis` par un faux ; il ne prouve rien sur la voix du téléphone.
 
 ## Édition publique / Google Play (ADR-028)
-- Toute adresse de serveur doit être écrite `EDITION_PUBLIQUE ? "" : "https://…"` : c'est ce qui la fait disparaître du fichier publié. `play.yml` échoue sinon.
+- Toute adresse de serveur doit être écrite `EDITION_PUBLIQUE ? "" : "https://…"` avec `EDITION_PUBLIQUE` défini DANS LE MÊME FICHIER (`process.env.NEXT_PUBLIC_EDITION === "play"`) : importée d'un autre fichier, la condition n'est pas simplifiée et l'adresse reste dans l'appli (vécu le 25/12/2026). `play.yml` échoue sinon.
 - N'écris jamais « alessia » ou « eleanor » en dur dans un composant : passe par `EMPLACEMENTS` (l'édition publique utilise `enfant1…`).
 - La famille peut être VIDE dans l'édition publique : ne suppose pas `famille[0]`.
 - L'identifiant `com.mariosouvily.mylittleenglishworld` est définitif dès la première publication. La clé de signature aussi : jamais dans le dépôt.

@@ -84,7 +84,7 @@ function APropos() {
         <div className="rounded-2xl bg-[#FFF1EC] p-3 flex flex-col gap-2" role="alert">
           <p className="text-[15px] font-bold">Tout sera effacé sur cet appareil : enfants, progrès, étoiles, maison, mots de la famille et leurs photos. C’est définitif.</p>
           <div className="flex gap-3">
-            <button type="button" onClick={() => { effacerTout(); window.location.href = `${process.env.NEXT_PUBLIC_BASE ?? ""}/`; }} className="h-12 px-5 rounded-full bg-corail text-white font-extrabold">
+            <button type="button" onClick={() => { effacerTout(); /* rechargement complet voulu : tous les écrans repartent de zéro */ window.location.assign( `${process.env.NEXT_PUBLIC_BASE ?? ""}/`); }} className="h-12 px-5 rounded-full bg-corail text-white font-extrabold">
               Oui, tout effacer
             </button>
             <button type="button" onClick={() => setConfirme(false)} className="h-12 px-5 rounded-full border-2 border-[#9ACFE3] font-bold">

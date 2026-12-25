@@ -10,7 +10,9 @@
  * enregistrés sont rangés sous ces clés. Ne les renomme JAMAIS (les progrès seraient perdus).
  */
 import type { ChoixCompagnon } from "@/metier/compagnons";
-import { EDITION_PUBLIQUE } from "@/metier/edition";
+// Écrit ICI (et pas importé de edition.ts) : le compilateur ne supprime une adresse ou un prénom de l'édition publique
+// que si la condition est dans le MÊME fichier (ADR-028, vérifié par play.yml).
+const EDITION_PUBLIQUE = process.env.NEXT_PUBLIC_EDITION === "play";
 
 export type Niveau = "petit" | "grand";
 

@@ -8,7 +8,9 @@
  * D'OÙ VIENT LE NUMÉRO : `NEXT_PUBLIC_BUILD` = numéro de build GitHub Actions, écrit dans le code au moment de la construction
  * (.github/workflows/apk.yml). En développement local il est absent : on affiche « développement ».
  */
-import { EDITION_PUBLIQUE } from "@/metier/edition";
+// Écrit ICI (et pas importé de edition.ts) : le compilateur ne supprime une adresse ou un prénom de l'édition publique
+// que si la condition est dans le MÊME fichier (ADR-028, vérifié par play.yml).
+const EDITION_PUBLIQUE = process.env.NEXT_PUBLIC_EDITION === "play";
 
 export const NUMERO_VERSION: string = process.env.NEXT_PUBLIC_BUILD ?? "";
 export const PAGE_VERSIONS = EDITION_PUBLIQUE ? "" : "https://github.com/mario-souvily/my-little-english-world/releases"; // absent de l'édition publique (ADR-028)
