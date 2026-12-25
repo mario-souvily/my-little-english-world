@@ -4,4 +4,7 @@
     <string name="title_activity_main">My Little English World</string>
     <string name="package_name">com.mariosouvily.littleenglish</string>
     <string name="custom_url_scheme">com.mariosouvily.littleenglish</string>
+    <string name="widget_titre">Word of the day</string>
+    <string name="widget_defaut">Hello!</string>
+    <string name="widget_description">Le mot anglais du jour, avec son image.</string>
 </resources>

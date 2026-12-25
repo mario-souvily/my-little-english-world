@@ -17,18 +17,27 @@ import { lireProgres } from "@/donnees/stockage";
 import { modeConsigne, type ModeConsigne } from "@/metier/consignes";
 import { jouerMelodie, sonFin } from "@/metier/sons";
 import { arreter, direSuite } from "@/metier/voix";
+import { Compagnon } from "@/composants/Compagnon";
+import { personnaliser } from "@/contenus/histoires-perso";
+import { lireCompagnon, prenomDe } from "@/donnees/stockage";
+import { hexDe, type ChoixCompagnon } from "@/metier/compagnons";
 
 export function ListeHistoires({ enfant }: { enfant: string }) {
+  // Prénom et compagnon : pour les titres des histoires personnalisées (« Léa at the farm »).
+  const [qui, setQui] = useState<{ prenom: string; compagnon: ChoixCompagnon } | null>(null);
+  useEffect(() => {
+    setQui({ prenom: prenomDe(enfant) ?? "", compagnon: lireCompagnon(enfant) });
+  }, [enfant]);
   useEffect(() => {
     const t = setTimeout(() => direSuite([["Choisis une histoire ou une comptine.", "fr"], ["Stories and songs!", "en"]]), 400);
     return () => clearTimeout(t);
   }, []);
-  const bloc = (sorte: Histoire["sorte"], titre: string, sous: string, fond: string) => (
+  const bloc = (sorte: Histoire["sorte"], titre: string, sous: string, fond: string, perso = false) => (
     <section className="self-stretch bg-white rounded-[34px] p-4 flex flex-col gap-3 shadow-[0_8px_0_#E3C9F2]">
       <h2 className="titre text-[26px] text-[#2E1A5C] leading-tight">
         {titre} <span className="text-[15px] font-bold text-[#5B3A9E]">· {sous}</span>
       </h2>
-      {HISTOIRES.filter((h) => h.sorte === sorte).map((h) => (
+      {HISTOIRES.filter((h) => h.sorte === sorte && !!h.perso === perso).map((h0) => (qui ? personnaliser(h0, qui.prenom, qui.compagnon) : h0)).map((h) => (
         <Link key={h.id} href={`/histoires/${enfant}/${h.id}/`} className="flex items-center gap-3 rounded-[24px] p-3 active:translate-y-1" style={{ background: fond }}>
           <span className="w-[60px] h-[60px] rounded-full bg-white flex items-center justify-center text-[34px] shrink-0">{h.emoji}</span>
           <span className="flex flex-col">
@@ -45,6 +54,10 @@ export function ListeHistoires({ enfant }: { enfant: string }) {
         <BoutonRetour vers={`/carte/${enfant}/`} />
         <h1 className="titre text-[28px] text-[#2E1A5C]">Stories and songs</h1>
       </div>
+      <Link href={`/voiture/${enfant}/`} className="titre self-stretch h-[64px] rounded-full bg-[#123A63] shadow-[0_6px_0_#0A2440] text-white text-[21px] flex items-center justify-center gap-2 active:translate-y-1">
+        🚗 Car mode <span className="text-[14px] font-bold opacity-80">· écouter sans regarder</span>
+      </Link>
+      {qui && qui.prenom && bloc("histoire", "⭐ My stories", `les histoires de ${qui.prenom}`, "#FFF6D6", true)}
       {bloc("histoire", "📖 Stories", "histoires", "#FFF1E2")}
       {bloc("comptine", "🎵 Songs", "comptines", "#EAF6FF")}
     </main>
@@ -59,8 +72,15 @@ const PAUSE_LIGNE_COMPTINE = 250;
 const attendre = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Choisit le lecteur : vraie voix enregistrée (conte) ou synthèse vocale du téléphone (comptines). */
-export function LecteurHistoire({ enfant, histoire }: { enfant: string; histoire: Histoire }) {
-  return histoire.audio ? <LecteurConte enfant={enfant} histoire={histoire} audio={histoire.audio} /> : <LecteurSynthese enfant={enfant} histoire={histoire} />;
+export function LecteurHistoire({ enfant, histoire: brute }: { enfant: string; histoire: Histoire }) {
+  // Histoire personnalisée : on attend le prénom et le compagnon (lus sur l'appareil) avant de lire.
+  const [qui, setQui] = useState<{ prenom: string; compagnon: ChoixCompagnon } | null>(null);
+  useEffect(() => {
+    setQui({ prenom: prenomDe(enfant) ?? "", compagnon: lireCompagnon(enfant) });
+  }, [enfant]);
+  if (brute.perso && !qui) return <main className="min-h-screen bg-lilas" />;
+  const histoire = brute.perso && qui ? personnaliser(brute, qui.prenom, qui.compagnon) : brute;
+  return histoire.audio ? <LecteurConte enfant={enfant} histoire={histoire} audio={histoire.audio} /> : <LecteurSynthese enfant={enfant} histoire={histoire} compagnon={qui?.compagnon} />;
 }
 
 /**
@@ -177,7 +197,7 @@ function LecteurConte({ enfant, histoire, audio }: { enfant: string; histoire: H
   );
 }
 
-function LecteurSynthese({ enfant, histoire }: { enfant: string; histoire: Histoire }) {
+function LecteurSynthese({ enfant, histoire, compagnon }: { enfant: string; histoire: Histoire; compagnon?: ChoixCompagnon }) {
   const [i, setI] = useState(0);
   const [enLecture, setEnLecture] = useState(true);
   const [aToi, setAToi] = useState(false);
@@ -243,11 +263,14 @@ function LecteurSynthese({ enfant, histoire }: { enfant: string; histoire: Histo
           </div>
           <div className="w-full bg-white rounded-[40px] shadow-[0_10px_0_#DCCFF5] flex flex-col items-center gap-4 py-8 px-4">
             <span key={i} className="h-[150px] flex items-center justify-center gap-4 saute">
-              {page.images.map(([mot, cat]) => (
-                <ImageMot key={mot + (cat ?? "")} en={mot} cat={cat} taille={page.images.length > 2 ? 90 : page.images.length > 1 ? 120 : 150} />
-              ))}
+              {page.images.map(([mot, cat]) => {
+                const t = page.images.length > 3 ? 68 : page.images.length > 2 ? 90 : page.images.length > 1 ? 120 : 150;
+                // « @ami » : le compagnon de l'enfant (histoires personnalisées).
+                return mot === "@ami" ? <Compagnon key="@ami" animal={(compagnon ?? { animal: "cat" }).animal} couleur={hexDe(compagnon?.couleur ?? "pink")} taille={t} /> : <ImageMot key={mot + (cat ?? "")} en={mot} cat={cat} taille={t} />;
+              })}
             </span>
             <span className="titre text-[26px] leading-tight text-encre text-center">{page.affiche}</span>
+            {page.francais && mode !== "en" && <span className="text-[16px] font-bold text-[#5B3A9E] text-center -mt-2">{page.francais}</span>}
           </div>
           <p className={`titre text-[24px] text-[#5B3A9E] h-8 transition-opacity ${aToi ? "opacity-100 saute" : "opacity-0"}`}>
             {mode === "en" ? "Your turn!" : "À toi ! Répète !"}

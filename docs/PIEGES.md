@@ -165,3 +165,14 @@
 - `images-3d.ts` garde son nom mais contient les dessins « Color » : ne le renomme pas (imports).
 - La pastille de `ImageMot` réduit l'image à 72 % du carré : en dessous de 50 px de côté, l'image devient très petite.
 - Dans `Maison.tsx`, le mur s'arrête à 63 % de la hauteur : si tu changes le dessin de la pièce, revois les repères `x`, `y` des meubles (`recompenses.ts`).
+
+## Chasse, défis, mot du jour, histoires personnalisées, mode voiture (ADR-030)
+- Après tout changement du vocabulaire ou des images : `npx tsx scripts/mot-du-jour.ts` (le test échoue si `public/mot-du-jour.json` n'est pas à jour). Le widget et l'appli doivent donner le MÊME mot.
+- `MotDuJourWidget.java` lit `assets/public/mot-du-jour.json` : ne déplace pas ce fichier, ne change pas ses clés `en`, `fr`, `image`.
+- Le widget n'a été vérifié que par la compilation : regarde-le sur un téléphone avant de le vanter sur la fiche du Store.
+- Histoires personnalisées : jamais d'adjectif accordé en français (« content », « fatigué ») ni de « he / she » en anglais : on ne connaît pas le genre de l'enfant. Le test le vérifie pour quelques mots seulement : relis.
+- `Scene.tsx` lit le compagnon d'après l'adresse (`/…/<enfant>/…`) : dans le jeu à deux et l'espace parent, c'est le chat rose (voulu).
+- Défis : les buts (`JOURS_BUT`, `LECONS_BUT`, `MOTS_BUT`) doivent rester atteignables en 4 jours de 10 minutes. Ne montre jamais un défi « raté ».
+- Les cadeaux rares (`RARES`) ont un prix de 0 et un nombre de médailles : `accessible()` contrôle les deux ; ne les mets pas dans `MEUBLES`.
+- Icône et écran de démarrage : refaits par `scripts/store/icones.py` ; ne remets pas les fichiers de Capacitor (`npx cap add` les écraserait).
+- `Compagnon.tsx` version 2 : toute modification d'un dessin oblige à revoir `REPERES` (accessoires) sur une planche complète.

@@ -1,7 +1,7 @@
 # Fiche Google Play — textes à copier dans la Play Console
 
 Limites de Google : titre 30 caractères, description courte 80, description longue 4 000.
-Chaque affirmation ci-dessous est vraie dans l'appli au 25/12/2026 : si tu retires une fonction, retire sa ligne.
+Chaque affirmation ci-dessous est vraie dans l'appli au 25/12/2026 (ADR-030 compris) : si tu retires une fonction, retire sa ligne.
 
 ## Français (langue par défaut)
 
@@ -22,6 +22,10 @@ CE QUE CONTIENT L'APPLI
 • un compagnon qui grandit, avec sa maison à décorer grâce aux étoiles gagnées
 • un album d'autocollants : un autocollant par mot appris
 • les mots de votre famille : ajoutez vos propres mots avec vos photos (le chat, mamie, le doudou)
+• une chasse au trésor chaque jour : trois choses à trouver en vrai dans la maison, en anglais
+• des histoires dont votre enfant et son compagnon sont les héros
+• des défis chaque semaine, des diplômes à chaque île terminée, et le mot du jour sur l'écran d'accueil du téléphone
+• un mode voiture : les mots et les chansons s'enchaînent, sans regarder l'écran
 
 POUR LES PARENTS
 • un bilan chaque semaine : mots acquis, mots à revoir, et trois phrases à dire à la maison
@@ -55,6 +59,10 @@ WHAT'S INSIDE
 • a companion that grows, with a house to decorate using the stars your child earns
 • a sticker album: one sticker for every word learnt
 • your family's words: add your own words with your own photos
+• a daily treasure hunt: three things to find around the house, in English
+• stories starring your child and their companion
+• weekly challenges, a diploma for every island completed, and a word-of-the-day home screen widget
+• a car mode: words and songs play one after another, no need to look at the screen
 
 FOR PARENTS
 • a weekly report: words learnt, words to review, and three sentences to say at home

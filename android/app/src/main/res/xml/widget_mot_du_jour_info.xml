@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Réglages du widget « mot du jour » : 4 cases de large, 1 de haut ; rafraîchi toutes les 6 heures (21 600 000 ms). -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_description"
+    android:initialLayout="@layout/widget_mot_du_jour"
+    android:minWidth="250dp"
+    android:minHeight="70dp"
+    android:resizeMode="horizontal"
+    android:updatePeriodMillis="21600000"
+    android:widgetCategory="home_screen" />

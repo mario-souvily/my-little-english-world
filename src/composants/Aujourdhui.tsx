@@ -8,6 +8,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BoutonRetour } from "@/composants/BoutonRetour";
+import { ImageMot } from "@/composants/ImageMot";
+import { motDuJour } from "@/metier/motDuJour";
 import { BoutonSon } from "@/composants/BoutonSon";
 import { Compagnon } from "@/composants/Compagnon";
 import { EnfantInconnu } from "@/composants/EnfantInconnu";
@@ -68,6 +70,7 @@ function AujourdhuiPour({ enfant, prenom }: { enfant: string; prenom: string }) 
   }, [jour, prenom, mode]);
   if (!date) return <main className="min-h-screen bg-ciel" />;
   const [nomSaison, emojiSaison] = saison(date);
+  const mot = motDuJour(date);
 
   return (
     <main className="min-h-screen bg-ciel flex flex-col items-center px-5 pt-5 pb-8 gap-4 max-w-[520px] mx-auto w-full">
@@ -93,6 +96,16 @@ function AujourdhuiPour({ enfant, prenom }: { enfant: string; prenom: string }) 
           </span>
         </div>
       </div>
+      {/* Mot du jour (ADR-030) : le même que sur le widget de l'écran d'accueil du téléphone. */}
+      <button type="button" data-mot-du-jour={mot.en} onClick={() => direSuite(mode === "en" ? [[mot.en, "en"]] : [[mot.fr, "fr"], [mot.en, "en"]])} className="w-full bg-white rounded-[28px] shadow-[0_6px_0_#CFE3F5] flex items-center gap-4 px-4 py-3 active:translate-y-1">
+        <ImageMot en={mot.en} cat={mot.cat} taille={72} />
+        <span className="flex flex-col items-start min-w-0">
+          <span className="text-[15px] font-bold text-[#3D5A78]">Word of the day{mode !== "en" && " · le mot du jour"}</span>
+          <span className="titre text-[30px] leading-none text-encre truncate max-w-full">{mot.en}</span>
+          {mode !== "en" && <span className="text-[15px] font-bold text-[#3D5A78]">{mot.fr}</span>}
+        </span>
+        <span aria-hidden="true" className="ml-auto text-[26px]">🔊</span>
+      </button>
       <p className="titre text-[22px] text-encre">What&apos;s the weather like?</p>
       {mode !== "en" && <p className="text-[16px] font-bold text-[#3D5A78] -mt-3">Quel temps fait-il ? Touche le bon dessin.</p>}
       <div className="grid grid-cols-4 gap-2 w-full">

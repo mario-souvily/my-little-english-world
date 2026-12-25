@@ -13,6 +13,7 @@
  * chanson récente ni de personnage existant. Chaque image citée doit exister (« mot », « catégorie » de images-3d.ts).
  */
 import { CONTES_AUDIO } from "@/contenus/contes-audio";
+import { HISTOIRES_PERSO } from "@/contenus/histoires-perso";
 import type { Langue } from "@/metier/voix";
 
 export interface PageHistoire {
@@ -40,8 +41,10 @@ export interface Histoire {
   emoji: string;
   pages: PageHistoire[];
   audio?: AudioHistoire;
+  /** histoire personnalisée (histoires-perso.ts) : textes à marqueurs {prenom}, {ami}… dits par la synthèse vocale */
+  perso?: boolean;
 }
 
-export const HISTOIRES: Histoire[] = [...CONTES_AUDIO];
+export const HISTOIRES: Histoire[] = [...CONTES_AUDIO, ...HISTOIRES_PERSO];
 
 export const histoireDe = (id: string) => HISTOIRES.find((h) => h.id === id);

@@ -316,6 +316,100 @@ await p.context().close();
   await ctx.close();
 }
 
+// ---------- G3. ADR-030 : mot du jour, chasse au trésor, défis, cadeaux rares, diplôme, histoires perso, mode voiture ----------
+{
+  const lundi = new Date(); lundi.setDate(lundi.getDate() - ((lundi.getDay() + 6) % 7));
+  const jour = (i) => { const d = new Date(lundi.getFullYear(), lundi.getMonth(), lundi.getDate() + i); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const quinze = ["Hello!", "Bye-bye!", "Yes", "No", "Thank you!", "red", "blue", "yellow", "green", "pink", "purple", "orange", "white", "black", "brown"];
+  const g = { "mlew.progres.alessia": { lecons: { "politesse-1": 3, "politesse-2": 3, "couleurs-1": 2, "couleurs-2": 2, "couleurs-3": 2 }, mots: {}, jours: [jour(0), jour(1), jour(2), jour(3)], journal: { [jour(0)]: { lecons: 3, ok: quinze, ko: [] } } } };
+  const q = await ouvrir(g);
+  await q.goto(`${BASE}/enfant/alessia/`);
+  await q.waitForSelector("[data-mot-du-jour]");
+  const motJour = await q.getAttribute("[data-mot-du-jour]", "data-mot-du-jour");
+  const fichier = await (await q.request.get(`${BASE}/mot-du-jour.json`)).json();
+  const numero = Math.floor(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) / 86400000);
+  ok(fichier[numero % fichier.length].en === motJour, `mot du jour identique à celui du widget (${motJour})`);
+  await photo(q, "aujourdhui");
+  await q.goto(`${BASE}/carte/alessia/`); await q.waitForSelector("[data-etoiles]");
+  for (const t of ["Treasure hunt", "Challenges"]) ok(await q.getByRole("link", { name: t }).count(), `tuile ${t}`);
+  await photo(q, "carte2");
+
+  // Chasse au trésor
+  await q.getByRole("link", { name: "Treasure hunt" }).click();
+  await q.waitForSelector('[data-ecran="chasse"]');
+  ok((await q.locator("[data-mission]").count()) === 3, "3 missions");
+  await photo(q, "chasse");
+  const avant = (await progres(q, "alessia")).bonus ?? 0;
+  for (let i = 0; i < 3; i++) { await q.getByRole("button", { name: "✓ Found it!" }).first().click(); await q.waitForTimeout(300); }
+  ok((await q.getAttribute("[data-faits]", "data-faits")) === "3" && (await q.getByText("All found!").count()) === 1, "chasse terminée");
+  ok(((await progres(q, "alessia")).bonus ?? 0) === avant + 5, "chasse : 1 + 1 + 3 étoiles");
+  await q.reload(); await q.waitForSelector('[data-ecran="chasse"]');
+  ok((await q.getByRole("button", { name: "✓ Found it!" }).count()) === 0 && ((await progres(q, "alessia")).bonus ?? 0) === avant + 5, "chasse non rejouable le même jour");
+
+  // Défis de la semaine et cadeau rare
+  await q.goto(`${BASE}/defis/alessia/`); await q.waitForSelector('[data-ecran="defis"]');
+  ok((await q.locator("[data-defi]").evaluateAll((els) => els.map((e) => e.dataset.fait).join())) === "4,3,15", "défis remplis");
+  ok((await q.getAttribute("[data-etat]", "data-etat")) === "prete", "médaille prête");
+  await photo(q, "defis");
+  await q.getByRole("button", { name: /Get my medal/ }).click();
+  await q.waitForSelector('[data-etat="reclamee"]');
+  ok((await q.getAttribute("[data-medailles]", "data-medailles")) === "1" && ((await progres(q, "alessia")).bonus ?? 0) === avant + 10, "médaille : +5 étoiles, une seule fois");
+  ok((await q.getAttribute('[data-rare="r-rainbow"]', "data-ouvert")) === "true" && (await q.getAttribute('[data-rare="r-kite"]', "data-ouvert")) === "false", "cadeaux rares selon les médailles");
+  await q.goto(`${BASE}/maison/alessia/`); await q.waitForSelector("[data-solde]");
+  await q.getByRole("button", { name: "🛋️ Home" }).click();
+  const solde0 = await q.getAttribute("[data-solde]", "data-solde");
+  await q.locator('[data-cadeau="r-kite"]').click();
+  ok((await q.getAttribute('[data-cadeau="r-kite"]', "data-etat")) === "cher", "cerf-volant refusé avec une seule médaille");
+  await q.locator('[data-cadeau="r-rainbow"]').click();
+  ok((await q.getAttribute('[data-cadeau="r-rainbow"]', "data-etat")) === "achete" && (await q.getAttribute("[data-solde]", "data-solde")) === solde0, "arc-en-ciel gratuit avec une médaille");
+  await q.evaluate(() => window.scrollTo(0, 0)); await photo(q, "maison2");
+
+  // Diplômes
+  await q.goto(`${BASE}/album/alessia/`); await q.waitForSelector("[data-total]");
+  await q.getByRole("link", { name: /My diplomas \(2\)/ }).click();
+  await q.waitForSelector('[data-ecran="diplomes"]');
+  ok((await q.locator("[data-ile]").count()) === 2, "2 îles terminées");
+  await q.locator('[data-ile="couleurs"]').click();
+  const dip = await q.locator("[data-diplome]").innerText();
+  ok(dip.includes("Alessia") && dip.includes("Colours") && dip.includes("11 words"), "diplôme au prénom de l'enfant");
+  ok((await q.getByRole("button", { name: /Imprimer/ }).count()) === 1, "bouton imprimer sur PC");
+  await photo(q, "diplome");
+
+  // Histoires personnalisées
+  await q.goto(`${BASE}/histoires/alessia/`);
+  await q.getByText("Alessia at the farm").waitFor();
+  ok((await q.locator("main").innerText()).includes("My stories"), "bloc My stories");
+  await photo(q, "histoires2");
+  await q.evaluate(() => (window.__dit = []));
+  await q.getByText("Alessia at the farm").click();
+  await q.getByText("Alessia and the pink unicorn go to the farm.").waitFor();
+  await q.waitForTimeout(900);
+  ok(await q.evaluate(() => window.__dit.some((t) => t.includes("Alessia et la licorne rose vont à la ferme"))), "la voix dit le prénom et le compagnon");
+  await photo(q, "histoire-perso");
+
+  // Scène d'une phrase : le compagnon de l'enfant avec sa bulle
+  await q.goto(`${BASE}/lecon/alessia/politesse-1/`); await q.waitForSelector("[data-scene]");
+  await photo(q, "scene");
+
+  // Mode voiture
+  await q.goto(`${BASE}/histoires/alessia/`);
+  await q.getByRole("link", { name: /Car mode/ }).click();
+  await q.waitForSelector('[data-ecran="voiture"]');
+  await q.evaluate(() => (window.__dit = []));
+  await q.getByRole("button", { name: "Lecture" }).click();
+  await q.waitForSelector("[data-titre]");
+  const premier = await q.locator("[data-titre]").innerText();
+  await q.waitForTimeout(4200);
+  ok((await q.evaluate(() => window.__dit.length)) >= 3, "le mode voiture dit le mot en français puis en anglais, deux fois");
+  await q.waitForFunction((t) => document.querySelector("[data-titre]")?.textContent !== t, premier, { timeout: 8000 });
+  ok(true, "le mode voiture passe tout seul au mot suivant");
+  await photo(q, "voiture");
+  await q.getByRole("button", { name: "Pause" }).click();
+  const n1 = await q.evaluate(() => window.__dit.length); await q.waitForTimeout(3500);
+  ok((await q.evaluate(() => window.__dit.length)) === n1, "pause : plus un mot");
+  await q.context().close();
+}
+
 // ---------- H. Profil tout neuf ----------
 p = await ouvrir(null);
 await p.goto(`${BASE}/jeux/alessia/`);

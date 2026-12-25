@@ -5,7 +5,9 @@
  * Un mot réussi au moins 3 fois dans les jeux porte une étoile dorée (autocollant « brillant »).
  * Rien n'est enregistré ici : l'album est calculé à partir des progrès.
  */
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ilesTerminees } from "@/composants/Diplome";
 import { BoutonRetour } from "@/composants/BoutonRetour";
 import { EnfantInconnu } from "@/composants/EnfantInconnu";
 import { ImageMot } from "@/composants/ImageMot";
@@ -58,6 +60,11 @@ export function Album({ enfant }: { enfant: string }) {
           {nombre} / {TOUS_LES_MOTS.length}
         </span>
       </div>
+      {ilesTerminees(progres).length > 0 && (
+        <Link href={`/diplome/${enfant}/`} className="titre self-stretch h-[60px] rounded-full bg-[#F5C842] shadow-[0_6px_0_#C9A227] text-encre text-[21px] flex items-center justify-center gap-2 active:translate-y-1">
+          🎓 My diplomas ({ilesTerminees(progres).length})
+        </Link>
+      )}
       {nombre === 0 && <p className="text-[16px] font-bold text-[#5B3A9E] text-center">Ton album est vide. Fais une leçon pour gagner tes premiers autocollants !</p>}
       {mesMots.length > 0 && (
         <section className="self-stretch bg-white/70 rounded-[26px] p-3 flex flex-col gap-2">

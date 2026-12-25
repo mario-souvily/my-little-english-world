@@ -143,6 +143,10 @@ export interface Progres {
   tenue?: { liste: string[]; maj: number };
   /** journal des 21 derniers jours (pour le bilan du parent) : leçons finies, mots réussis / ratés ce jour-là */
   journal?: Record<string, { lecons: number; ok: string[]; ko: string[] }>;
+  /** chasse au trésor du jour (ADR-030) : date AAAA-MM-JJ et mots anglais des missions validées */
+  chasse?: { date: string; faits: string[] };
+  /** semaines (lundi AAAA-MM-JJ) dont les trois défis ont été réussis ET la médaille réclamée (ADR-030) */
+  trophees?: string[];
   /** date (ms) de la dernière remise à zéro par un parent : les progrès plus anciens venant du partage sont ignorés */
   remiseAZero?: number;
 }
@@ -220,6 +224,42 @@ export function ecrireTenue(enfant: string, liste: string[]): void {
   const p = lireProgres(enfant);
   p.tenue = { liste, maj: Date.now() };
   ecrire(`mlew.progres.${enfant}`, p);
+}
+
+/* ---------- Chasse au trésor et défis (ADR-030) ---------- */
+
+export const MISSIONS_PAR_JOUR = 3;
+/** Missions validées aujourd'hui (liste vide si la dernière chasse date d'un autre jour). */
+export function chasseDuJour(p: Progres): string[] {
+  return p.chasse?.date === aujourdhui() ? p.chasse.faits : [];
+}
+/**
+ * Valide une mission de la chasse du jour : +1 étoile, et +2 de plus quand les trois sont faites.
+ * Renvoie les étoiles gagnées par cet appui (0 si la mission était déjà validée).
+ */
+export function validerMission(enfant: string, mot: string): number {
+  const p = lireProgres(enfant);
+  const faits = chasseDuJour(p);
+  if (faits.includes(mot) || faits.length >= MISSIONS_PAR_JOUR) return 0;
+  const suite = [...faits, mot];
+  const gain = 1 + (suite.length === MISSIONS_PAR_JOUR ? 2 : 0);
+  p.chasse = { date: aujourdhui(), faits: suite };
+  p.bonus = (p.bonus ?? 0) + gain;
+  const j = aujourdhui();
+  if (!p.jours.includes(j)) p.jours = [...p.jours, j].slice(-60);
+  ecrire(`mlew.progres.${enfant}`, p);
+  return gain;
+}
+
+export const ETOILES_MEDAILLE = 5;
+/** Réclame la médaille d'une semaine réussie (une seule fois par semaine) : +5 étoiles. Le contrôle des défis est fait par defis.ts. */
+export function reclamerMedaille(enfant: string, semaine: string): boolean {
+  const p = lireProgres(enfant);
+  if ((p.trophees ?? []).includes(semaine)) return false;
+  p.trophees = [...(p.trophees ?? []), semaine];
+  p.bonus = (p.bonus ?? 0) + ETOILES_MEDAILLE;
+  ecrire(`mlew.progres.${enfant}`, p);
+  return true;
 }
 
 /* ---------- Mots de la famille (ADR-027) ---------- */

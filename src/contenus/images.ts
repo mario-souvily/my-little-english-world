@@ -15,7 +15,7 @@ import type { CleAnimal } from "@/metier/compagnons";
 import { IMAGES_3D } from "@/contenus/images-3d";
 
 export type Image =
-  | { type: "fichier"; valeur: string }
+  | { type: "fichier"; valeur: string; /** phrase : montrée comme une scène jouée par le compagnon (Scene.tsx, ADR-029) */ scene?: boolean }
   | { type: "emoji"; valeur: string }
   | { type: "couleur"; valeur: string }
   | { type: "chiffre"; valeur: number }
@@ -71,6 +71,13 @@ const PAR_CATEGORIE: Record<string, Record<string, string>> = {
   fruits: { orange: "🍊" },
 };
 
+/**
+ * Les « petites phrases » (Hello!, Thank you!, What's your name?…) n'ont pas d'objet à montrer : elles sont jouées
+ * par le compagnon de l'enfant, qui « dit » le pictogramme dans une bulle (choix « 5B », ADR-029).
+ */
+const CATEGORIES_PHRASES = ["politesse", "politesse2", "presentation"];
+const estPhrase = (en: string, categorie?: string) => (!!categorie && CATEGORIES_PHRASES.includes(categorie)) || en === "Good morning!" || en === "Good night!";
+
 /** `avec3d = false` : l'image « source » (emoji ou dessin), utilisée par scripts/images/lister-emojis.ts. */
 export function imageDe(en: string, categorie?: string, avec3d = true): Image {
   const cle = en; // les clés sont écrites exactement comme dans le vocabulaire
@@ -78,7 +85,7 @@ export function imageDe(en: string, categorie?: string, avec3d = true): Image {
   if (cle in CHIFFRES) return { type: "chiffre", valeur: CHIFFRES[cle] };
   // Image 3D réaliste fabriquée par scripts/images/generer_images.py (ADR-009), si elle existe.
   const fichier = categorie && avec3d ? IMAGES_3D[`${categorie}|${cle}`] : undefined;
-  if (fichier) return { type: "fichier", valeur: `${process.env.NEXT_PUBLIC_BASE ?? ""}/images/mots/${fichier}` };
+  if (fichier) return { type: "fichier", valeur: `${process.env.NEXT_PUBLIC_BASE ?? ""}/images/mots/${fichier}`, ...(estPhrase(cle, categorie) ? { scene: true } : {}) };
   const special = categorie ? PAR_CATEGORIE[categorie]?.[cle] : undefined;
   if (special) return { type: "emoji", valeur: special };
   if (cle in ANIMAUX_DESSINES) return { type: "animal", valeur: ANIMAUX_DESSINES[cle][0], couleur: ANIMAUX_DESSINES[cle][1] };

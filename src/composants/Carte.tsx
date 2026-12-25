@@ -55,19 +55,21 @@ export function Carte({ enfant }: { enfant: string }) {
       </div>
 
       {st && <p className="text-[16px] font-bold text-[#1F4E6B] -mt-2 text-center">{st}</p>}
-      {/* Les quatre « coins » de l'enfant (ADR-027) : histoires, jeux, maison du compagnon, album. */}
-      <div className="grid grid-cols-4 gap-2 self-stretch">
+      {/* Les six « coins » de l'enfant (ADR-027, ADR-030) : histoires, jeux, chasse au trésor, maison, album, défis. */}
+      <div className="grid grid-cols-3 gap-2 self-stretch">
         {(
           [
             [`/histoires/${enfant}/`, "📖", "Stories", "#7E57C2", "#4E3496"],
             [`/jeux/${enfant}/`, "🎮", "Games", "#F08A3C", "#B85F1C"],
+            [`/chasse/${enfant}/`, "🔎", "Treasure hunt", "#E0A100", "#A87900"],
             [`/maison/${enfant}/`, "🏠", "My house", "#26875C", "#1C6646"],
             [`/album/${enfant}/`, "📒", "Stickers", "#EC407A", "#AD1457"],
+            [`/defis/${enfant}/`, "🏅", "Challenges", "#3B82F6", "#2563C7"],
           ] as const
         ).map(([vers, emoji, nom, fond, ombre]) => (
-          <Link key={vers} href={vers} className="titre h-[86px] rounded-[24px] text-white flex flex-col items-center justify-center gap-0.5 active:translate-y-1" style={{ background: fond, boxShadow: `0 6px 0 ${ombre}` }}>
-            <span className="text-[30px] leading-none">{emoji}</span>
-            <span className="text-[15px] leading-none">{nom}</span>
+          <Link key={vers} href={vers} className="titre h-[80px] rounded-[24px] text-white flex flex-col items-center justify-center gap-0.5 active:translate-y-1" style={{ background: fond, boxShadow: `0 6px 0 ${ombre}` }}>
+            <span className="text-[28px] leading-none">{emoji}</span>
+            <span className="text-[14px] leading-none">{nom}</span>
           </Link>
         ))}
       </div>

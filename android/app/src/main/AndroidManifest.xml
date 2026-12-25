@@ -24,6 +24,19 @@
 
         </activity>
 
+        <!-- Widget « mot du jour » (ADR-030). exported=true : obligatoire pour qu'Android (le lanceur) puisse le mettre à jour. -->
+        <receiver
+            android:name=".MotDuJourWidget"
+            android:exported="true"
+            android:label="@string/widget_titre">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_mot_du_jour_info" />
+        </receiver>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

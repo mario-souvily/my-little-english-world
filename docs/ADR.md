@@ -414,3 +414,18 @@ NE PAS REVENIR SUR CE CHOIX sans validation humaine.
 - **Rejeté** : dessin au trait OpenMoji (licence à citer, style moins chaleureux) ; aplats ; photos de personnes ; photos avec marque visible.
 - **Règles pour les photos à venir** : licence qui autorise la diffusion publique sans redevance ; aucun visage ; aucune marque ou logo ; une ligne dans `CREDITS` ; chaque photo REGARDÉE avant d'être gardée.
 - **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
+
+## ADR-030 — Chasse au trésor, mot du jour, histoires personnalisées, défis, diplômes, mode voiture (25/12/2026, idées 1, 2, 3, 4, 6, 7 retenues par Mario)
+- **Décisions**
+  - **Chasse au trésor du jour** (`metier/chasse.ts`, `Chasse.tsx`, `/chasse/[enfant]/`) : trois missions par jour à faire en vrai dans la maison, tirées des mots appris (sinon des couleurs), validées par un parent ; 1 étoile par mission, 2 de plus pour les trois. Tirage fixé par la date et la clé de l'enfant.
+  - **Mot du jour** (`metier/motDuJour.ts`) : dans l'écran « Today » ET dans un widget Android (`MotDuJourWidget.java`). Même règle des deux côtés : numéro du jour local modulo la longueur de `public/mot-du-jour.json` (écrit par `scripts/mot-du-jour.ts`).
+  - **Histoires personnalisées** (`contenus/histoires-perso.ts`) : 5 histoires originales de 6 pages dont l'enfant et son compagnon sont les héros, dites par la synthèse vocale (seule capable de dire le prénom). Français sans genre.
+  - **Défis de la semaine** (`metier/defis.ts`, `Defis.tsx`) : jouer 4 jours, finir 3 leçons, réussir 15 mots ; calculés sur ce qui est déjà enregistré ; une médaille par semaine réussie (+5 étoiles) ; 1, 2, 3 médailles débloquent trois cadeaux rares de la maison (`RARES`).
+  - **Diplômes** (`Diplome.tsx`) : un par île terminée, au prénom de l'enfant ; bouton « Imprimer » sur PC, capture d'écran sur téléphone.
+  - **Mode voiture** (`Voiture.tsx`) : 8 mots (français, anglais, silence, anglais) puis une chanson enregistrée, en boucle ; un seul gros bouton.
+  - **Compagnons version 2, scènes, taches de peinture** (ADR-029, 3B et 5B) : faits dans le même lot (`Compagnon.tsx`, `Scene.tsx`, `ImageMot.tsx`).
+  - **Icône, écran de démarrage, bannière** : l'appli avait encore l'icône par défaut de Capacitor ; refaits avec la licorne (`scripts/store/icones.py`, `captures.mjs`).
+  - **Photos** : étape 1 prête (`scripts/images/photos/candidats.py`, workflow « Photos candidates ») ; elle attend la clé Pexels de Mario.
+- **Rejeté** : notifications de rappel (demande une permission, pousse à revenir : contraire à l'esprit de l'appli) ; classement ou série de jours à ne pas casser ; impression depuis Android (aucun moyen sans module natif de plus) ; texte dans la bulle des scènes (deux phrases seraient la même image pour un enfant qui ne lit pas).
+- **Vérifié** : `tests/recompenses.test.ts` (26 800 contrôles), `tests/robot-nouveautes.mjs` (96), `tests/robot-public.mjs` (11), construction de l'APK et du `.aab`. **Non vérifié** : le widget sur un vrai téléphone (il compile, mais personne ne l'a vu affiché) ; le mode voiture écran éteint ; la voix.
+- **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**

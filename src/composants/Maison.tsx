@@ -17,7 +17,7 @@ import { lireCompagnon, lireProgres, surChangement, type Progres } from "@/donne
 import { useProfil } from "@/donnees/useFamille";
 import { hexDe, type ChoixCompagnon } from "@/metier/compagnons";
 import { modeConsigne, morceauxConsigne } from "@/metier/consignes";
-import { ACCESSOIRES, MEUBLES, accessoiresPortes, acheterCadeau, ageDe, basculerAccessoire, solde, totalEtoiles, type Cadeau } from "@/metier/recompenses";
+import { ACCESSOIRES, TOUS_LES_MEUBLES, accessible, accessoiresPortes, acheterCadeau, ageDe, basculerAccessoire, solde, totalEtoiles, type Cadeau } from "@/metier/recompenses";
 import { sonBravo, sonEssaieEncore } from "@/metier/sons";
 import { direSuite } from "@/metier/voix";
 
@@ -62,11 +62,12 @@ export function Maison({ enfant }: { enfant: string }) {
     sonEssaieEncore();
     setRefuse(c.id);
     setTimeout(() => setRefuse(null), 450);
+    if ("medailles" in c && c.medailles) return void direSuite([["C'est un cadeau rare. Réussis tes défis de la semaine pour gagner des médailles !", "fr"]]);
     const n = c.prix - reste;
     void direSuite([[`Il te manque ${n} étoile${n > 1 ? "s" : ""}. Joue pour en gagner !`, "fr"]]);
   }
 
-  const liste: Cadeau[] = rayon === "habits" ? ACCESSOIRES : MEUBLES;
+  const liste: Cadeau[] = rayon === "habits" ? ACCESSOIRES : TOUS_LES_MEUBLES; // les cadeaux rares (médailles des défis) sont à la fin
   return (
     <main className="min-h-screen bg-[#FFF6D6] flex flex-col items-center px-4 pt-5 pb-8 gap-4 max-w-[520px] mx-auto w-full">
       <div className="self-stretch flex items-center justify-between">
@@ -98,7 +99,7 @@ export function Maison({ enfant }: { enfant: string }) {
           <ellipse cx="80" cy="106" rx="26" ry="6.5" fill="#C9A7F5" />
           <ellipse cx="80" cy="106" rx="16" ry="4" fill="#F4EEFF" />
         </svg>
-        {MEUBLES.filter((m) => achats.includes(m.id)).map((m) => (
+        {TOUS_LES_MEUBLES.filter((m) => achats.includes(m.id)).map((m) => (
           <button key={m.id} type="button" aria-label={m.fr} onClick={() => direMot(m)} className="absolute leading-none" style={{ left: `${m.x}%`, top: `${m.y}%`, fontSize: `min(${m.taille}vw, ${(m.taille * 520) / 100}px)`, transform: "translate(-50%, -50%)" }}>
             {m.emoji}
           </button>
@@ -131,14 +132,15 @@ export function Maison({ enfant }: { enfant: string }) {
         {liste.map((c) => {
           const achete = achats.includes(c.id);
           const porte = portes.some((a) => a.id === c.id);
-          const payable = reste >= c.prix;
+          const payable = accessible(progres, c);
+          const rare = "medailles" in c && c.medailles ? c.medailles : 0;
           return (
             <button
               key={c.id}
               type="button"
               data-cadeau={c.id}
               data-etat={achete ? (porte ? "porte" : "achete") : payable ? "payable" : "cher"}
-              aria-label={`${c.fr}${achete ? ", déjà à toi" : `, ${c.prix} étoiles`}`}
+              aria-label={`${c.fr}${achete ? ", déjà à toi" : rare ? `, cadeau rare : ${rare} médailles` : `, ${c.prix} étoiles`}`}
               onClick={() => toucher(c)}
               className={`h-[118px] rounded-[24px] flex flex-col items-center justify-center gap-0.5 border-4 active:translate-y-1 ${refuse === c.id ? "animate-[secoue_0.4s]" : ""} ${
                 porte ? "bg-[#DFF5E8] border-feuille" : achete ? "bg-white border-[#CFE3F5]" : payable ? "bg-white border-[#F5C842] shadow-[0_5px_0_#F1DFA0]" : "bg-white/60 border-transparent"
@@ -146,7 +148,7 @@ export function Maison({ enfant }: { enfant: string }) {
             >
               <span className={`text-[40px] leading-none ${!achete && !payable ? "opacity-50" : ""}`}>{c.emoji}</span>
               <span className="text-[13px] font-extrabold text-encre leading-tight text-center px-1">{c.en}</span>
-              <span className="titre text-[16px] leading-none text-[#8A6A00]">{achete ? (porte ? "✓ on" : "✓") : `⭐ ${c.prix}`}</span>
+              <span className="titre text-[16px] leading-none text-[#8A6A00]">{achete ? (porte ? "✓ on" : "✓") : rare ? (payable ? "🎁 free" : `🏅 ${rare}`) : `⭐ ${c.prix}`}</span>
             </button>
           );
         })}

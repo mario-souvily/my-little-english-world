@@ -46,6 +46,8 @@ export interface Meuble {
   x: number;
   y: number;
   taille: number;
+  /** cadeau RARE (ADR-030) : ne s'achète pas ; se débloque avec ce nombre de médailles des défis de la semaine */
+  medailles?: number;
 }
 export const MEUBLES: Meuble[] = [
   { id: "m-ball", emoji: "⚽", en: "a ball", fr: "un ballon", prix: 3, x: 70, y: 90, taille: 9 },
@@ -62,8 +64,21 @@ export const MEUBLES: Meuble[] = [
   { id: "m-bed", emoji: "🛏️", en: "a bed", fr: "un lit", prix: 20, x: 68, y: 66, taille: 26 },
 ];
 
+/** Cadeaux rares : gratuits, débloqués par les médailles des défis de la semaine (defis.ts). */
+export const RARES: Meuble[] = [
+  { id: "r-rainbow", emoji: "🌈", en: "a rainbow", fr: "un arc-en-ciel", prix: 0, x: 34, y: 11, taille: 15, medailles: 1 },
+  { id: "r-kite", emoji: "🪁", en: "a kite", fr: "un cerf-volant", prix: 0, x: 91, y: 40, taille: 12, medailles: 2 },
+  { id: "r-rocket", emoji: "🚀", en: "a rocket", fr: "une fusée", prix: 0, x: 93, y: 93, taille: 11, medailles: 3 },
+];
+export const TOUS_LES_MEUBLES: Meuble[] = [...MEUBLES, ...RARES];
+
 export type Cadeau = Accessoire | Meuble;
-export const CADEAUX: Cadeau[] = [...ACCESSOIRES, ...MEUBLES];
+export const CADEAUX: Cadeau[] = [...ACCESSOIRES, ...TOUS_LES_MEUBLES];
+/** Vrai si le cadeau peut être pris : assez d'étoiles, et assez de médailles pour un cadeau rare. */
+export function accessible(p: Progres, c: Cadeau): boolean {
+  const medailles = "medailles" in c ? (c.medailles ?? 0) : 0;
+  return solde(p) >= c.prix && (p.trophees ?? []).length >= medailles;
+}
 const cadeau = (id: string) => CADEAUX.find((c) => c.id === id);
 
 /** Total d'étoiles gagnées depuis le début (leçons + bonus). */
@@ -115,7 +130,7 @@ export function accessoiresPortes(p: Progres): Accessoire[] {
 export function acheterCadeau(enfant: string, id: string): boolean {
   const p = lireProgres(enfant);
   const c = cadeau(id);
-  if (!c || (p.achats ?? []).includes(id) || solde(p) < c.prix) return false;
+  if (!c || (p.achats ?? []).includes(id) || !accessible(p, c)) return false;
   if ("endroit" in c) {
     const autres = accessoiresPortes(p).filter((a) => a.endroit !== c.endroit).map((a) => a.id);
     enregistrerAchat(enfant, id, [...autres, id]);
@@ -139,13 +154,13 @@ export function basculerAccessoire(enfant: string, id: string): void {
  * puis supprimée, 25/12/2026). Si tu ajoutes un animal ou un accessoire, refais cette planche et regarde-la ENTIÈRE.
  */
 export const REPERES: Record<CleAnimal, Record<Endroit, [number, number, number]>> = {
-  cat: { tete: [50, 27, 30], cou: [50, 93, 22], main: [90, 40, 26] },
-  dog: { tete: [50, 20, 30], cou: [50, 93, 22], main: [92, 30, 26] },
-  rabbit: { tete: [50, 40, 24], cou: [50, 94, 20], main: [90, 46, 26] },
-  unicorn: { tete: [68, 30, 24], cou: [56, 95, 20], main: [92, 46, 26] },
-  wolf: { tete: [50, 28, 28], cou: [50, 95, 20], main: [92, 40, 26] },
-  fish: { tete: [36, 24, 26], cou: [44, 78, 22], main: [60, 14, 24] },
-  bee: { tete: [26, 42, 22], cou: [50, 90, 22], main: [90, 44, 26] },
-  butterfly: { tete: [50, 16, 22], cou: [50, 88, 20], main: [92, 84, 24] },
-  turtle: { tete: [86, 39, 16], cou: [76, 69, 16], main: [14, 22, 26] },
+  cat: { tete: [50, 17, 26], cou: [50, 68, 20], main: [90, 44, 24] },
+  dog: { tete: [50, 13, 26], cou: [50, 68, 20], main: [92, 34, 24] },
+  rabbit: { tete: [50, 29, 20], cou: [50, 72, 18], main: [90, 50, 24] },
+  unicorn: { tete: [64, 23, 20], cou: [50, 70, 18], main: [93, 46, 24] },
+  wolf: { tete: [50, 19, 24], cou: [50, 71, 20], main: [92, 42, 24] },
+  fish: { tete: [42, 25, 24], cou: [44, 80, 18], main: [66, 10, 22] },
+  bee: { tete: [50, 12, 22], cou: [50, 55, 18], main: [90, 54, 24] },
+  butterfly: { tete: [50, 15, 18], cou: [50, 47, 14], main: [90, 86, 18] },
+  turtle: { tete: [82, 30, 18], cou: [74, 64, 14], main: [12, 26, 24] },
 };

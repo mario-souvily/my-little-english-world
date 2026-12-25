@@ -9,6 +9,7 @@
  *     jours joués = l'union ;
  *     récompenses (ADR-027) : étoiles bonus = le maximum (comme les compteurs de mots) ; cadeaux achetés = l'union ;
  *     tenue du compagnon = la plus récente ; journal = par jour, union des mots (un mot réussi d'un côté l'emporte) ;
+ *     chasse au trésor (ADR-030) = celle du jour le plus récent, union des missions si même jour ; médailles = l'union ;
  *     leçons du jour (pause après 3) = le compteur du jour le plus récent, le plus grand si même jour ;
  * - remise à zéro : le côté qui a la remise à zéro la plus récente gagne seul (les progrès de l'autre côté
  *   datent d'avant et ne doivent pas revenir).
@@ -52,11 +53,17 @@ export function fusionnerProgres(a: Progres | null, b: Progres | null): Progres 
   const ja = a.jourLecons;
   const jb = b.jourLecons;
   const jourLecons = !ja ? jb : !jb ? ja : ja.date === jb.date ? { date: ja.date, n: Math.max(ja.n, jb.n) } : ja.date > jb.date ? ja : jb;
+  const ca = a.chasse;
+  const cb = b.chasse;
+  const chasse = !ca ? cb : !cb ? ca : ca.date === cb.date ? { date: ca.date, faits: [...new Set([...ca.faits, ...cb.faits])].slice(0, 3) } : ca.date > cb.date ? ca : cb;
+  const trophees = [...new Set([...(a.trophees ?? []), ...(b.trophees ?? [])])].sort();
   return {
     lecons,
     mots,
     jours,
     oral,
+    ...(chasse ? { chasse } : {}),
+    ...(trophees.length ? { trophees } : {}),
     ...(bonus ? { bonus } : {}),
     ...(achats.length ? { achats } : {}),
     ...(tenue ? { tenue } : {}),

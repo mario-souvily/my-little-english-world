@@ -1,0 +1,35 @@
+# ÉTAPE 1 des vraies photos (ADR-029) : cherche des photos candidates sur Pexels pour les mots concrets et pousse
+# les planches à regarder sur la branche « photos-candidats » (jamais sur main : rien n'entre dans l'appli ici).
+# Se lance À LA MAIN, une fois le secret PEXELS_API_KEY créé par Mario (clé gratuite sur pexels.com/api).
+# Détails : scripts/images/photos/candidats.py.
+name: Photos candidates
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write # pour pousser la branche photos-candidats
+
+jobs:
+  candidats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install pillow
+      - name: Recherche des photos
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: python3 scripts/images/photos/candidats.py photos-candidats
+      - name: Envoi sur la branche photos-candidats
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan photos-candidats
+          git rm -rq --cached .
+          git add -f photos-candidats
+          git commit -qm "Photos candidates (Pexels) du $(date +%F)"
+          git push -f origin photos-candidats
