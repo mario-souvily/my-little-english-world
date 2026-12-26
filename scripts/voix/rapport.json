@@ -1,0 +1,14 @@
+{
+ "ball": {
+  "entendu": "Bull.",
+  "score": 0.75
+ },
+ "owl": {
+  "entendu": "Ow.",
+  "score": 0.8
+ },
+ "tea": {
+  "entendu": "See.",
+  "score": 0.67
+ }
+}

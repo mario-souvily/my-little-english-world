@@ -67,3 +67,28 @@ main { animation: apparait 0.18s ease-out; }
 .mentions { font-size: 16px; line-height: 1.55; -webkit-user-select: text; user-select: text; }
 .mentions h2 { font-family: var(--font-titre), sans-serif; font-size: 20px; line-height: 1.2; margin-top: 6px; }
 .mentions ul { list-style: disc; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; }
+
+/* ---------- Tous les écrans (ADR-037) ----------
+   L'appli est dessinée pour un téléphone de 360 à 430 px de large (colonne de 520 px au plus). Plutôt que de refaire
+   chaque écran pour les tablettes, on AGRANDIT TOUT d'un même facteur quand l'écran est plus grand (zoom), et on
+   réduit un peu sur les très petits téléphones. Les seuils regardent la largeur ET la hauteur, pour qu'un écran
+   reste entier en mode paysage. NE REMPLACE PAS ce zoom par des tailles en dur écran par écran.
+   PIÈGE : zoom agrandit aussi les hauteurs « 100vh » ; les écrans utilisent min-height (pas height) : au pire, un
+   peu de fond en plus à faire défiler, jamais de contenu coupé. */
+@media (max-width: 349px) { html { zoom: 0.88; } }
+@media (min-width: 600px) and (min-height: 800px) { html { zoom: 1.2; } }
+@media (min-width: 740px) and (min-height: 950px) { html { zoom: 1.4; } }
+@media (min-width: 900px) and (min-height: 1150px) { html { zoom: 1.7; } }
+@media (min-width: 1000px) and (min-height: 700px) and (max-height: 949px) { html { zoom: 1.12; } }
+
+/* ---------- Impression des fiches (Fiches.tsx, ADR-035) ---------- */
+@media print {
+  html { zoom: 1 !important; }
+  body { background: #fff !important; }
+  .non-imprime { display: none !important; }
+  main { background: #fff !important; padding: 0 !important; max-width: none !important; min-height: 0 !important; }
+  .feuille { break-after: page; border-radius: 0 !important; padding: 0 !important; }
+  .feuille:last-child { break-after: auto; }
+  .carte { break-inside: avoid; }
+  @page { margin: 12mm; }
+}

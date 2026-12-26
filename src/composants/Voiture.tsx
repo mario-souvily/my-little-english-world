@@ -11,6 +11,7 @@
  * TECHNIQUE : même principe que LecteurSynthese — un numéro de « tour » ; toute lecture plus ancienne s'arrête
  * d'elle-même quand on met en pause, qu'on passe au suivant ou qu'on quitte l'écran.
  */
+import { langueFamille } from "@/metier/langue";
 import { useEffect, useRef, useState } from "react";
 import { BoutonRetour } from "@/composants/BoutonRetour";
 import { EnfantInconnu } from "@/composants/EnfantInconnu";
@@ -72,7 +73,7 @@ export function Voiture({ enfant }: { enfant: string }) {
         const m = mots.current[(etape - Math.floor(etape / (MOTS_PAR_SERIE + 1))) % mots.current.length];
         const fr = m.fr.replace(/\s*\(.*\)/, "");
         setAffiche({ titre: m.en, sous: fr });
-        await direSuite([[fr, "fr"], [m.en, "en"]]);
+        await direSuite([langueFamille() === "es" && m.es ? [m.es.replace(/\s*\(.*\)/, ""), "es"] : [fr, "fr"], [m.en, "en"]]);
         if (!encore()) return;
         await attendre(1800); // le temps de répéter
         if (!encore()) return;

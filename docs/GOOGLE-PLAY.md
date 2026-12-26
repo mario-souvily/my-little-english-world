@@ -57,3 +57,12 @@ Règles « Familles » respectées : contenu adapté aux enfants, pas de publici
 - *Pierre Lapin* et *Benjamin Lapin* : RETIRÉS (décisions de Mario, 26/12/2026).
 - Chansons de Noël aux paroles chrétiennes : GARDÉES (décision de Mario, 26/12/2026).
 - Le nom « My Little English World » : vérifie sur Google Play et à l'INPI qu'aucune appli ou marque ne le porte déjà.
+
+
+## Mise à jour du 26/12/2026 (ADR-031 à ADR-037) : ce qui change pour la fiche Google Play
+
+- **Permission micro** (`RECORD_AUDIO`) : nouvelle. Dans la console, rubrique « Sécurité des données » : *Audio → Enregistrements vocaux* : **non collecté, non partagé** (traité sur l'appareil, de façon éphémère, pour que l'enfant s'écoute). La politique de confidentialité (`store/politique-de-confidentialite.html`, datée du 26/12/2026) le dit ; remets-la en ligne.
+- **Contenus** : les contes de 1900 sont retirés ; 15 histoires écrites pour l'appli ; voix anglaise de synthèse embarquée (Piper, voix ARU, CC BY 4.0 : créditée dans l'appli, rien à déclarer de plus).
+- **Textes de la fiche** (`store/fiche-google-play.md`) : mis à jour (4 niveaux, 396 mots et phrases, 10 jeux, 15 histoires, espagnol).
+- **Captures d'écran** (`store/captures/`) : elles datent du 25/12 et ne montrent pas les nouveautés ; relance `scripts/store/captures.mjs` avant d'envoyer la fiche.
+- **Public visé** : l'appli couvre maintenant 3 à 8 ans (lire et écrire) : coche les tranches « 5 ans et moins » et « 6-8 ans ».

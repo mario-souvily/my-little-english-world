@@ -176,3 +176,36 @@
 - Les cadeaux rares (`RARES`) ont un prix de 0 et un nombre de médailles : `accessible()` contrôle les deux ; ne les mets pas dans `MEUBLES`.
 - Icône et écran de démarrage : refaits par `scripts/store/icones.py` ; ne remets pas les fichiers de Capacitor (`npx cap add` les écraserait).
 - `Compagnon.tsx` version 2 : toute modification d'un dessin oblige à revoir `REPERES` (accessoires) sur une planche complète.
+
+## Voix enregistrées (ADR-031)
+- **La clé d'un enregistrement est le texte anglais EXACT** (majuscules, ponctuation). Si tu changes un texte anglais (mot, consigne, dialogue, histoire), relance `npx tsx scripts/voix/textes.ts > /tmp/textes-voix.json` puis `python3 scripts/voix/generer_voix.py <dossier du modèle> /tmp/textes-voix.json` ; sinon ce texte retombe en silence sur la synthèse du téléphone. `tests/parcours.test.ts` le signale.
+- **Ne colle jamais deux textes enregistrés** en un seul appel à la voix : `direSuite` ne regroupe que les morceaux SANS enregistrement.
+- **Un mot isolé « non reconnu » par le contrôle n'est pas forcément faux** (une demi-seconde de son est dure à reconnaître). Écoute les fichiers de `scripts/voix/rapport.json` avant de les juger.
+- **Voix de Max** : clé « m|texte ». Un même texte peut exister dans les deux voix.
+- **Ne remplace pas la voix par un service en ligne** sans lire ses conditions : redistribuer des sons dans une appli publique n'est pas toujours permis.
+- **Le prénom de l'enfant ne peut pas être enregistré** : toute phrase qui le contient est dite par la synthèse. N'en mets pas dans les dialogues ni dans les histoires simples.
+
+## Parcours et niveaux (ADR-032)
+- **Ne change pas les identifiants** des leçons (`<île>-<n°>`) ni des activités (`dialogue-<id>`, `tracer-1`…) : les étoiles enregistrées y sont attachées.
+- **Ajouter un mot au milieu d'une île redécoupe ses leçons** : ajoute en fin d'île.
+- **`LECONS`, `ILES`, `TOUS_LES_MOTS` (vocabulaire.ts) ne contiennent que les leçons de MOTS** (niveaux 1 et 2, saisons). Les niveaux 3 et 4 sont dans `parcours.ts` (`ACTIVITES`). Pour tout le parcours, utilise `GROUPES`.
+- **Une leçon réussie doit rester ouverte** même si la précédente ne l'est pas (l'ordre des îles a changé) : ne retire pas ce test de `estOuverte`.
+- **Images des mots nouveaux** : champ `image` du JSON (emoji, `ON:`/`UNDER:`/`IN:`, `FORME:`, `JOUR:`, `LETTRE:`), puis `lister-emojis.ts` et `generer_images.py` (incrémental). Un emoji du téléphone à l'écran = image oubliée ; le test le refuse.
+- **`rsvg-convert` échoue sur quelques dessins « Color »** (parapluie : « NoMemory ») : le script prend alors la version « Flat ».
+
+## Activités des niveaux 3 et 4 (ADR-033)
+- **Tracer** : le modèle gris et le masque sont dessinés par la MÊME fonction, dans deux toiles superposées. Ne remplace pas le modèle par du texte HTML : il ne serait plus aligné avec le masque.
+- **Tracer** : `touch-action: none` sur la toile, sinon la page défile sous le doigt.
+- **Micro** : libère toujours le micro (`piste.stop()`), sinon le témoin d'Android reste allumé. Ne garde jamais l'enregistrement (ni fichier, ni stockage) : c'est écrit dans la politique de confidentialité.
+- **Dialogues** : la première réponse de `choix` est la bonne ; deux réponses d'une même question n'ont jamais la même image.
+- **« Lire »** : aucun son avant la réponse, sinon l'enfant écoute au lieu de lire.
+
+## Langue de la famille (ADR-035)
+- **`langueFamille()` vaut « fr » pendant l'export statique** : ne l'appelle que dans un effet, un gestionnaire, ou via `useLangue()`.
+- **Tout nouveau texte dit ou montré à l'enfant doit exister en français et en espagnol** (`t(fr, es)`, champ `es` des contenus, `CONSIGNES`).
+
+## Tablettes (ADR-037)
+- **Le `zoom` de `globals.css` agrandit tout** : ne fixe pas de taille en pixels « pour tablette » dans un écran.
+- **Impression** : `@media print` remet le zoom à 1 et cache `.non-imprime`. Dans l'appli Android, `window.print()` ne fait rien : passe par `imprimer.ts`.
+- **Plugin d'impression** : `registerPlugin(ImprimerPlugin.class)` doit rester AVANT `super.onCreate` dans `MainActivity`.
+- **Écran affiché dès l'ouverture de la page** (leçon, fiches, tutoriel) : n'appelle PAS `langueFamille()` ni `sousTitre(cle, mode)` sans langue pendant le rendu ; utilise `useLangue()` et passe la langue. Sinon, en espagnol, React signale l'erreur n° 418 (texte différent de la page exportée). Le robot le vérifie.

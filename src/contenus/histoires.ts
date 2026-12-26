@@ -14,6 +14,7 @@
  */
 import { CONTES_AUDIO } from "@/contenus/contes-audio";
 import { HISTOIRES_PERSO } from "@/contenus/histoires-perso";
+import { HISTOIRES_SIMPLES } from "@/contenus/histoires-simples";
 import type { Langue } from "@/metier/voix";
 
 export interface PageHistoire {
@@ -26,6 +27,8 @@ export interface PageHistoire {
   debut?: number;
   anglais?: string;
   francais?: string;
+  /** traduction espagnole de la page (histoires-simples.ts) : dite et affichée à la place du français (ADR-035) */
+  espagnol?: string;
 }
 /** Enregistrement humain (LibriVox, domaine public) lu à la place de la synthèse vocale : voir contes-audio.ts. */
 export interface AudioHistoire {
@@ -38,6 +41,7 @@ export interface Histoire {
   sorte: "histoire" | "comptine";
   titreEn: string;
   titreFr: string;
+  titreEs?: string;
   emoji: string;
   pages: PageHistoire[];
   audio?: AudioHistoire;
@@ -45,6 +49,7 @@ export interface Histoire {
   perso?: boolean;
 }
 
-export const HISTOIRES: Histoire[] = [...CONTES_AUDIO, ...HISTOIRES_PERSO];
+/** Les histoires d'aujourd'hui (écrites pour l'appli, voix enregistrée), les chansons (LibriVox), puis les histoires personnalisées. */
+export const HISTOIRES: Histoire[] = [...HISTOIRES_SIMPLES, ...CONTES_AUDIO, ...HISTOIRES_PERSO];
 
 export const histoireDe = (id: string) => HISTOIRES.find((h) => h.id === id);

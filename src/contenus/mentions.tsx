@@ -31,7 +31,7 @@ export function TextePolitique() {
       <ul>
         <li>pas de publicité, pas d’achat dans l’appli ;</li>
         <li>pas de mesure d’audience, pas de traceur, pas d’identifiant publicitaire ;</li>
-        <li>pas d’accès au micro, à la position, aux contacts ; l’appareil photo et la galerie ne servent que si vous choisissez vous-même une photo pour un « mot de la famille » ;</li>
+        <li>pas d’accès à la position ni aux contacts ; le micro ne sert que si l’enfant touche le bouton « micro » pour s’enregistrer et s’écouter : l’enregistrement reste dans la mémoire de l’appli le temps de l’écoute, il n’est ni conservé ni envoyé ; l’appareil photo et la galerie ne servent que si vous choisissez vous-même une photo pour un « mot de la famille » ;</li>
         <li>pas de lien vers l’extérieur dans l’espace des enfants ; l’espace parent est protégé par une question.</li>
       </ul>
       <h2>Autorisation « Internet »</h2>
@@ -64,7 +64,8 @@ export function TextePolitique() {
 
 /** Œuvres et outils utilisés, avec leur licence. Ajoute une ligne à chaque nouvelle source (images, sons, polices). */
 export const CREDITS: { quoi: string; source: string; licence: string }[] = [
-  { quoi: "Histoires lues à voix haute", source: "LibriVox, lecteurs bénévoles : contes de Beatrix Potter (« Peter Rabbit and Other Tales »)", licence: "Domaine public" },
+  { quoi: "Voix anglaise des mots, des phrases, des dialogues et des histoires", source: "Voix de synthèse Piper « en_GB-aru-medium » (projet Rhasspy / Open Home Foundation), entraînée sur le corpus de parole ARU de l’université de Liverpool (Acoustics Research Unit)", licence: "Logiciel : licence MIT · voix : Creative Commons Attribution 4.0 (CC BY 4.0)" },
+  { quoi: "Histoires, dialogues et consignes", source: `${EDITEUR}, écrits pour cette appli`, licence: "Tous droits réservés" },
   { quoi: "Comptines et chansons", source: "LibriVox : « The Baby’s Songbook » (Carol Stripling), « The Baby’s Opera » (Jenn Broda), « Christmas Carol Collection » 2009 et 2010", licence: "Domaine public" },
   { quoi: "Images dessinées des mots", source: "Fluent Emoji, Microsoft", licence: "Licence MIT" },
   { quoi: "Polices d’écriture", source: "Baloo 2 (Ek Type) et Nunito (Vernon Adams et contributeurs)", licence: "SIL Open Font License 1.1" },

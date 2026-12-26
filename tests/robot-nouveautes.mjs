@@ -6,6 +6,7 @@
  * (ajout avec photo, jeu), bilan du parent, jeu à deux, profil sans progrès, et qu'aucune erreur JavaScript n'apparaît.
  * La voix est remplacée par un faux qui note les phrases (pas de son dans le robot).
  */
+import { FAUSSE_VOIX, VOIX } from "./outils-robot.mjs";
 const { chromium } = await import(process.env.PLAYWRIGHT ?? "playwright-core");
 const BASE = process.env.BASE ?? "http://localhost:4173";
 const CAPTURES = process.env.CAPTURES;
@@ -19,10 +20,9 @@ async function ouvrir(graine) {
   const p = await ctx.newPage();
   p.on("pageerror", (e) => erreurs.push(`${p.url()} : ${e.message}`));
   p.on("console", (m) => { if (m.type() === "error" && !/favicon|404/.test(m.text())) erreurs.push(`${p.url()} console : ${m.text()}`); });
+  await p.addInitScript(FAUSSE_VOIX, VOIX);
   await p.addInitScript((g) => {
-    window.__dit = [];
-    window.speechSynthesis.speak = (u) => { window.__dit.push(u.text); setTimeout(() => u.onend?.(), 30); };
-    window.speechSynthesis.cancel = () => {};
+    if (!localStorage.getItem("mlew.reglages")) localStorage.setItem("mlew.reglages", JSON.stringify({ tutorielVu: true })); // le tutoriel a son propre test (robot-parcours)
     if (g && !localStorage.getItem("mlew.graine")) { localStorage.setItem("mlew.graine", "1"); for (const [k, v] of Object.entries(g)) localStorage.setItem(k, JSON.stringify(v)); }
   }, graine);
   return p;
@@ -181,8 +181,9 @@ await p.waitForSelector("[data-total]");
 ok((await p.getAttribute("[data-total]", "data-total")) === String(await p.locator("[data-autocollant]").count()), "autant d'autocollants que de mots appris");
 ok((await p.locator("[data-autocollant]").count()) === 36, `36 autocollants (${await p.locator("[data-autocollant]").count()})`);
 ok((await p.locator('[data-autocollant="red"] [aria-label="brillant"]').count()) === 1, "red est brillant");
+await p.waitForTimeout(900); // la consigne de l'écran est dite à l'arrivée : on attend qu'elle soit passée
 await p.evaluate(() => (window.__dit = []));
-await p.locator('[data-autocollant="red"]').click(); await p.waitForTimeout(300);
+await p.locator('[data-autocollant="red"]').click(); await p.waitForTimeout(700);
 ok(await p.evaluate(() => window.__dit.join("|").includes("red")), "l'autocollant dit son mot");
 await photo(p, "album");
 

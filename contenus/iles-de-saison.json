@@ -1,0 +1,244 @@
+{
+ "version": 1,
+ "note": "Îles de saison (bonus) : toujours ouvertes, hors du parcours ; `mois` = mois où l'île est mise en avant sur la carte (1 = janvier).",
+ "categories": [
+  {
+   "cle": "halloween",
+   "titre": "Halloween",
+   "titre_es": "Halloween",
+   "mots": [
+    {
+     "en": "ghost",
+     "fr": "fantôme",
+     "es": "fantasma",
+     "image": "👻"
+    },
+    {
+     "en": "bat",
+     "fr": "chauve-souris",
+     "es": "murciélago",
+     "image": "🦇"
+    },
+    {
+     "en": "witch",
+     "fr": "sorcière",
+     "es": "bruja",
+     "image": "🧙‍♀️"
+    },
+    {
+     "en": "owl",
+     "fr": "hibou",
+     "es": "búho",
+     "image": "🦉"
+    },
+    {
+     "en": "spider web",
+     "fr": "toile d'araignée",
+     "es": "telaraña",
+     "image": "🕸️"
+    },
+    {
+     "en": "candle",
+     "fr": "bougie",
+     "es": "vela",
+     "image": "🕯️"
+    },
+    {
+     "en": "broom",
+     "fr": "balai",
+     "es": "escoba",
+     "image": "🧹"
+    },
+    {
+     "en": "mask",
+     "fr": "masque",
+     "es": "máscara",
+     "image": "🎭"
+    }
+   ],
+   "titre_en": "Halloween",
+   "couleur": "#F57C00",
+   "emoji": "🎃",
+   "mois": [
+    10
+   ],
+   "ordre": 1
+  },
+  {
+   "cle": "noel",
+   "titre": "Noël",
+   "titre_es": "Navidad",
+   "mots": [
+    {
+     "en": "Christmas tree",
+     "fr": "sapin de Noël",
+     "es": "árbol de Navidad",
+     "image": "🎄"
+    },
+    {
+     "en": "present",
+     "fr": "cadeau",
+     "es": "regalo",
+     "image": "🎁"
+    },
+    {
+     "en": "Father Christmas",
+     "fr": "père Noël",
+     "es": "Papá Noel",
+     "image": "🎅"
+    },
+    {
+     "en": "snowman",
+     "fr": "bonhomme de neige",
+     "es": "muñeco de nieve",
+     "image": "⛄"
+    },
+    {
+     "en": "reindeer",
+     "fr": "renne",
+     "es": "reno",
+     "image": "🦌"
+    },
+    {
+     "en": "bell",
+     "fr": "cloche",
+     "es": "campana",
+     "image": "🔔"
+    },
+    {
+     "en": "sleigh",
+     "fr": "traîneau",
+     "es": "trineo",
+     "image": "🛷"
+    },
+    {
+     "en": "elf",
+     "fr": "lutin",
+     "es": "duende",
+     "image": "🧝"
+    }
+   ],
+   "titre_en": "Christmas",
+   "couleur": "#C62828",
+   "emoji": "🎄",
+   "mois": [
+    12
+   ],
+   "ordre": 2
+  },
+  {
+   "cle": "paques",
+   "titre": "Pâques et le printemps",
+   "titre_es": "Pascua y la primavera",
+   "mots": [
+    {
+     "en": "bunny",
+     "fr": "petit lapin",
+     "es": "conejito",
+     "image": "🐰"
+    },
+    {
+     "en": "chick",
+     "fr": "poussin",
+     "es": "pollito",
+     "image": "🐥"
+    },
+    {
+     "en": "basket",
+     "fr": "panier",
+     "es": "cesta",
+     "image": "🧺"
+    },
+    {
+     "en": "flower",
+     "fr": "fleur",
+     "es": "flor",
+     "image": "🌷"
+    },
+    {
+     "en": "nest",
+     "fr": "nid",
+     "es": "nido",
+     "image": "🪺"
+    },
+    {
+     "en": "garden",
+     "fr": "jardin",
+     "es": "jardín",
+     "image": "🏡"
+    },
+    {
+     "en": "spring",
+     "fr": "printemps",
+     "es": "primavera",
+     "image": "🌱"
+    }
+   ],
+   "titre_en": "Easter and spring",
+   "couleur": "#7CB342",
+   "emoji": "🐣",
+   "mois": [
+    3,
+    4
+   ],
+   "ordre": 3
+  },
+  {
+   "cle": "plage",
+   "titre": "L'été à la plage",
+   "titre_es": "El verano en la playa",
+   "mots": [
+    {
+     "en": "beach",
+     "fr": "plage",
+     "es": "playa",
+     "image": "🏖️"
+    },
+    {
+     "en": "sea",
+     "fr": "mer",
+     "es": "mar",
+     "image": "🌊"
+    },
+    {
+     "en": "shell",
+     "fr": "coquillage",
+     "es": "concha",
+     "image": "🐚"
+    },
+    {
+     "en": "bucket",
+     "fr": "seau",
+     "es": "cubo",
+     "image": "🪣"
+    },
+    {
+     "en": "sunglasses",
+     "fr": "lunettes de soleil",
+     "es": "gafas de sol",
+     "image": "🕶️"
+    },
+    {
+     "en": "swimsuit",
+     "fr": "maillot de bain",
+     "es": "bañador",
+     "image": "🩱"
+    },
+    {
+     "en": "sun cream",
+     "fr": "crème solaire",
+     "es": "crema solar",
+     "image": "🧴"
+    }
+   ],
+   "titre_en": "Summer at the beach",
+   "couleur": "#00ACC1",
+   "emoji": "🏖️",
+   "mois": [
+    7,
+    8
+   ],
+   "ordre": 4
+  }
+ ]
+}

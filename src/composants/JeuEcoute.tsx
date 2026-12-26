@@ -13,10 +13,10 @@ import { ImageMot } from "@/composants/ImageMot";
 import type { Mot } from "@/contenus/vocabulaire";
 import { questionPour, type Question } from "@/metier/jeu";
 import { sonBravo, sonEssaieEncore } from "@/metier/sons";
-import { morceauxConsigne, type ModeConsigne } from "@/metier/consignes";
-import { dire, direSuite } from "@/metier/voix";
+import { morceauxConsigne, sousTitre, type ModeConsigne } from "@/metier/consignes";
+import { dire, direSuite, type Langue } from "@/metier/voix";
 
-export function JeuEcoute({ questions, onFin, onRetour, ileCle, mode = "fr", annonce, sansRattrapage = false }: { questions: Question[]; onRetour?: () => void; /** dit à la place de la consigne avant le premier mot (jeu à deux : « À toi, … ! ») */ annonce?: [string, "fr" | "en"][]; /** ne repose pas un mot raté en fin de partie (jeu à deux, mots de la famille) */ sansRattrapage?: boolean; ileCle: string | null; mode?: ModeConsigne; onFin: (r: { resultats: { mot: string; ok: boolean }[]; erreurs: number }) => void }) {
+export function JeuEcoute({ questions, onFin, onRetour, ileCle, mode = "fr", annonce, sansRattrapage = false }: { questions: Question[]; onRetour?: () => void; /** dit à la place de la consigne avant le premier mot (jeu à deux : « À toi, … ! ») */ annonce?: [string, Langue][]; /** ne repose pas un mot raté en fin de partie (jeu à deux, mots de la famille) */ sansRattrapage?: boolean; ileCle: string | null; mode?: ModeConsigne; onFin: (r: { resultats: { mot: string; ok: boolean }[]; erreurs: number }) => void }) {
   const [file, setFile] = useState<Question[]>(questions);
   const [index, setIndex] = useState(0);
   const [rates, setRates] = useState<string[]>([]); // cartes déjà touchées à tort pour cette question
@@ -80,7 +80,7 @@ export function JeuEcoute({ questions, onFin, onRetour, ileCle, mode = "fr", ann
         <h1 className="titre text-[32px] leading-none text-encre">Find the…</h1>
         <BoutonSon taille={64} onClick={() => dire(q.mot.en)} etiquette="Réécouter le mot" />
       </div>
-      {mode !== "en" && <p className="text-[16px] font-bold text-[#3D5A78] -mt-3">Écoute le mot, et touche le bon dessin.</p>}
+      {mode !== "en" && <p className="text-[16px] font-bold text-[#3D5A78] -mt-3">{sousTitre("jeu", mode)}</p>}
       <div className={`grid ${colonnes} gap-4 w-full`}>
         {q.choix.map((m) => {
           const bon = gagne === m.en;

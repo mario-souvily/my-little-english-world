@@ -1,0 +1,60 @@
+// textes.ts — Liste TOUS les textes anglais que l'appli dit, pour les enregistrer (scripts/voix/generer_voix.py).
+//   npx tsx scripts/voix/textes.ts > /tmp/textes-voix.json
+// Sortie : [{ texte, voix: "f" | "m", sorte: "mot" | "phrase" | "histoire" }] ; « m » = voix de Max (dialogues).
+// SOURCES : le vocabulaire (niveaux 1 et 2, saisons), les titres, les consignes, les dialogues, les lettres et
+// chiffres, les histoires, les jeux (Simon, coloriage), et les phrases écrites en dur dans les composants.
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { DIALOGUES } from "../../src/contenus/dialogues";
+import { HISTOIRES_SIMPLES } from "../../src/contenus/histoires-simples";
+import { COLORIAGES, ORDRES, PHRASES_APPLI, consigneZone, simonDit } from "../../src/contenus/jeux-plus";
+import { GROUPES, NIVEAUX } from "../../src/contenus/parcours";
+import { ILES } from "../../src/contenus/vocabulaire";
+import { CONSIGNES } from "../../src/metier/consignes";
+
+export type Entree = { texte: string; voix: "f" | "m"; sorte: "mot" | "phrase" | "histoire" };
+/** La liste complète (aussi utilisée par tests/recompenses.test.ts pour vérifier que rien ne manque). */
+export function textesAEnregistrer(): Entree[] {
+const vus = new Set<string>();
+const liste: Entree[] = [];
+function ajouter(texte: string, voix: "f" | "m" = "f", sorte?: Entree["sorte"]) {
+  const t = texte.trim();
+  if (!t || /[{}$]/.test(t) || vus.has(`${voix}|${t}`)) return;
+  vus.add(`${voix}|${t}`);
+  liste.push({ texte: t, voix, sorte: sorte ?? (t.split(/\s+/).length <= 2 ? "mot" : "phrase") });
+}
+for (const ile of ILES) for (const l of ile.lecons) for (const m of l.mots) ajouter(m.en);
+for (const g of GROUPES) ajouter(g.titreEn);
+for (const n of NIVEAUX) ajouter(n.titreEn);
+for (const c of Object.values(CONSIGNES)) ajouter(c.en);
+for (const d of DIALOGUES) {
+  ajouter(d.titreEn);
+  for (const r of d.repliques) ajouter(r.en, r.qui === "max" ? "m" : "f");
+  for (const q of d.questions) {
+    ajouter(q.en, "m");
+    for (const c of q.choix) ajouter(c.en);
+  }
+}
+for (const l of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") ajouter(l, "f", "mot");
+for (const h of HISTOIRES_SIMPLES) {
+  ajouter(h.titreEn);
+  for (const p of h.pages) {
+    for (const [t, langue] of p.morceaux) if (langue === "en") ajouter(t, "f", "histoire");
+    if (p.dire) ajouter(p.dire);
+  }
+}
+for (const o of ORDRES) { ajouter(o.en); ajouter(simonDit(o)); }
+for (const c of COLORIAGES) { ajouter(c.titreEn); for (const z of c.zones) ajouter(consigneZone(z)); }
+for (const p of PHRASES_APPLI) ajouter(p);
+// Phrases écrites en dur dans les composants : ["…", "en"], dire("…"), voixEn: "…", titre anglais des jeux.
+const fichiers = (rep: string): string[] => readdirSync(rep).flatMap((f) => { const c = join(rep, f); return statSync(c).isDirectory() ? fichiers(c) : /\.tsx?$/.test(f) ? [c] : []; });
+for (const f of fichiers(join(__dirname, "../../src"))) {
+  const s = readFileSync(f, "utf8");
+  for (const m of s.matchAll(/\["([^"\n]+)", "en"(?:, "m")?\]/g)) ajouter(m[1]);
+  for (const m of s.matchAll(/\bdire\("([^"\n]+)"\)/g)) ajouter(m[1]);
+  for (const m of s.matchAll(/voixEn: "([^"\n]+)"/g)) ajouter(m[1]);
+}
+return liste;
+}
+// Lancé directement (npx tsx scripts/voix/textes.ts) : écrit la liste en JSON.
+if (require.main === module) console.log(JSON.stringify(textesAEnregistrer()));

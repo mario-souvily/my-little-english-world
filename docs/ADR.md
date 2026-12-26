@@ -431,3 +431,69 @@ NE PAS REVENIR SUR CE CHOIX sans validation humaine.
 - **Rejeté** : notifications de rappel (demande une permission, pousse à revenir : contraire à l'esprit de l'appli) ; classement ou série de jours à ne pas casser ; impression depuis Android (aucun moyen sans module natif de plus) ; texte dans la bulle des scènes (deux phrases seraient la même image pour un enfant qui ne lit pas).
 - **Vérifié** : `tests/recompenses.test.ts` (26 800 contrôles), `tests/robot-nouveautes.mjs` (96), `tests/robot-public.mjs` (11), construction de l'APK et du `.aab`. **Non vérifié** : le widget sur un vrai téléphone (il compile, mais personne ne l'a vu affiché) ; le mode voiture écran éteint ; la voix.
 - **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
+
+## ADR-031 — Une vraie voix anglaise, enregistrée dans l'appli (26/12/2026, demande de Mario : « je n'ai pas envie d'enregistrer moi-même mes mots »)
+
+- **Décision** : tous les textes ANGLAIS que l'appli dit (mots, phrases, consignes, dialogues, histoires, jeux : 842 textes) sont des **fichiers son fabriqués d'avance** et embarqués (`public/voix/*.mp3`, table `src/contenus/voix-enregistrees.json`). `src/metier/voix.ts` joue le fichier ; la synthèse du téléphone ne sert plus que de **secours** (prénom de l'enfant, mots de la famille, histoires personnalisées, texte modifié sans refaire les voix) et pour la **langue de la famille** (français, espagnol).
+- **Voix choisie** : Piper (logiciel libre, MIT), modèle `en_GB-aru-medium` (anglais britannique, 12 locuteurs, corpus ARU de l'université de Liverpool, **CC BY 4.0** : crédit obligatoire, fait dans la page Crédits). Voix principale : locutrice n° 6 ; Max, dans les dialogues : locuteur n° 3.
+- **Contrôle** : « générer puis vérifier ». Chaque fichier est réécouté par un logiciel de reconnaissance vocale (Whisper) ; s'il n'entend pas le bon texte, on refait une prise (5 au plus), puis on essaie les autres voix du même modèle. Les textes jamais reconnus sont gardés (meilleure prise) et listés dans `scripts/voix/rapport.json` ; ceux dits par une voix de secours dans `scripts/voix/autres-voix.json`. `tests/parcours.test.ts` échoue si un texte n'a pas son fichier.
+- **Alternatives écartées** (essais du 26/12/2026 sur 30 mots isolés, voir l'en-tête de `scripts/voix/generer_voix.py`) :
+  - *API de synthèse « gratuites » en ligne* (voix du navigateur Edge, Google Traduction) : ce ne sont pas des API ouvertes ; leurs conditions n'autorisent pas à redistribuer les sons dans une appli publiée sur Google Play. Les offres gratuites officielles (Google Cloud, Azure, ElevenLabs) demandent un compte et une clé que seul Mario peut créer, et leurs conditions de redistribution varient.
+  - *Kokoro* (Apache 2.0) : excellente sur les phrases, mais bruits parasites au début des mots courts (18/30 reconnus).
+  - *Piper cori, ljspeech, vctk* : 18 à 21 sur 30. *Piper alba* : 28/30 mais accent écossais. *Piper kristin* : 27/30 mais américaine (le vocabulaire de l'appli est britannique : mummy, biscuit, trousers).
+  - *Enregistrements humains libres* (Wiktionnaire, Lingua Libre) : un locuteur différent par mot, pas de phrases, sites inaccessibles depuis l'atelier.
+- **Limites dites à Mario** : c'est une voix de synthèse (naturelle, mais pas une comédienne) ; personne ne l'a écoutée à l'oreille avant lui ; quelques mots sont dits par une voix voisine ; l'accent est celui du nord de l'Angleterre.
+- **Poids** : environ 10 Mo de sons (les 9 contes de 1900 retirés en pesaient à peu près autant).
+- **NE PAS REVENIR SUR CE CHOIX sans validation humaine.** Ne change ni de moteur ni de locuteur sans refaire les essais.
+
+## ADR-032 — Le parcours remis dans l'ordre de l'apprentissage, en quatre niveaux (26/12/2026, demande de Mario : « tu as retourné l'application dans le mauvais sens »)
+
+- **Décision** : quatre niveaux qui se suivent (`src/contenus/parcours.ts`) : 1. « My first words » (un mot, une image) ; 2. « My little sentences » ; 3. « Let's talk! » (dialogues) ; 4. « Read and write » (6-8 ans) ; plus des **îles de saison** toujours ouvertes (Halloween, Noël, Pâques, plage), mises en avant pendant leurs mois.
+- **Niveau 1, nouvel ordre** : saluer, couleurs, chiffres, **formes**, **alphabet**, famille, animaux, corps, **jours de la semaine**, fruits… puis **école**, **métiers**, **nombres de 11 à 20**. Six îles ajoutées (71 mots). L'alphabet s'apprend comme dans les abécédaires anglais : « A is for apple ».
+- **Niveau 2** : 62 groupes de mots et phrases en 8 îles (a red apple, three cats, big/small, I like…, I can…, I'm…, I see…, Where is it?), avec des images composées par `scripts/images/generer_images.py` (côte à côte, en grille pour compter, « sur / sous / dans »).
+- **Ouverture** : dans un niveau, une leçon s'ouvre quand la précédente a une étoile ; un niveau s'ouvre quand la **moitié** du précédent est faite ; le niveau 4 quand l'île ABC est finie ; **le parent peut tout ouvrir** (case « Ouvrir tous les niveaux » de la fiche de l'enfant). Une leçon déjà réussie reste toujours ouverte.
+- **Conséquence pour Alessia et Eléanor** : leurs étoiles sont gardées (les identifiants des leçons n'ont pas changé) ; la carte les envoie d'abord vers les îles nouvelles du début (formes, alphabet, jours).
+- **« Les sons »** : ils sont travaillés DANS les mots (île « ABC », puis « First sounds » : quelle est la première lettre ?). Écarté : faire dire les sons isolés (« b », « s ») par la voix enregistrée ; une voix de synthèse les déforme et on ne peut pas le contrôler à l'oreille.
+- **Alternatives écartées** : tout ouvrir d'emblée (un enfant de 4 ans se perd) ; un seul fil de 158 étapes (un enfant de 7 ans attendrait des mois avant d'écrire) ; refaire les identifiants des leçons (les progrès enregistrés seraient perdus).
+- **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
+
+## ADR-033 — Parler, lire, écrire : dialogues, micro, niveau 4 (26/12/2026)
+
+- **Dialogues** (`src/contenus/dialogues.ts`, `ActiviteDialogue.tsx`) : 14 dialogues entre Lily la chatte et Max le chien (personnages inventés), deux voix, puis « À toi » : l'enfant touche une réponse pour l'écouter, puis valide. Questions personnelles (« Do you like chocolate? ») : toutes les réponses sont justes.
+- **« Je m'enregistre et je m'écoute »** (`Enregistreur.tsx`) : micro dans chaque leçon et chaque dialogue ; l'enfant entend le modèle puis sa voix. L'enregistrement reste en mémoire, 4 secondes au plus, jamais conservé ni envoyé ; aucune note, aucune reconnaissance vocale. Permission Android `RECORD_AUDIO` ajoutée ; politique de confidentialité mise à jour (26/12/2026).
+- **Niveau 4** (`ActivitesLecture.tsx`, `ActiviteTracer.tsx`) : premiers sons (première lettre d'un mot entendu), tracer les lettres et les chiffres au doigt, épeler (lettres dans l'ordre), lire (mot écrit → dessin, sans le son), construire une phrase (mots dans l'ordre).
+- **Tracé** : vérifié par recouvrement de la forme de la lettre (62 % couverts, 45 % au plus hors de la lettre ; seuils assouplis après deux effacements). **Limite connue** : ni le sens ni l'ordre des traits ne sont vérifiés (pas de données de tracé) ; le parent montre le geste. Lettres d'imprimerie, pas l'écriture cursive de l'école française.
+- **Écarté** : la reconnaissance vocale pour noter la prononciation (peu fiable avec des voix d'enfants, et elle enverrait la voix de l'enfant à un service) ; l'écriture au clavier (pas adaptée à 6 ans).
+- **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
+
+## ADR-034 — Simon says, bingo, puzzle, coloriage, karaoké (26/12/2026, « la totalité »)
+
+- **Décision** : quatre jeux ajoutés au menu (`JeuxPlus.tsx`, `src/contenus/jeux-plus.ts`), chacun donne des étoiles pour la maison. Simon says et le coloriage se jouent même sans mots appris. Le karaoké (refusé le 25/12, demandé le 26/12) : dans le lecteur de chansons, les mots de la ligne s'allument au fil de la musique.
+- **Limites connues** : Simon says fait confiance à l'enfant (l'appli ne le voit pas) ; le karaoké connaît le début de chaque LIGNE, pas de chaque mot : les mots s'allument à vitesse régulière.
+- **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
+
+## ADR-035 — Pour les parents : tutoriel, sauvegarde, fiches à imprimer, espagnol (26/12/2026)
+
+- **Tutoriel** (`Tutoriel.tsx`) : six écrans au premier lancement, à revoir depuis l'espace parent.
+- **Sauvegarde et transfert sans serveur** (`sauvegarde.ts`, `SectionSauvegarde.tsx`) : un code de texte à copier ou à envoyer, à coller sur l'autre appareil ; restaurer FUSIONNE (rien n'est perdu). Sans les photos des mots de la famille. Un code de l'édition famille est lisible par l'édition publique.
+- **Fiches à imprimer** (`Fiches.tsx`, `/imprimer/`) : cartes de mots par île, six coloriages avec leurs consignes, lignes d'écriture. Sur Android, impression par un **plugin maison** (`ImprimerPlugin.java`, service d'impression d'Android, « Enregistrer en PDF ») : ceci REVIENT sur le refus de l'ADR-030 (« impression depuis Android »), à la demande de Mario.
+- **Espagnol** (`langue.ts`, réglage « Langue de la famille », aussi sur l'écran de bienvenue) : consignes, traduction de chaque mot (396 traductions), dialogues, histoires, tutoriel, accueil, carte, félicitations. **Limite connue** : l'espace parent, les pages légales et quelques écrans secondaires (chasse au trésor, défis, maison, diplôme, jeu à deux, mot du jour) restent en français. Italien et allemand : écartés par Mario.
+- **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
+
+## ADR-036 — Des histoires d'aujourd'hui à la place des contes de 1900 (26/12/2026, demande de Mario : « beaucoup trop compliquées »)
+
+- **Décision** : les 9 contes de Beatrix Potter (LibriVox) sont retirés (fichiers supprimés, `contes-audio.ts` ne garde que les 23 chansons). À la place : **15 histoires écrites pour l'appli** (`histoires-simples.ts`), en lectures graduées : 6 pages, une ou deux phrases courtes par page (12 mots au plus), au présent, avec les mots des îles ; héros : Lily et Max ; chaque page est enregistrée (ADR-031) et traduite (français, espagnol). Avec les 5 histoires personnalisées : 20 histoires.
+- **Pourquoi pas des histoires « trouvées »** : la règle du projet n'autorise que le domaine public (donc ancien) ou des textes écrits pour l'appli ; les albums récents sont protégés. Écrire les histoires permet aussi de n'employer que des mots que l'enfant apprend.
+- **NE PAS REVENIR SUR CE CHOIX sans validation humaine.** Ne remets pas les contes sans l'accord de Mario.
+
+## ADR-037 — Tous les écrans : téléphones et tablettes (26/12/2026, « obligatoire »)
+
+- **Décision** : l'appli reste dessinée pour un téléphone (colonne de 520 px) et **tout est agrandi d'un même facteur** sur les écrans plus grands (`zoom` sur `html`, seuils sur la largeur ET la hauteur dans `globals.css`) ; légère réduction sous 350 px de large.
+- **Vérifié par robot** : 22 écrans sur 7 tailles (320×568 à 1024×1366, paysage compris) : aucun élément ne dépasse en largeur.
+- **Alternative écartée** : une mise en page différente par taille d'écran (22 écrans à refaire et à tester séparément, pour un gain faible : les contenus sont des images et de gros boutons).
+- **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
+
+### Vérifications du 26/12/2026 (ADR-031 à ADR-037)
+
+- **Vérifié** : `tests/parcours.test.ts` (2 434 contrôles : contenus, traductions, images, ouverture des niveaux, dialogues, histoires, jeux, sauvegarde, un enregistrement par texte) ; `tests/recompenses.test.ts` (27 126) ; `tests/robot-parcours.mjs` (258 : joue à chaque activité et à chaque jeu, bonne et mauvaise réponse, tracé accepté et gribouillage refusé, transfert entre deux appareils, espagnol, 22 écrans × 7 tailles d'appareil, aucune erreur JavaScript) ; `tests/robot-nouveautes.mjs` (96) ; `tests/robot-public.mjs` (13). Voix : 842 fichiers, 839 reconnus par le contrôle automatique.
+- **Non vérifié** (impossible sans téléphone ni oreille) : la qualité de la voix à l'écoute ; le micro sur Android (permission, enregistrement) ; l'impression sur Android (plugin compilé, jamais lancé) ; le tracé au doigt sur un vrai écran ; l'affichage sur une vraie tablette ; les trois mots non reconnus (`ball`, `owl`, `tea`).

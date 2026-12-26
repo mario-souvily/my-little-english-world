@@ -25,7 +25,7 @@ import { melanger, questionPour, type Question } from "@/metier/jeu";
 import { distincts, motsPourDuo } from "@/metier/jeux";
 import { accessoiresPortes, type Accessoire } from "@/metier/recompenses";
 import { sonFin } from "@/metier/sons";
-import { direSuite } from "@/metier/voix";
+import { direSuite, type Langue } from "@/metier/voix";
 
 export const TOURS = 5; // questions par joueur
 
@@ -166,7 +166,7 @@ export function Duo() {
   const qui = tour % 2;
   const j = joueurs[qui];
   const q = j.questions[Math.floor(tour / 2)];
-  const annonce: [string, "fr" | "en"][] = [[`À toi, ${j.profil.prenom} !`, "fr"], ...(tour < 2 ? morceauxConsigne("jeu", "fr") : [])];
+  const annonce: [string, Langue][] = [[`À toi, ${j.profil.prenom} !`, "fr"], ...(tour < 2 ? morceauxConsigne("jeu", "fr") : [])];
   return (
     <main className={cadre}>
       {entete}

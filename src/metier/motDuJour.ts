@@ -10,7 +10,7 @@
  * puis mélangés une fois pour toutes par un tirage fixe (sinon on aurait 12 fruits douze jours de suite).
  */
 import { imageDe } from "@/contenus/images";
-import { TOUS_LES_MOTS } from "@/contenus/vocabulaire";
+import { MOTS_NIVEAU_1 } from "@/contenus/vocabulaire";
 
 export interface MotDuJour {
   en: string;
@@ -24,7 +24,7 @@ export interface MotDuJour {
 export function listeMotsDuJour(): MotDuJour[] {
   const vus = new Set<string>();
   const liste: MotDuJour[] = [];
-  for (const m of TOUS_LES_MOTS) {
+  for (const m of MOTS_NIVEAU_1) { // un mot, une image : pas les phrases du niveau 2
     const img = imageDe(m.en, m.cat);
     if (img.type !== "fichier" || img.scene || vus.has(m.en)) continue;
     vus.add(m.en);

@@ -15,4 +15,4 @@ export const EDITION_PUBLIQUE: boolean = process.env.NEXT_PUBLIC_EDITION === "pl
 export const EDITEUR = "Mario Souvily";
 export const CONTACT: string = process.env.NEXT_PUBLIC_CONTACT ?? "";
 /** Date de la dernière modification de la politique de confidentialité (à changer à chaque modification du texte). */
-export const DATE_POLITIQUE = "25 décembre 2026";
+export const DATE_POLITIQUE = "26 décembre 2026";

@@ -11,13 +11,16 @@
  * chaque dessin dit son mot quand on le touche, donc l'enfant les découvre.
  * Fonctions pures (hasard injecté par `melanger`) : testées par tests/recompenses.test.ts.
  */
-import { ILES, LECONS, TOUS_LES_MOTS, type Mot } from "@/contenus/vocabulaire";
+import { imageDe } from "@/contenus/images";
+import { ILES, LECONS, MOTS_NIVEAU_1, TOUS_LES_MOTS, type Mot } from "@/contenus/vocabulaire";
 import type { Niveau } from "@/donnees/enfants";
 import type { Progres } from "@/donnees/stockage";
 import { melanger, signature } from "@/metier/jeu";
 
 export const MIN_MOTS = 4;
-export const JEUX = ["memory", "glisser", "intrus", "vraifaux"] as const;
+export const JEUX = ["memory", "glisser", "intrus", "vraifaux", "simon", "bingo", "puzzle", "coloriage"] as const;
+/** Jeux qui se jouent sans avoir appris de mots (ils n'utilisent pas les mots de l'enfant). */
+export const JEUX_LIBRES: readonly string[] = ["simon", "coloriage"];
 export type CleJeu = (typeof JEUX)[number];
 export const estJeu = (x: string): x is CleJeu => (JEUX as readonly string[]).includes(x);
 
@@ -27,6 +30,11 @@ export const FICHES: Record<CleJeu, { titre: string; fr: string; emoji: string; 
   glisser: { titre: "Drag and drop", fr: "Glisse le mot sur le dessin", emoji: "👆", couleur: "#29B6F6", ombre: "#0B7FB8" },
   intrus: { titre: "Odd one out", fr: "Trouve l'intrus", emoji: "🕵️", couleur: "#EC407A", ombre: "#AD1457" },
   vraifaux: { titre: "Yes or no?", fr: "Vrai ou faux", emoji: "👍", couleur: "#26875C", ombre: "#1C6646" },
+  // Jeux ajoutés le 26/12/2026 (ADR-034, JeuxPlus.tsx)
+  simon: { titre: "Simon says", fr: "Jacques a dit", emoji: "🙌", couleur: "#F08A3C", ombre: "#B85F1C" },
+  bingo: { titre: "Bingo", fr: "Le loto des mots", emoji: "🎱", couleur: "#E0A100", ombre: "#A87900" },
+  puzzle: { titre: "Puzzle", fr: "Refais le dessin", emoji: "🧩", couleur: "#3B82F6", ombre: "#2563C7" },
+  coloriage: { titre: "Colouring", fr: "Colorie en anglais", emoji: "🖍️", couleur: "#C2185B", ombre: "#880E4F" },
 };
 
 /** Les mots des leçons qui ont au moins une étoile. */
@@ -135,4 +143,19 @@ export function partieIntrus(pool: Mot[], combien = 6): QuestionIntrus[] {
 export function motsPourDuo(p: Progres): Mot[] {
   const a = motsAppris(p);
   return a.length >= MIN_MOTS ? a : ILES.slice(0, 2).flatMap((i) => i.lecons.flatMap((l) => l.mots));
+}
+
+/* ---------- Jeux ajoutés le 26/12/2026 (JeuxPlus.tsx) ---------- */
+/** Simon says : 8 ordres ; pour les grands, un ordre sur trois environ est dit sans « Simon says » (jamais le premier). */
+export function partieSimon<T>(ordres: T[], niveau: Niveau, combien = 8): { ordre: T; simon: boolean }[] {
+  return melanger(ordres).slice(0, combien).map((ordre, i) => ({ ordre, simon: niveau === "petit" || i === 0 || Math.random() > 0.34 }));
+}
+/** Bingo : 9 mots à images différentes ; les mots appris d'abord, complétés par les premiers mots du niveau 1. */
+export function partieBingo(pool: Mot[]): Mot[] {
+  return melanger(distincts([...melanger(pool), ...MOTS_NIVEAU_1], 9));
+}
+/** Puzzle : 3 mots appris dont l'image est un fichier (une photo de famille ou un dessin tracé ne se découpe pas). */
+export function partiePuzzle(pool: Mot[], combien = 3): Mot[] {
+  const decoupable = (m: Mot) => !m.photo && imageDe(m.en, m.cat).type === "fichier" && !("scene" in imageDe(m.en, m.cat) && (imageDe(m.en, m.cat) as { scene?: boolean }).scene);
+  return distincts([...melanger(pool.filter(decoupable)), ...MOTS_NIVEAU_1.filter(decoupable)], combien);
 }

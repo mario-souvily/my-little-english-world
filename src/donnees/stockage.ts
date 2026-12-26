@@ -323,21 +323,27 @@ export const effacerProgres = (enfant: string) => ecrire(`mlew.progres.${enfant}
 
 export interface ReglagesEnfant {
   niveau: Niveau;
+  /** le parent a ouvert toutes les leçons de tous les niveaux (parcours.ts, estOuverte) */
+  toutOuvert?: boolean;
 }
 export function lireReglagesEnfant(enfant: string): ReglagesEnfant {
   const r = lire<ReglagesEnfant>(`mlew.reglages.${enfant}`);
   const niveau = r?.niveau === "petit" || r?.niveau === "grand" ? r.niveau : niveauParDefaut(enfant, prenomDe(enfant));
-  return { niveau };
+  return { niveau, toutOuvert: r?.toutOuvert === true };
 }
 export const ecrireReglagesEnfant = (enfant: string, r: ReglagesEnfant) => ecrire(`mlew.reglages.${enfant}`, { ...r, maj: Date.now() });
 
 export interface ReglagesCommuns {
-  /** dire aussi le mot en français pendant la découverte */
+  /** dire aussi le mot dans la langue de la famille pendant la découverte */
   direFrancais: boolean;
+  /** langue de la famille : consignes et traductions (ADR-035). Français par défaut. */
+  langue: "fr" | "es";
+  /** le tutoriel du premier lancement a été vu (ou passé) */
+  tutorielVu: boolean;
 }
 export function lireReglagesCommuns(): ReglagesCommuns {
   const r = lire<ReglagesCommuns>("mlew.reglages");
-  return { direFrancais: r?.direFrancais ?? true };
+  return { direFrancais: r?.direFrancais ?? true, langue: r?.langue === "es" ? "es" : "fr", tutorielVu: r?.tutorielVu === true };
 }
 export const ecrireReglagesCommuns = (r: ReglagesCommuns) => ecrire("mlew.reglages", { ...r, maj: Date.now() });
 

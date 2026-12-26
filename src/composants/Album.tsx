@@ -5,6 +5,7 @@
  * Un mot réussi au moins 3 fois dans les jeux porte une étoile dorée (autocollant « brillant »).
  * Rien n'est enregistré ici : l'album est calculé à partir des progrès.
  */
+import { morceauTraduit } from "@/metier/langue";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ilesTerminees } from "@/composants/Diplome";
@@ -37,7 +38,7 @@ export function Album({ enfant }: { enfant: string }) {
 
   const appris = (id: string) => (progres.lecons[id] ?? 0) > 0;
   const nombre = ILES.flatMap((i) => i.lecons).filter((l) => appris(l.id)).reduce((n, l) => n + l.mots.length, 0);
-  const direMot = (m: { en: string; fr: string }) => direSuite(direFr ? [[m.fr.replace(/\s*\(.*\)/, ""), "fr"], [m.en, "en"]] : [[m.en, "en"]]);
+  const direMot = (m: { en: string; fr: string; es?: string }) => direSuite(direFr ? [morceauTraduit(m), [m.en, "en"]] : [[m.en, "en"]]);
   const vignette = (m: Mot, connu: boolean, cle: string) =>
     connu ? (
       <button key={cle} type="button" data-autocollant={m.en} aria-label={m.fr} onClick={() => direMot(m)} className="relative h-[92px] rounded-[18px] bg-white flex flex-col items-center justify-center gap-0.5 shadow-[0_4px_0_#DCCFF5] active:translate-y-1">

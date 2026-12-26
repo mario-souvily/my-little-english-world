@@ -1,0 +1,467 @@
+{
+ "version": 1,
+ "niveau": 2,
+ "note": "Niveau 2 « Mes petites phrases » : des groupes de mots et des phrases courtes, construits avec les mots du niveau 1. L'image de chaque phrase est composée de pictogrammes (champ image : suite d'emoji, ou ON:/UNDER:/IN: pour une position, voir scripts/images/generer_images.py).",
+ "categories": [
+  {
+   "cle": "couleur-nom",
+   "titre": "Les couleurs et les choses",
+   "titre_es": "Los colores y las cosas",
+   "mots": [
+    {
+     "en": "a red apple",
+     "fr": "une pomme rouge",
+     "es": "una manzana roja",
+     "image": "🔴🍎"
+    },
+    {
+     "en": "a yellow banana",
+     "fr": "une banane jaune",
+     "es": "un plátano amarillo",
+     "image": "🟡🍌"
+    },
+    {
+     "en": "a green frog",
+     "fr": "une grenouille verte",
+     "es": "una rana verde",
+     "image": "🟢🐸"
+    },
+    {
+     "en": "a blue car",
+     "fr": "une voiture bleue",
+     "es": "un coche azul",
+     "image": "🔵🚙"
+    },
+    {
+     "en": "a purple hat",
+     "fr": "un chapeau violet",
+     "es": "un sombrero morado",
+     "image": "🟣🎩"
+    },
+    {
+     "en": "a black cat",
+     "fr": "un chat noir",
+     "es": "un gato negro",
+     "image": "⚫🐈‍⬛"
+    },
+    {
+     "en": "a white rabbit",
+     "fr": "un lapin blanc",
+     "es": "un conejo blanco",
+     "image": "⚪🐇"
+    },
+    {
+     "en": "a brown bear",
+     "fr": "un ours marron",
+     "es": "un oso marrón",
+     "image": "🟤🐻"
+    }
+   ],
+   "titre_en": "Colours and things",
+   "couleur": "#A77BE0",
+   "emoji": "🖍️",
+   "ordre": 1
+  },
+  {
+   "cle": "combien",
+   "titre": "Combien ?",
+   "titre_es": "¿Cuántos?",
+   "mots": [
+    {
+     "en": "two dogs",
+     "fr": "deux chiens",
+     "es": "dos perros",
+     "image": "🐕🐕"
+    },
+    {
+     "en": "three cats",
+     "fr": "trois chats",
+     "es": "tres gatos",
+     "image": "🐈🐈🐈"
+    },
+    {
+     "en": "four apples",
+     "fr": "quatre pommes",
+     "es": "cuatro manzanas",
+     "image": "🍎🍎🍎🍎"
+    },
+    {
+     "en": "five stars",
+     "fr": "cinq étoiles",
+     "es": "cinco estrellas",
+     "image": "⭐⭐⭐⭐⭐"
+    },
+    {
+     "en": "six eggs",
+     "fr": "six œufs",
+     "es": "seis huevos",
+     "image": "🥚🥚🥚🥚🥚🥚"
+    },
+    {
+     "en": "seven fish",
+     "fr": "sept poissons",
+     "es": "siete peces",
+     "image": "🐟🐟🐟🐟🐟🐟🐟"
+    },
+    {
+     "en": "eight sweets",
+     "fr": "huit bonbons",
+     "es": "ocho caramelos",
+     "image": "🍬🍬🍬🍬🍬🍬🍬🍬"
+    },
+    {
+     "en": "ten fingers",
+     "fr": "dix doigts",
+     "es": "diez dedos",
+     "image": "🖐️🖐️"
+    }
+   ],
+   "titre_en": "How many?",
+   "couleur": "#5BA8F0",
+   "emoji": "🧮",
+   "ordre": 2
+  },
+  {
+   "cle": "contraires",
+   "titre": "Les contraires",
+   "titre_es": "Los contrarios",
+   "mots": [
+    {
+     "en": "big",
+     "fr": "grand",
+     "es": "grande",
+     "image": "🐘"
+    },
+    {
+     "en": "small",
+     "fr": "petit",
+     "es": "pequeño",
+     "image": "🐁"
+    },
+    {
+     "en": "fast",
+     "fr": "rapide",
+     "es": "rápido",
+     "image": "🐆"
+    },
+    {
+     "en": "slow",
+     "fr": "lent",
+     "es": "lento",
+     "image": "🐌"
+    },
+    {
+     "en": "up",
+     "fr": "en haut",
+     "es": "arriba",
+     "image": "⬆️"
+    },
+    {
+     "en": "down",
+     "fr": "en bas",
+     "es": "abajo",
+     "image": "⬇️"
+    },
+    {
+     "en": "open",
+     "fr": "ouvert",
+     "es": "abierto",
+     "image": "🔓"
+    },
+    {
+     "en": "closed",
+     "fr": "fermé",
+     "es": "cerrado",
+     "image": "🔒"
+    }
+   ],
+   "titre_en": "Big and small",
+   "couleur": "#FFA726",
+   "emoji": "↕️",
+   "ordre": 3
+  },
+  {
+   "cle": "j-aime",
+   "titre": "J'aime, je n'aime pas",
+   "titre_es": "Me gusta, no me gusta",
+   "mots": [
+    {
+     "en": "I like apples.",
+     "fr": "J'aime les pommes.",
+     "es": "Me gustan las manzanas.",
+     "image": "❤️🍎"
+    },
+    {
+     "en": "I like pizza.",
+     "fr": "J'aime la pizza.",
+     "es": "Me gusta la pizza.",
+     "image": "❤️🍕"
+    },
+    {
+     "en": "I like chocolate.",
+     "fr": "J'aime le chocolat.",
+     "es": "Me gusta el chocolate.",
+     "image": "❤️🍫"
+    },
+    {
+     "en": "I like cats.",
+     "fr": "J'aime les chats.",
+     "es": "Me gustan los gatos.",
+     "image": "❤️🐈"
+    },
+    {
+     "en": "I don't like onions.",
+     "fr": "Je n'aime pas les oignons.",
+     "es": "No me gustan las cebollas.",
+     "image": "👎🧅"
+    },
+    {
+     "en": "I don't like spiders.",
+     "fr": "Je n'aime pas les araignées.",
+     "es": "No me gustan las arañas.",
+     "image": "👎🕷️"
+    },
+    {
+     "en": "I like ice cream.",
+     "fr": "J'aime la glace.",
+     "es": "Me gusta el helado.",
+     "image": "❤️🍦"
+    },
+    {
+     "en": "I don't like soup.",
+     "fr": "Je n'aime pas la soupe.",
+     "es": "No me gusta la sopa.",
+     "image": "👎🍲"
+    }
+   ],
+   "titre_en": "I like…",
+   "couleur": "#EC407A",
+   "emoji": "❤️",
+   "ordre": 4
+  },
+  {
+   "cle": "je-peux",
+   "titre": "Je sais faire",
+   "titre_es": "Sé hacer",
+   "mots": [
+    {
+     "en": "I can jump.",
+     "fr": "Je sais sauter.",
+     "es": "Sé saltar.",
+     "image": "🤸"
+    },
+    {
+     "en": "I can run.",
+     "fr": "Je sais courir.",
+     "es": "Sé correr.",
+     "image": "🏃"
+    },
+    {
+     "en": "I can sing.",
+     "fr": "Je sais chanter.",
+     "es": "Sé cantar.",
+     "image": "🎤"
+    },
+    {
+     "en": "I can swim.",
+     "fr": "Je sais nager.",
+     "es": "Sé nadar.",
+     "image": "🏊"
+    },
+    {
+     "en": "I can dance.",
+     "fr": "Je sais danser.",
+     "es": "Sé bailar.",
+     "image": "💃"
+    },
+    {
+     "en": "I can draw.",
+     "fr": "Je sais dessiner.",
+     "es": "Sé dibujar.",
+     "image": "🎨"
+    },
+    {
+     "en": "I can read.",
+     "fr": "Je sais lire.",
+     "es": "Sé leer.",
+     "image": "📖"
+    },
+    {
+     "en": "I can count.",
+     "fr": "Je sais compter.",
+     "es": "Sé contar.",
+     "image": "🔢"
+    }
+   ],
+   "titre_en": "I can…",
+   "couleur": "#66BB6A",
+   "emoji": "💪",
+   "ordre": 5
+  },
+  {
+   "cle": "je-suis",
+   "titre": "Comment je me sens",
+   "titre_es": "Cómo me siento",
+   "mots": [
+    {
+     "en": "I'm happy.",
+     "fr": "Je suis de bonne humeur.",
+     "es": "Estoy feliz.",
+     "image": "😀"
+    },
+    {
+     "en": "I'm sad.",
+     "fr": "Je suis triste.",
+     "es": "Estoy triste.",
+     "image": "😢"
+    },
+    {
+     "en": "I'm hungry.",
+     "fr": "J'ai faim.",
+     "es": "Tengo hambre.",
+     "image": "🍽️😋"
+    },
+    {
+     "en": "I'm thirsty.",
+     "fr": "J'ai soif.",
+     "es": "Tengo sed.",
+     "image": "🥤😮"
+    },
+    {
+     "en": "I'm tired.",
+     "fr": "J'ai sommeil.",
+     "es": "Tengo sueño.",
+     "image": "🥱"
+    },
+    {
+     "en": "I'm cold.",
+     "fr": "J'ai froid.",
+     "es": "Tengo frío.",
+     "image": "🥶"
+    },
+    {
+     "en": "I'm hot.",
+     "fr": "J'ai chaud.",
+     "es": "Tengo calor.",
+     "image": "🥵"
+    },
+    {
+     "en": "I'm scared.",
+     "fr": "J'ai peur.",
+     "es": "Tengo miedo.",
+     "image": "😱"
+    }
+   ],
+   "titre_en": "I'm…",
+   "couleur": "#FFB74D",
+   "emoji": "🙂",
+   "ordre": 6
+  },
+  {
+   "cle": "je-vois",
+   "titre": "Je vois",
+   "titre_es": "Veo",
+   "mots": [
+    {
+     "en": "I see a bird.",
+     "fr": "Je vois un oiseau.",
+     "es": "Veo un pájaro.",
+     "image": "👀🐦"
+    },
+    {
+     "en": "I see the moon.",
+     "fr": "Je vois la lune.",
+     "es": "Veo la luna.",
+     "image": "👀🌙"
+    },
+    {
+     "en": "I see a rainbow.",
+     "fr": "Je vois un arc-en-ciel.",
+     "es": "Veo un arcoíris.",
+     "image": "👀🌈"
+    },
+    {
+     "en": "I see a train.",
+     "fr": "Je vois un train.",
+     "es": "Veo un tren.",
+     "image": "👀🚆"
+    },
+    {
+     "en": "I see a butterfly.",
+     "fr": "Je vois un papillon.",
+     "es": "Veo una mariposa.",
+     "image": "👀🦋"
+    },
+    {
+     "en": "I see a star.",
+     "fr": "Je vois une étoile.",
+     "es": "Veo una estrella.",
+     "image": "👀⭐"
+    },
+    {
+     "en": "I see a boat.",
+     "fr": "Je vois un bateau.",
+     "es": "Veo un barco.",
+     "image": "👀⛵"
+    },
+    {
+     "en": "I see a lion.",
+     "fr": "Je vois un lion.",
+     "es": "Veo un león.",
+     "image": "👀🦁"
+    }
+   ],
+   "titre_en": "I see…",
+   "couleur": "#26C6DA",
+   "emoji": "👀",
+   "ordre": 7
+  },
+  {
+   "cle": "ou",
+   "titre": "Où est-il ?",
+   "titre_es": "¿Dónde está?",
+   "mots": [
+    {
+     "en": "The cat is on the chair.",
+     "fr": "Le chat est sur la chaise.",
+     "es": "El gato está encima de la silla.",
+     "image": "ON:🐈|🪑"
+    },
+    {
+     "en": "The cat is under the chair.",
+     "fr": "Le chat est sous la chaise.",
+     "es": "El gato está debajo de la silla.",
+     "image": "UNDER:🐈|🪑"
+    },
+    {
+     "en": "The ball is in the basket.",
+     "fr": "Le ballon est dans le panier.",
+     "es": "La pelota está dentro de la cesta.",
+     "image": "IN:⚽|🧺"
+    },
+    {
+     "en": "The ball is on the box.",
+     "fr": "Le ballon est sur la boîte.",
+     "es": "La pelota está encima de la caja.",
+     "image": "ON:⚽|📦"
+    },
+    {
+     "en": "The teddy bear is on the bed.",
+     "fr": "Le nounours est sur le lit.",
+     "es": "El osito está encima de la cama.",
+     "image": "ON:🧸|🛏️"
+    },
+    {
+     "en": "The mouse is under the bed.",
+     "fr": "La souris est sous le lit.",
+     "es": "El ratón está debajo de la cama.",
+     "image": "UNDER:🐁|🛏️"
+    }
+   ],
+   "titre_en": "Where is it?",
+   "couleur": "#8D6E63",
+   "emoji": "📦",
+   "ordre": 8
+  }
+ ]
+}

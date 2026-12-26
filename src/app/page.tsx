@@ -5,12 +5,15 @@
  * Les compagnons sont lus sur l'appareil APRÈS le premier affichage (useEffect) : la page est exportée
  * en HTML statique, sans accès au stockage pendant le build.
  */
+import { useLangue } from "@/donnees/useLangue";
+import { t } from "@/metier/langue";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Bienvenue } from "@/composants/Bienvenue";
 import { BoutonSon } from "@/composants/BoutonSon";
 import { CompagnonHabille } from "@/composants/CompagnonHabille";
-import { lireCompagnon, lireProgres, surChangement } from "@/donnees/stockage";
+import { ecrireReglagesCommuns, lireCompagnon, lireProgres, lireReglagesCommuns, surChangement } from "@/donnees/stockage";
+import { Tutoriel } from "@/composants/Tutoriel";
 import { accessoiresPortes, type Accessoire } from "@/metier/recompenses";
 import { useFamille } from "@/donnees/useFamille";
 import { hexDe, type ChoixCompagnon } from "@/metier/compagnons";
@@ -19,6 +22,7 @@ import { direSuite } from "@/metier/voix";
 
 export default function Accueil() {
   const famille = useFamille(); // liste des enfants choisie par le parent (ADR-010)
+  const langue = useLangue();
   const [choix, setChoix] = useState<Record<string, ChoixCompagnon>>({});
   const [tenues, setTenues] = useState<Record<string, Accessoire[]>>({}); // accessoires gagnés (recompenses.ts)
   useEffect(() => {
@@ -31,14 +35,19 @@ export default function Accueil() {
     return surChangement(lire);
   }, [famille]);
 
+  // Tutoriel du parent (ADR-035) : montré une fois, après la création des enfants ; null = pas encore lu sur l'appareil.
+  const [tutoriel, setTutoriel] = useState<boolean | null>(null);
+  useEffect(() => setTutoriel(!lireReglagesCommuns().tutorielVu), []);
+
   if (famille && famille.length === 0) return <Bienvenue />; // édition publique, premier lancement (ADR-028)
+  if (famille && tutoriel) return <Tutoriel onFin={() => { ecrireReglagesCommuns({ ...lireReglagesCommuns(), tutorielVu: true }); setTutoriel(false); }} />;
 
   return (
     <main className="min-h-screen bg-ciel flex flex-col items-center px-6 pt-14 pb-8 gap-7">
       <div className="flex flex-col items-center gap-1 mt-6">
         <p className="titre text-[22px] text-[#2B6CB0] tracking-wide">My Little English World</p>
         <h1 className="titre text-[46px] leading-none text-encre text-center">Who&apos;s playing?</h1>
-        <p className="text-[17px] font-bold text-[#3D5A78] mt-1">Qui joue ? Touche ton image.</p>
+        <p className="text-[17px] font-bold text-[#3D5A78] mt-1">{t("Qui joue ? Touche ton image.", "¿Quién juega? Toca tu dibujo.", langue)}</p>
       </div>
       <BoutonSon taille={76} onClick={() => direSuite(morceauxConsigne("quiJoue", "bilingue"))} etiquette="Écouter la question" />
       <div className="flex gap-5 flex-wrap justify-center">

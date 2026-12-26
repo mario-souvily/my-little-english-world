@@ -13,19 +13,43 @@
  */
 import type { CleAnimal } from "@/metier/compagnons";
 import { IMAGES_3D } from "@/contenus/images-3d";
+import niveau1 from "../../contenus/vocabulaire-decouverte.json";
+import niveau2 from "../../contenus/niveau-2-phrases.json";
+import saisons from "../../contenus/iles-de-saison.json";
 
 export type Image =
   | { type: "fichier"; valeur: string; /** phrase : montrée comme une scène jouée par le compagnon (Scene.tsx, ADR-029) */ scene?: boolean }
   | { type: "emoji"; valeur: string }
   | { type: "couleur"; valeur: string }
   | { type: "chiffre"; valeur: number }
-  | { type: "animal"; valeur: CleAnimal; couleur: string };
+  | { type: "animal"; valeur: CleAnimal; couleur: string }
+  /** formes géométriques, dessinées (ImageMot.tsx) */
+  | { type: "forme"; valeur: string }
+  /** jour de la semaine : une semaine de 7 cases, la bonne allumée (1 = lundi) */
+  | { type: "jour"; valeur: number }
+  /** lettre de l'alphabet avec l'image de son mot exemple (« A is for apple ») */
+  | { type: "lettre"; valeur: string; exemple: Image };
 
-const COULEURS_MOTS: Record<string, string> = {
+/**
+ * Champ `image` des fichiers contenus/*.json (mots ajoutés depuis le 26/12/2026, ADR-032) : « catégorie|mot » → spécification.
+ *   "🏫"                    un emoji (ou plusieurs, côte à côte) : converti en image par scripts/images/generer_images.py
+ *   "ON:🐈|🪑" (UNDER:, IN:) le premier dessin posé sur / sous / dans le second (même script)
+ *   "FORME:circle"          forme dessinée ; "JOUR:1" lundi ; "LETTRE:A|fruits|apple" lettre + image d'un mot existant ;
+ *   "LETTRE:Q|👸"           lettre + emoji converti en image.
+ * Les mots plus anciens n'ont pas ce champ : leur emoji est dans EMOJIS ci-dessous.
+ */
+const SPECS: Record<string, string> = {};
+for (const fichier of [niveau1, niveau2, saisons] as { categories: { cle: string; mots: { en: string; image?: string }[] }[] }[])
+  for (const c of fichier.categories) for (const m of c.mots) if (m.image) SPECS[`${c.cle}|${m.en}`] = m.image;
+
+export const COULEURS_MOTS: Record<string, string> = {
   pink: "#F58FB5", purple: "#A77BE0", green: "#3FAE6E", blue: "#4A90E2", yellow: "#F5C842", red: "#E53935",
   orange: "#F5892A", white: "#FFFFFF", black: "#222222", brown: "#8B5A2B", grey: "#9E9E9E",
 };
-const CHIFFRES: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+const CHIFFRES: Record<string, number> = {
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+  eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20,
+};
 const ANIMAUX_DESSINES: Record<string, [CleAnimal, string]> = {
   cat: ["cat", "#F5A65B"], dog: ["dog", "#D9A066"], rabbit: ["rabbit", "#C9C9D6"], unicorn: ["unicorn", "#F6F0FF"],
   wolf: ["wolf", "#8C96A6"], fish: ["fish", "#F5892A"], bee: ["bee", "#F5C842"], butterfly: ["butterfly", "#A77BE0"], turtle: ["turtle", "#5CC08A"],
@@ -78,9 +102,26 @@ const PAR_CATEGORIE: Record<string, Record<string, string>> = {
 const CATEGORIES_PHRASES = ["politesse", "politesse2", "presentation"];
 const estPhrase = (en: string, categorie?: string) => (!!categorie && CATEGORIES_PHRASES.includes(categorie)) || en === "Good morning!" || en === "Good night!";
 
+/** La spécification d'image écrite dans le JSON (champ `image`), ou undefined : pour scripts/images/lister-emojis.ts. */
+export const specDe = (categorie: string, en: string): string | undefined => SPECS[`${categorie}|${en}`];
+
 /** `avec3d = false` : l'image « source » (emoji ou dessin), utilisée par scripts/images/lister-emojis.ts. */
 export function imageDe(en: string, categorie?: string, avec3d = true): Image {
   const cle = en; // les clés sont écrites exactement comme dans le vocabulaire
+  const base = `${process.env.NEXT_PUBLIC_BASE ?? ""}/images/mots/`;
+  const spec = categorie ? SPECS[`${categorie}|${cle}`] : undefined;
+  if (spec?.startsWith("FORME:")) return { type: "forme", valeur: spec.slice(6) };
+  if (spec?.startsWith("JOUR:")) return { type: "jour", valeur: Number(spec.slice(5)) };
+  if (spec?.startsWith("LETTRE:")) {
+    const [lettre, a, b] = spec.slice(7).split("|");
+    const f = avec3d ? IMAGES_3D[`${categorie}|${cle}`] : undefined;
+    const exemple: Image = b ? imageDe(b, a, avec3d) : f ? { type: "fichier", valeur: base + f } : { type: "emoji", valeur: a };
+    return { type: "lettre", valeur: lettre, exemple };
+  }
+  if (spec) {
+    const f = avec3d ? IMAGES_3D[`${categorie}|${cle}`] : undefined;
+    return f ? { type: "fichier", valeur: base + f } : { type: "emoji", valeur: spec };
+  }
   if (cle in COULEURS_MOTS && categorie !== "fruits") return { type: "couleur", valeur: COULEURS_MOTS[cle] };
   if (cle in CHIFFRES) return { type: "chiffre", valeur: CHIFFRES[cle] };
   // Image 3D réaliste fabriquée par scripts/images/generer_images.py (ADR-009), si elle existe.
@@ -93,4 +134,4 @@ export function imageDe(en: string, categorie?: string, avec3d = true): Image {
 }
 
 /** Pour les tests : les mots du vocabulaire qui n'ont pas d'image. */
-export const aUneImage = (en: string) => en in COULEURS_MOTS || en in CHIFFRES || en in ANIMAUX_DESSINES || en in EMOJIS;
+export const aUneImage = (en: string, categorie?: string) => en in COULEURS_MOTS || en in CHIFFRES || en in ANIMAUX_DESSINES || en in EMOJIS || (!!categorie && `${categorie}|${en}` in SPECS);

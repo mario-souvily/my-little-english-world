@@ -7,6 +7,7 @@
  *  - 1 étoile : PAS de feu d'artifice, un message doux (« Ne te décourage pas… ») et des petits cœurs qui montent.
  * RÈGLE : jamais de message qui culpabilise ou déprime, même à 1 étoile. Textes dans MESSAGES juste en dessous.
  */
+import { langueFamille } from "@/metier/langue";
 import Link from "next/link";
 import { useEffect } from "react";
 import { Celebration } from "@/composants/Celebration";
@@ -15,13 +16,13 @@ import type { Accessoire } from "@/metier/recompenses";
 import { hexDe, type ChoixCompagnon } from "@/metier/compagnons";
 import { sonFin } from "@/metier/sons";
 import { morceauxConsigne, type ModeConsigne } from "@/metier/consignes";
-import { direSuite } from "@/metier/voix";
+import { direSuite, type Langue } from "@/metier/voix";
 
 /** Titre anglais, phrase française (pour le parent et l'enfant), et ce que la voix dit, selon les étoiles. */
-const MESSAGES: Record<1 | 2 | 3, { titre: string; fr: string; voixFr: string; voixEn: string }> = {
-  3: { titre: "Amazing!", fr: "Bravo, continue comme ça, c'est super !", voixFr: "Bravo ! Continue comme ça, c'est super !", voixEn: "Amazing! Keep it up!" },
-  2: { titre: "Well done!", fr: "C'est bien ! Continue, tu progresses de plus en plus !", voixFr: "C'est bien ! Continue, tu progresses de plus en plus !", voixEn: "Well done! Keep going!" },
-  1: { titre: "Keep going!", fr: "Ne te décourage pas ! À chaque essai, tu apprends. Tu vas y arriver !", voixFr: "Ne te décourage pas ! À chaque essai, tu apprends. Tu vas y arriver !", voixEn: "Don't give up! You can do it!" },
+const MESSAGES: Record<1 | 2 | 3, { titre: string; fr: string; voixFr: string; voixEn: string; es: string }> = {
+  3: { titre: "Amazing!", fr: "Bravo, continue comme ça, c'est super !", voixFr: "Bravo ! Continue comme ça, c'est super !", voixEn: "Amazing! Keep it up!", es: "¡Muy bien! ¡Sigue así, es genial!" },
+  2: { titre: "Well done!", fr: "C'est bien ! Continue, tu progresses de plus en plus !", voixFr: "C'est bien ! Continue, tu progresses de plus en plus !", voixEn: "Well done! Keep going!", es: "¡Está bien! ¡Sigue, cada vez lo haces mejor!" },
+  1: { titre: "Keep going!", fr: "Ne te décourage pas ! À chaque essai, tu apprends. Tu vas y arriver !", voixFr: "Ne te décourage pas ! À chaque essai, tu apprends. Tu vas y arriver !", voixEn: "Don't give up! You can do it!", es: "¡No te desanimes! Con cada intento aprendes. ¡Lo vas a conseguir!" },
 };
 
 export function Bravo({ etoiles, compagnon, suite, carte, rejouer, message, mode = "fr", pause = false, retour = "Map", accessoires }: { pause?: boolean; /** texte du bouton bleu (« Map » par défaut, « Games » depuis un mini-jeu) */ retour?: string; /** accessoires portés par le compagnon (recompenses.ts) */ accessoires?: Accessoire[]; etoiles: number; compagnon: ChoixCompagnon; suite?: string; carte: string; rejouer: () => void; message?: string; mode?: ModeConsigne }) {
@@ -29,7 +30,8 @@ export function Bravo({ etoiles, compagnon, suite, carte, rejouer, message, mode
   const m = MESSAGES[niveau];
   useEffect(() => {
     sonFin();
-    const parole: [string, "fr" | "en"][] = mode === "en" ? [[m.voixEn, "en"]] : [[m.voixFr, "fr"], [m.voixEn, "en"]];
+    const langue = langueFamille();
+    const parole: [string, Langue][] = mode === "en" ? [[m.voixEn, "en"]] : [langue === "es" ? [m.es, "es"] : [m.voixFr, "fr"], [m.voixEn, "en"]];
     const t = setTimeout(() => direSuite([...parole, ...(pause ? morceauxConsigne("pause", mode) : [])]), 700);
     return () => clearTimeout(t);
   }, [mode, pause, m]);
@@ -37,7 +39,7 @@ export function Bravo({ etoiles, compagnon, suite, carte, rejouer, message, mode
     <div className="flex flex-col items-center gap-5 w-full pt-6">
       {niveau !== 1 && <Celebration niveau={niveau} />}
       <h1 className="titre text-[48px] leading-none text-encre">{m.titre}</h1>
-      {mode !== "en" && <p className="text-[18px] font-bold text-[#3D5A78] -mt-3 text-center">{m.fr}</p>}
+      {mode !== "en" && <p className="text-[18px] font-bold text-[#3D5A78] -mt-3 text-center">{langueFamille() === "es" ? m.es : m.fr}</p>}
       <div className="flex gap-2" aria-label={`${etoiles} étoile${etoiles > 1 ? "s" : ""} sur 3`}>
         {[1, 2, 3].map((i) => (
           <svg key={i} aria-hidden="true" width="64" height="64" viewBox="0 0 24 24" className={i === 2 ? "-mt-3" : ""}>

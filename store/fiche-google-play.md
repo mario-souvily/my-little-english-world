@@ -16,9 +16,16 @@ My Little English World fait découvrir l'anglais aux enfants de 3 à 8 ans, tou
 Votre enfant choisit son compagnon (licorne, chat, papillon, tortue…) et part explorer une carte d'îles : les couleurs, les chiffres, les animaux, les fruits, la famille, la maison, la météo… Sur chaque île, il écoute, répète, puis joue. Il ne peut pas perdre : une erreur, et il réessaie.
 
 CE QUE CONTIENT L'APPLI
-• 233 mots et petites phrases, en 66 leçons courtes, chacune avec son image
-• 6 jeux : écoute et trouve, memory, glisser le mot, l'intrus, vrai ou faux, et un jeu à deux, chacun à son niveau
-• 9 histoires et 23 comptines et chansons, lues et chantées par de vraies voix
+• 4 niveaux qui se suivent : les premiers mots, les petites phrases, parler, puis lire et écrire
+• 396 mots et phrases en 110 leçons courtes, chacun avec son image : couleurs, chiffres, formes, alphabet, jours, famille, animaux, école, métiers…
+• une voix anglaise enregistrée, la même sur tous les appareils (plus besoin d'installer une voix)
+• 14 dialogues à écouter puis à jouer : au magasin, au parc, à table
+• lire et écrire dès 6 ans : premiers sons, tracer les lettres au doigt, épeler, lire, construire une phrase
+• « je m'enregistre et je m'écoute » : l'enfant répète, puis compare sa voix au modèle (rien n'est conservé)
+• 10 jeux : écoute et trouve, memory, glisser le mot, l'intrus, vrai ou faux, Simon says, bingo, puzzle, coloriage en anglais, et un jeu à deux, chacun à son niveau
+• 15 histoires d'aujourd'hui, simples et douces, écrites pour les débutants, et 23 comptines et chansons à chanter en karaoké
+• des îles de saison : Halloween, Noël, Pâques, l'été à la plage
+• des fiches à imprimer (cartes de mots, coloriages, écriture), une sauvegarde pour changer de téléphone, et les consignes en français ou en espagnol
 • un compagnon qui grandit, avec sa maison à décorer grâce aux étoiles gagnées
 • un album d'autocollants : un autocollant par mot appris
 • les mots de votre famille : ajoutez vos propres mots avec vos photos (le chat, mamie, le doudou)
@@ -38,7 +45,7 @@ VOTRE VIE PRIVÉE
 • fonctionne sans connexion
 • aucun lien vers l'extérieur dans l'espace des enfants ; espace parent protégé
 
-Les mots sont prononcés par la voix de synthèse de votre appareil : pour une belle voix anglaise, installez la voix « anglais (Royaume-Uni) » dans les réglages de synthèse vocale d'Android.
+Les mots anglais sont dits par une voix enregistrée dans l'appli (anglais britannique). Les consignes en français ou en espagnol, et le prénom de l'enfant, sont dits par la voix de synthèse de votre appareil.
 
 ## English
 
@@ -53,9 +60,16 @@ My Little English World introduces English to children aged 3 to 8, gently, ten 
 Your child picks a companion (unicorn, cat, butterfly, turtle…) and explores a map of islands: colours, numbers, animals, fruit, family, home, weather… On each island they listen, repeat, then play. There is no losing: one mistake, and they simply try again.
 
 WHAT'S INSIDE
-• 233 words and short phrases in 66 short lessons, each with its picture
-• 6 games: listen and find, memory, drag the word, odd one out, yes or no, and a two-player game where each child plays at their own level
-• 9 stories and 23 nursery rhymes and songs, read and sung by real voices
+• 4 levels in the right order: first words, little sentences, speaking, then reading and writing
+• 396 words and sentences in 110 short lessons, each with its picture: colours, numbers, shapes, the alphabet, days, family, animals, school, jobs…
+• a recorded English voice, the same on every device (no voice to install)
+• 14 dialogues to listen to and then play: at the shop, at the park, at the table
+• reading and writing from age 6: first sounds, tracing letters, spelling, reading, building a sentence
+• “record and listen”: the child repeats, then compares their voice with the model (nothing is kept)
+• 10 games: listen and find, memory, drag the word, odd one out, yes or no, Simon says, bingo, puzzle, colouring in English, and a two-player game where each child plays at their own level
+• 15 gentle, modern stories written for beginners, and 23 nursery rhymes and songs to sing along with
+• seasonal islands: Halloween, Christmas, Easter, summer at the beach
+• printable sheets (word cards, colouring pages, handwriting), a backup to change phones, and instructions in French or Spanish
 • a companion that grows, with a house to decorate using the stars your child earns
 • a sticker album: one sticker for every word learnt
 • your family's words: add your own words with your own photos

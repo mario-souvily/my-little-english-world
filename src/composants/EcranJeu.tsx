@@ -23,20 +23,31 @@ import { useProfil } from "@/donnees/useFamille";
 import type { ChoixCompagnon } from "@/metier/compagnons";
 import { modeConsigne, morceauxConsigne, type ModeConsigne } from "@/metier/consignes";
 import { etoilesPour } from "@/metier/jeu";
-import { FICHES, JEUX, MIN_MOTS, etoilesMemory, motsAppris, partieGlisser, partieIntrus, partieMemory, partieVraiFaux, type CleJeu, type QuestionIntrus, type QuestionVraiFaux } from "@/metier/jeux";
+import { FICHES, JEUX, MIN_MOTS, etoilesMemory, motsAppris, partieGlisser, partieIntrus, partieMemory, partieVraiFaux, type CleJeu, type QuestionIntrus, type QuestionVraiFaux, JEUX_LIBRES, partieBingo, partiePuzzle, partieSimon } from "@/metier/jeux";
 import { accessoiresPortes, solde, type Accessoire } from "@/metier/recompenses";
 import { direSuite } from "@/metier/voix";
+import { JeuBingo, JeuColoriage, JeuPuzzle, JeuSimon, type MancheSimon } from "@/composants/JeuxPlus";
+import { COLORIAGES, ORDRES, type Coloriage } from "@/contenus/jeux-plus";
+import { melanger } from "@/metier/jeu";
 
 type Partie =
   | { jeu: "memory"; mots: Mot[] }
   | { jeu: "glisser"; manches: Mot[][] }
   | { jeu: "intrus"; questions: QuestionIntrus[] }
-  | { jeu: "vraifaux"; questions: QuestionVraiFaux[] };
+  | { jeu: "vraifaux"; questions: QuestionVraiFaux[] }
+  | { jeu: "simon"; manches: MancheSimon[] }
+  | { jeu: "bingo"; mots: Mot[] }
+  | { jeu: "puzzle"; mots: Mot[]; cote: 2 | 3 }
+  | { jeu: "coloriage"; dessin: Coloriage };
 
 function preparer(jeu: CleJeu, pool: Mot[], niveau: Niveau): Partie {
   if (jeu === "memory") return { jeu, mots: partieMemory(pool, niveau) };
   if (jeu === "glisser") return { jeu, manches: partieGlisser(pool, niveau) };
   if (jeu === "intrus") return { jeu, questions: partieIntrus(pool) };
+  if (jeu === "simon") return { jeu, manches: partieSimon(ORDRES, niveau) };
+  if (jeu === "bingo") return { jeu, mots: partieBingo(pool) };
+  if (jeu === "puzzle") return { jeu, mots: partiePuzzle(pool), cote: niveau === "petit" ? 2 : 3 };
+  if (jeu === "coloriage") return { jeu, dessin: melanger(COLORIAGES)[0] };
   return { jeu, questions: partieVraiFaux(pool, niveau === "petit" ? 6 : 8) };
 }
 
@@ -51,7 +62,7 @@ export function EcranJeu({ enfant, jeu }: { enfant: string; jeu: CleJeu }) {
   useEffect(() => {
     const p = lireProgres(enfant);
     const pool = motsAppris(p);
-    setPartie(pool.length >= MIN_MOTS ? preparer(jeu, pool, lireReglagesEnfant(enfant).niveau) : "ferme");
+    setPartie(pool.length >= MIN_MOTS || JEUX_LIBRES.includes(jeu) ? preparer(jeu, pool, lireReglagesEnfant(enfant).niveau) : "ferme");
     setCompagnon(lireCompagnon(enfant));
     setAccessoires(accessoiresPortes(p));
     setMode(modeConsigne(p));
@@ -90,6 +101,10 @@ export function EcranJeu({ enfant, jeu }: { enfant: string; jeu: CleJeu }) {
           {partie.jeu === "memory" && <JeuMemory key={numero} mots={partie.mots} mode={mode} onFin={({ rates }) => terminer(etoilesMemory(rates, partie.mots.length), [])} />}
           {partie.jeu === "glisser" && <JeuGlisser key={numero} manches={partie.manches} mode={mode} onFin={({ resultats, erreurs }) => terminer(etoilesPour(erreurs), resultats)} />}
           {partie.jeu === "intrus" && <JeuIntrus key={numero} questions={partie.questions} mode={mode} onFin={({ erreurs }) => terminer(etoilesPour(erreurs), [])} />}
+          {partie.jeu === "simon" && <JeuSimon key={numero} manches={partie.manches} mode={mode} onFin={({ erreurs }) => terminer(etoilesPour(erreurs), [])} />}
+          {partie.jeu === "bingo" && <JeuBingo key={numero} mots={partie.mots} mode={mode} onFin={({ erreurs, resultats }) => terminer(etoilesPour(erreurs), resultats ?? [])} />}
+          {partie.jeu === "puzzle" && <JeuPuzzle key={numero} mots={partie.mots} cote={partie.cote} mode={mode} onFin={({ erreurs }) => terminer(etoilesPour(erreurs), [])} />}
+          {partie.jeu === "coloriage" && <JeuColoriage key={numero} dessin={partie.dessin} mode={mode} onFin={({ erreurs }) => terminer(etoilesPour(erreurs), [])} />}
           {partie.jeu === "vraifaux" && <JeuVraiFaux key={numero} questions={partie.questions} mode={mode} onFin={({ resultats, erreurs }) => terminer(etoilesPour(erreurs), resultats)} />}
         </>
       )}

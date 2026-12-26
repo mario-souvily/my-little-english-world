@@ -51,6 +51,12 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Micro : « je m'enregistre et je m'écoute » (Enregistreur.tsx, ADR-033). L'enregistrement reste dans la mémoire
+         de la page : il n'est ni conservé ni envoyé. Android demande l'accord au premier appui sur le micro.
+         MODIFY_AUDIO_SETTINGS est exigé par la WebView pour ouvrir le micro. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <!-- Android 11+ : sans cette déclaration, l'appli ne voit pas le moteur de synthèse vocale (plugin text-to-speech). -->
     <queries>
         <intent>

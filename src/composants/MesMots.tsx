@@ -19,7 +19,7 @@ import type { ChoixCompagnon } from "@/metier/compagnons";
 import { modeConsigne, morceauxConsigne, type ModeConsigne } from "@/metier/consignes";
 import { etoilesPour, melanger, type Question } from "@/metier/jeu";
 import { accessoiresPortes, type Accessoire } from "@/metier/recompenses";
-import { direSuite } from "@/metier/voix";
+import { direSuite, type Langue } from "@/metier/voix";
 
 type Etape = { nom: "decouverte"; i: number } | { nom: "jeu"; questions: Question[] } | { nom: "bravo"; etoiles: number };
 
@@ -43,7 +43,7 @@ export function MesMots({ enfant }: { enfant: string }) {
   const mot = mots && etape.nom === "decouverte" ? (mots[etape.i] ?? null) : null;
   useEffect(() => {
     if (!mot) return;
-    const dit: [string, "fr" | "en"][] = direFr && mot.fr ? [[mot.fr, "fr"], [mot.en, "en"]] : [[mot.en, "en"]];
+    const dit: [string, Langue][] = direFr && mot.fr ? [[mot.fr, "fr"], [mot.en, "en"]] : [[mot.en, "en"]];
     const premier = etape.nom === "decouverte" && etape.i === 0;
     const t = setTimeout(() => direSuite(premier ? [...morceauxConsigne("mesMots", mode), ...dit] : dit), 400);
     return () => clearTimeout(t);

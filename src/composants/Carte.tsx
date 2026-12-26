@@ -5,12 +5,15 @@
  * l'enfant avance du plus facile au plus difficile. Les leçons faites peuvent être refaites.
  * La prochaine leçon à faire est mise en avant et la carte défile jusqu'à elle.
  */
+import { useLangue } from "@/donnees/useLangue";
+import { t } from "@/metier/langue";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BoutonRetour } from "@/composants/BoutonRetour";
 import { CompagnonHabille } from "@/composants/CompagnonHabille";
-import { ILES, LECONS, estOuverte, prochaineLecon } from "@/contenus/vocabulaire";
-import { lireCompagnon, lireProgres, surChangement, type Progres } from "@/donnees/stockage";
+import { GROUPES, NIVEAUX, estDeSaison, estOuverte, lienEtape, niveauDe, niveauOuvert, prochaineEtape } from "@/contenus/parcours";
+import { LECONS } from "@/contenus/vocabulaire";
+import { lireCompagnon, lireProgres, lireReglagesEnfant, surChangement, type Progres } from "@/donnees/stockage";
 import { hexDe, type ChoixCompagnon } from "@/metier/compagnons";
 import { modeConsigne, morceauxConsigne, sousTitre } from "@/metier/consignes";
 import { accessoiresPortes, solde } from "@/metier/recompenses";
@@ -20,17 +23,22 @@ export function Carte({ enfant }: { enfant: string }) {
   const [progres, setProgres] = useState<Progres | null>(null);
   const [compagnon, setCompagnon] = useState<ChoixCompagnon | null>(null);
   const cible = useRef<HTMLAnchorElement | null>(null);
+  const [toutOuvert, setToutOuvert] = useState(false);
+  const langue = useLangue();
+  /** onglet choisi : 1 à 4 = niveau, 0 = îles de saison ; null = pas encore choisi (on montre le niveau de la prochaine leçon) */
+  const [onglet, setOnglet] = useState<number | null>(null);
   useEffect(() => {
     const lire = () => {
       setProgres(lireProgres(enfant));
       setCompagnon(lireCompagnon(enfant));
+      setToutOuvert(!!lireReglagesEnfant(enfant).toutOuvert);
     };
     lire();
     return surChangement(lire);
   }, [enfant]);
   useEffect(() => {
     if (progres) cible.current?.scrollIntoView({ block: "center" });
-  }, [progres]);
+  }, [progres, onglet]);
   const dejaDit = useRef(false);
   useEffect(() => {
     if (!progres || dejaDit.current) return;
@@ -40,7 +48,11 @@ export function Carte({ enfant }: { enfant: string }) {
   }, [progres]);
 
   if (!progres) return <main className="min-h-screen bg-[#BFE6F5]" />;
-  const prochaine = prochaineLecon(progres.lecons);
+  const prochaine = prochaineEtape(progres.lecons, toutOuvert);
+  const niveauVu = onglet ?? (prochaine ? niveauDe(prochaine.id) : 1);
+  const saison = GROUPES.filter((g) => estDeSaison(g));
+  const groupes = GROUPES.filter((g) => (niveauVu === 0 ? g.bonus : !g.bonus && g.niveau === niveauVu));
+  const niveauFerme = niveauVu > 0 && !niveauOuvert(niveauVu, progres.lecons, toutOuvert);
   const st = sousTitre("carte", modeConsigne(progres));
   const motsAppris = LECONS.filter((l) => progres.lecons[l.id]).reduce((n, l) => n + l.mots.length, 0);
 
@@ -77,11 +89,31 @@ export function Carte({ enfant }: { enfant: string }) {
         ⭐ {solde(progres)} · {motsAppris} words
       </p>
 
-      {ILES.map((ile) => {
-        const ouverteIle = estOuverte(ile.lecons[0].id, progres.lecons);
-        const faites = ile.lecons.filter((l) => progres.lecons[l.id]).length;
+      {/* Les niveaux (ADR-032) : un onglet par niveau, plus les îles de saison. */}
+      <div className="self-stretch grid grid-cols-5 gap-1.5" role="tablist" aria-label="Niveaux">
+        {[...NIVEAUX.map((n) => ({ n: n.n as number, emoji: n.emoji, nom: n.titreEn })), { n: 0, emoji: saison[0]?.emoji ?? "🎉", nom: "Seasons" }].map((n) => {
+          const ferme = n.n > 0 && !niveauOuvert(n.n, progres.lecons, toutOuvert);
+          return (
+            <button key={n.n} type="button" role="tab" aria-selected={niveauVu === n.n} data-niveau={n.n} onClick={() => setOnglet(n.n)} className={`titre min-h-[64px] rounded-[18px] px-1 py-1.5 flex flex-col items-center justify-center gap-0.5 leading-none ${niveauVu === n.n ? "bg-[#123A63] text-white shadow-[0_4px_0_#0B2743]" : "bg-white text-encre shadow-[0_4px_0_#9ACFE3]"} ${n.n === 0 && saison.length ? "ring-2 ring-[#F5C842]" : ""}`}>
+              <span className="text-[22px]">{ferme ? "🔒" : n.emoji}</span>
+              <span className="text-[11px] text-center">{n.n > 0 ? `${n.n}. ` : ""}{n.nom}</span>
+            </button>
+          );
+        })}
+      </div>
+      <p className="text-[15px] font-bold text-[#1F4E6B] text-center -my-1" data-titre-niveau>
+        {niveauVu === 0 ? t("Les îles de saison : toujours ouvertes", "Las islas de temporada: siempre abiertas", langue) : langue === "es" ? NIVEAUX[niveauVu - 1].titreEs : NIVEAUX[niveauVu - 1].titreFr}
+      </p>
+      {niveauFerme && (
+        <p className="self-stretch rounded-[24px] bg-white/80 p-4 text-[16px] font-bold text-[#3D5A78] text-center" data-niveau-ferme>
+          🔒 {niveauVu === 4 ? t("Ce niveau s'ouvre quand l'île « ABC » est terminée.", "Este nivel se abre cuando la isla «ABC» está terminada.", langue) : t(`Ce niveau s'ouvre quand la moitié du niveau ${niveauVu - 1} est faite.`, `Este nivel se abre cuando está hecha la mitad del nivel ${niveauVu - 1}.`, langue)} {t("Un parent peut l'ouvrir tout de suite dans l'espace parent.", "Un adulto puede abrirlo ya en el espacio de padres.", langue)}
+        </p>
+      )}
+      {groupes.map((ile) => {
+        const ouverteIle = estOuverte(ile.etapes[0].id, progres.lecons, toutOuvert) || ile.etapes.some((l) => estOuverte(l.id, progres.lecons, toutOuvert));
+        const faites = ile.etapes.filter((l) => progres.lecons[l.id]).length;
         return (
-          <section key={ile.cle} className={`self-stretch rounded-[34px] p-4 flex flex-col gap-3 ${ouverteIle ? "bg-white shadow-[0_8px_0_#9ACFE3]" : "bg-white/55"}`}>
+          <section key={ile.cle} data-ile={ile.cle} className={`self-stretch rounded-[34px] p-4 flex flex-col gap-3 ${ouverteIle ? "bg-white shadow-[0_8px_0_#9ACFE3]" : "bg-white/55"} ${estDeSaison(ile) ? "ring-4 ring-[#F5C842]" : ""}`}>
             <button type="button" onClick={() => ouverteIle && dire(ile.titreEn)} className="flex items-center gap-3 text-left">
               <span className="w-[64px] h-[64px] rounded-full flex items-center justify-center text-[34px] shrink-0" style={{ background: ouverteIle ? ile.couleur : "#D5DEE8" }}>
                 {ouverteIle ? ile.emoji : "💤"}
@@ -89,13 +121,13 @@ export function Carte({ enfant }: { enfant: string }) {
               <span className="flex flex-col">
                 <span className="titre text-[26px] leading-tight text-encre">{ile.titreEn}</span>
                 <span className="text-[15px] font-bold text-[#3D5A78]">
-                  {ile.titreFr} · {faites}/{ile.lecons.length}
+                  {langue === "es" ? ile.titreEs : ile.titreFr} · {faites}/{ile.etapes.length}
                 </span>
               </span>
             </button>
             <div className="flex flex-wrap gap-3">
-              {ile.lecons.map((l) => {
-                const ouverte = estOuverte(l.id, progres.lecons);
+              {ile.etapes.map((l) => {
+                const ouverte = estOuverte(l.id, progres.lecons, toutOuvert);
                 const etoiles = progres.lecons[l.id] ?? 0;
                 const estProchaine = prochaine?.id === l.id;
                 if (!ouverte)
@@ -108,7 +140,8 @@ export function Carte({ enfant }: { enfant: string }) {
                   <Link
                     key={l.id}
                     ref={estProchaine ? cible : undefined}
-                    href={`/lecon/${enfant}/${l.id}/`}
+                    href={lienEtape(enfant, l)}
+                    data-etape={l.id}
                     aria-label={`Leçon ${l.numero}${etoiles ? `, ${etoiles} étoiles` : ""}`}
                     className={`w-[74px] h-[74px] rounded-[22px] flex flex-col items-center justify-center text-white ${estProchaine ? "saute ring-4 ring-[#F5C842]" : ""}`}
                     style={{ background: ile.couleur, boxShadow: "0 5px 0 rgba(0,0,0,0.18)" }}

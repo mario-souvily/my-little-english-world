@@ -12,10 +12,52 @@
  * FLUIDITÉ (ADR-017) : les morceaux consécutifs de même langue sont dits en UNE phrase (`regrouper`).
  *   Un appel par morceau faisait recharger la voix Android à chaque fois : la parole était saccadée.
  *   Hauteur (pitch) laissée à 1 : modifiée, certains moteurs Android déforment le son.
- * Plus tard (phase 4) : vrais fichiers sons (Piper, voix britannique) à la place de la synthèse.
+ * VOIX ENREGISTRÉE (ADR-031, 26/12/2026) : pour l'ANGLAIS, on joue d'abord un fichier son préparé d'avance
+ *   (public/voix/*.mp3, fabriqués par scripts/voix/generer_voix.py, table src/contenus/voix-enregistrees.json).
+ *   C'est la même voix sur tous les appareils, vérifiée mot par mot. La synthèse du téléphone ne sert plus que
+ *   de SECOURS : texte absent de la table (prénom de l'enfant, mots de la famille) ou fichier illisible.
+ *   Le français et l'espagnol (langue de la famille) restent dits par la synthèse du téléphone.
+ * PIÈGE : la clé de la table est le texte anglais EXACT (majuscules et ponctuation comprises). Si tu changes un
+ *   texte anglais, relance scripts/voix (sinon l'appli retombe en silence sur la synthèse pour ce texte).
  */
-export type Langue = "en" | "fr";
-const CODES: Record<Langue, string> = { en: "en-GB", fr: "fr-FR" };
+import MANIFESTE from "@/contenus/voix-enregistrees.json";
+
+export type Langue = "en" | "fr" | "es";
+const CODES: Record<Langue, string> = { en: "en-GB", fr: "fr-FR", es: "es-ES" };
+const TABLE = MANIFESTE as Record<string, string>;
+/**
+ * Un morceau à dire : [texte, langue] ; un troisième élément "m" demande la voix d'homme (Max, dans les dialogues).
+ * Clé de la table : le texte pour la voix principale (féminine), « m|texte » pour la voix de Max.
+ */
+export type Morceau = [string, Langue] | [string, Langue, "m"];
+/** Le fichier son d'un texte anglais (nom sans extension), ou undefined s'il n'est pas enregistré. */
+export const fichierVoix = (texte: string, langue: Langue = "en", voix?: "m"): string | undefined => (langue === "en" ? ((voix && TABLE[`${voix}|${texte.trim()}`]) || TABLE[texte.trim()]) : undefined);
+let audio: HTMLAudioElement | null = null; // l'enregistrement en cours de lecture
+
+/** Joue un enregistrement ; la promesse vaut false si le fichier n'a pas pu être lu (on retombe alors sur la synthèse). */
+function jouerFichier(nom: string, lent: boolean): Promise<boolean> {
+  return new Promise((fini) => {
+    try {
+      const a = new Audio(`${process.env.NEXT_PUBLIC_BASE ?? ""}/voix/${nom}.mp3`);
+      audio = a;
+      a.playbackRate = lent ? 0.8 : 1;
+      let rendu = false;
+      const rendre = (ok: boolean) => {
+        if (rendu) return;
+        rendu = true;
+        if (audio === a) audio = null;
+        fini(ok);
+      };
+      a.onended = () => rendre(true);
+      a.onerror = () => rendre(false);
+      a.onpause = () => rendre(true); // coupé par arreter() : on ne redit pas le mot avec la synthèse
+      a.play().catch(() => rendre(false));
+      setTimeout(() => rendre(true), 30000); // filet de sécurité
+    } catch {
+      fini(false);
+    }
+  });
+}
 let jeton = 0; // numéro de la dernière demande : une phrase plus ancienne ne doit plus parler
 
 export function estNatif(): boolean {
@@ -70,6 +112,12 @@ export function prechaufferVoix(): void {
 export async function arreter(): Promise<void> {
   jeton += 1;
   try {
+    audio?.pause();
+    audio = null;
+  } catch {
+    /* rien à arrêter */
+  }
+  try {
     if (estNatif()) {
       const { TextToSpeech } = await import("@capacitor-community/text-to-speech");
       await TextToSpeech.stop();
@@ -93,12 +141,26 @@ export function regrouper(morceaux: [string, Langue][]): [string, Langue][] {
 }
 
 /** Dit une suite de morceaux dans l'ordre, ex. [["bonjour","fr"],["Hello!","en"]]. */
-export async function direSuite(morceaux: [string, Langue][], vitesse = VITESSE_PAR_DEFAUT): Promise<void> {
+export async function direSuite(morceaux: Morceau[], vitesse = VITESSE_PAR_DEFAUT): Promise<void> {
   await arreter();
   const moi = jeton;
-  for (const [texte, langue] of regrouper(morceaux)) {
+  // Les textes enregistrés ne sont jamais collés à leurs voisins (la clé de la table est le texte exact) ;
+  // les autres morceaux voisins de même langue sont regroupés comme avant (ADR-017).
+  const suite: Morceau[] = [];
+  let attente: [string, Langue][] = [];
+  for (const m of morceaux) {
+    if (fichierVoix(m[0], m[1], m[2])) {
+      suite.push(...regrouper(attente), m[2] ? [m[0].trim(), m[1], m[2]] : [m[0].trim(), m[1]]);
+      attente = [];
+    } else attente.push([m[0], m[1]]);
+  }
+  suite.push(...regrouper(attente));
+  for (const [texte, langue, voix] of suite) {
     if (moi !== jeton) return;
     try {
+      const fichier = fichierVoix(texte, langue, voix);
+      if (fichier && (await jouerFichier(fichier, vitesse < VITESSE_PAR_DEFAUT))) continue;
+      if (moi !== jeton) return;
       if (estNatif()) await direNatif(texte, langue, vitesse);
       else await direWeb(texte, langue, vitesse);
     } catch {

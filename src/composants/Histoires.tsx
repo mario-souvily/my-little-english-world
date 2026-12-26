@@ -16,6 +16,7 @@ import { HISTOIRES, type AudioHistoire, type Histoire, type PageHistoire } from 
 import { lireProgres } from "@/donnees/stockage";
 import { modeConsigne, type ModeConsigne } from "@/metier/consignes";
 import { jouerMelodie, sonFin } from "@/metier/sons";
+import { langueFamille } from "@/metier/langue";
 import { arreter, direSuite } from "@/metier/voix";
 import { Compagnon } from "@/composants/Compagnon";
 import { personnaliser } from "@/contenus/histoires-perso";
@@ -94,6 +95,8 @@ function LecteurConte({ enfant, histoire, audio }: { enfant: string; histoire: H
   const [enLecture, setEnLecture] = useState(false);
   const [fini, setFini] = useState(false);
   const [francais, setFrancais] = useState(true);
+  /** KARAOKÉ (ADR-034) : part de la ligne déjà chantée (0 à 1), pour allumer les mots au fil de la musique */
+  const [part, setPart] = useState(0);
   const src = `${process.env.NEXT_PUBLIC_BASE ?? ""}${audio.fichier}`;
   useEffect(() => {
     void arreter(); // coupe la voix de la liste (« Choisis une histoire »)
@@ -110,6 +113,10 @@ function LecteurConte({ enfant, histoire, audio }: { enfant: string; histoire: H
       if ((p.debut ?? 0) <= t + 0.05) k = n;
     });
     setI(k);
+    // Karaoké : on ne connaît que le début de chaque ligne ; les mots s'allument à vitesse régulière jusqu'à la ligne suivante.
+    const debut = histoire.pages[k].debut ?? 0;
+    const suite = histoire.pages[k + 1]?.debut ?? lecteur.current?.duration ?? debut + 4;
+    setPart(Math.min(1, Math.max(0, (t - debut) / Math.max(0.5, suite - debut))));
   };
   const aller = (k: number) => {
     const a = lecteur.current;
@@ -153,7 +160,16 @@ function LecteurConte({ enfant, histoire, audio }: { enfant: string; histoire: H
                 <ImageMot key={`${mot}${k}`} en={mot} cat={cat} taille={page.images.length > 2 ? 80 : page.images.length > 1 ? 105 : 130} />
               ))}
             </span>
-            <span className="titre text-[25px] leading-tight text-encre text-center">{page.affiche}</span>
+            {histoire.sorte === "comptine" ? (
+              <span className="titre text-[clamp(22px,6.5vw,28px)] leading-tight text-center" data-karaoke>
+                {page.affiche.split(" ").map((mot, k, tous) => (
+                  <span key={k} className={k < Math.round(part * tous.length + 0.5) ? "text-[#7E57C2]" : "text-[#C9BDE6]"}>{mot} </span>
+                ))}
+              </span>
+            ) : (
+              <span className="titre text-[25px] leading-tight text-encre text-center">{page.affiche}</span>
+            )}
+            {histoire.sorte === "comptine" && <span className="text-[14px] font-bold text-[#5B3A9E]">🎤 Sing along! · Chante avec la musique</span>}
           </div>
           <div className="w-full bg-white/70 rounded-[26px] px-4 py-3 flex flex-col gap-2 max-h-[200px] overflow-y-auto">
             <p lang="en" className="text-[16px] leading-snug text-encre">{page.anglais}</p>
@@ -225,7 +241,9 @@ function LecteurSynthese({ enfant, histoire, compagnon }: { enfant: string; hist
       }
       if (page.notes) await jouerMelodie(page.notes);
       if (!encore()) return;
-      await direSuite(page.morceaux, histoire.sorte === "comptine" ? 0.6 : 0.65);
+      // Famille hispanophone (ADR-035) : la traduction espagnole de la page remplace le français.
+      const es = langueFamille() === "es" && page.espagnol;
+      await direSuite(es ? page.morceaux.map(([t, l]) => (l === "fr" ? [es, "es"] : [t, l])) : page.morceaux, histoire.sorte === "comptine" ? 0.6 : 0.65);
       if (!encore()) return;
       if (page.dire) {
         setAToi(true);
