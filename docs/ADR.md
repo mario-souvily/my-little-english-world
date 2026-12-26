@@ -209,6 +209,8 @@ Hot cross buns ont été restitués à partir du chant (les répétitions sont c
 
 **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
 
+**Mise à jour du 26/12/2026** : *Pierre Lapin* retiré sur décision de Mario avant la sortie publique (le père « mis en tourte »). Les chansons de Noël aux paroles chrétiennes sont gardées (même décision). Il reste 10 histoires enregistrées.
+
 ## ADR-022 — Fin de jeu qui encourage : feu d'artifice, ballons, messages (21/12/2026)
 
 **Décision** (demande de Mario) : `Bravo.tsx` montre un message selon les étoiles. 3 étoiles = feu d'artifice + ballons qui éclatent + « Bravo, continue comme ça, c'est super ! » ;

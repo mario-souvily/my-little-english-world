@@ -54,6 +54,6 @@ Règles « Familles » respectées : contenu adapté aux enfants, pas de publici
 - Fiche en français d'abord ; la fiche anglaise précise que les consignes sont en français.
 
 ## 6. Points de contenu à trancher avant la sortie publique
-- *Pierre Lapin* (le père « mis en tourte ») et *Benjamin Lapin* (fessée) : à garder ou retirer.
-- Quatre chansons de Noël ont des paroles chrétiennes : à garder ou retirer.
+- *Pierre Lapin* : RETIRÉ (décision de Mario, 26/12/2026). *Benjamin Lapin* (une fessée à la fin) : encore dans l'appli, à trancher.
+- Chansons de Noël aux paroles chrétiennes : GARDÉES (décision de Mario, 26/12/2026).
 - Le nom « My Little English World » : vérifie sur Google Play et à l'INPI qu'aucune appli ou marque ne le porte déjà.
