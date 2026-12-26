@@ -18,7 +18,7 @@ Votre enfant choisit son compagnon (licorne, chat, papillon, tortue…) et part 
 CE QUE CONTIENT L'APPLI
 • 233 mots et petites phrases, en 66 leçons courtes, chacune avec son image
 • 6 jeux : écoute et trouve, memory, glisser le mot, l'intrus, vrai ou faux, et un jeu à deux, chacun à son niveau
-• 10 histoires et 23 comptines et chansons, lues et chantées par de vraies voix
+• 9 histoires et 23 comptines et chansons, lues et chantées par de vraies voix
 • un compagnon qui grandit, avec sa maison à décorer grâce aux étoiles gagnées
 • un album d'autocollants : un autocollant par mot appris
 • les mots de votre famille : ajoutez vos propres mots avec vos photos (le chat, mamie, le doudou)
@@ -55,7 +55,7 @@ Your child picks a companion (unicorn, cat, butterfly, turtle…) and explores a
 WHAT'S INSIDE
 • 233 words and short phrases in 66 short lessons, each with its picture
 • 6 games: listen and find, memory, drag the word, odd one out, yes or no, and a two-player game where each child plays at their own level
-• 10 stories and 23 nursery rhymes and songs, read and sung by real voices
+• 9 stories and 23 nursery rhymes and songs, read and sung by real voices
 • a companion that grows, with a house to decorate using the stars your child earns
 • a sticker album: one sticker for every word learnt
 • your family's words: add your own words with your own photos
