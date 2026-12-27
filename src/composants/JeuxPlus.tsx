@@ -218,7 +218,52 @@ export function JeuPuzzle({ mots, cote, mode, onFin }: { mots: Mot[]; cote: 2 | 
 }
 
 /* ---------- Coloriage ---------- */
-export function JeuColoriage({ dessin, mode, onFin }: { dessin: Coloriage; mode: ModeConsigne; onFin: Fin }) {
+/** Le dessin d'un coloriage : zones (blanches ou peintes) et décor fixe. Sert au jeu, au choix du dessin et aux fiches à imprimer. */
+export function DessinColoriage({ dessin, peint = {}, active, onZone, className }: { dessin: Coloriage; peint?: Record<string, string>; active?: string; onZone?: (id: string) => void; className?: string }) {
+  return (
+    <svg viewBox="0 0 300 300" className={className} role="img" aria-label={dessin.titreFr}>
+      {dessin.zones.map((zn) => (
+        <g key={zn.id}>
+          <g data-zone-id={zn.id} onClick={onZone ? () => onZone(zn.id) : undefined} fill={peint[zn.id] ? COULEURS_MOTS[peint[zn.id]] : "#FFFFFF"} stroke="#123A63" strokeWidth={active === zn.id ? 5 : 3} strokeLinejoin="round" strokeDasharray={active === zn.id ? "9 6" : undefined} style={onZone ? { cursor: "pointer" } : undefined}>
+            {zn.formes.map((d, k) => <path key={k} d={d} />)}
+          </g>
+          {/* Décor fixe (yeux, corps du bonhomme de neige…) : dessiné par-dessus, il laisse passer le doigt. */}
+          {(dessin.decor ?? []).filter((x) => x.apres === zn.id).map((x, i) => (
+            <g key={i} fill={x.couleur} stroke="#123A63" strokeWidth="3" strokeLinejoin="round" pointerEvents="none">{x.formes.map((d, k) => <path key={k} d={d} />)}</g>
+          ))}
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/** Le jeu de coloriage : l'enfant CHOISIT d'abord son dessin (16 dessins), puis le colorie en suivant les consignes. */
+export function JeuColoriages({ dessins, mode, onFin }: { dessins: Coloriage[]; mode: ModeConsigne; onFin: Fin }) {
+  const [choisi, setChoisi] = useState<Coloriage | null>(null);
+  useEffect(() => {
+    const t = setTimeout(() => direSuite(morceauxConsigne("choixColoriage", mode)), 400);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- la consigne est dite une fois, à l'arrivée
+  }, []);
+  if (choisi) return <JeuColoriage dessin={choisi} mode={mode} onFin={onFin} />;
+  return (
+    <div className="flex flex-col items-center gap-4 w-full" data-choix-coloriage>
+      <h1 className="titre text-[30px] leading-none text-encre">Choose a picture!</h1>
+      {mode !== "en" && <p className="text-[15px] font-bold text-[#3D5A78] text-center -mt-2">{sousTitre("choixColoriage", mode)}</p>}
+      <div className="grid grid-cols-2 gap-3 w-full">
+        {dessins.map((d) => (
+          <button key={d.id} type="button" data-dessin={d.id} onClick={() => setChoisi(d)} className="bg-white rounded-[24px] p-2 shadow-[0_5px_0_#CFE3F5] active:translate-y-1 flex flex-col items-center gap-1">
+            <DessinColoriage dessin={d} className="w-full rounded-[16px]" />
+            <span className="titre text-[17px] leading-tight text-encre">{d.titreEn}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+
+function JeuColoriage({ dessin, mode, onFin }: { dessin: Coloriage; mode: ModeConsigne; onFin: Fin }) {
   const [etape, setEtape] = useState(0); // numéro de la zone demandée ; = zones.length quand tout est fait (coloriage libre)
   const [couleur, setCouleur] = useState<string | null>(null);
   const [peint, setPeint] = useState<Record<string, string>>({});
@@ -259,13 +304,7 @@ export function JeuColoriage({ dessin, mode, onFin }: { dessin: Coloriage; mode:
         {zone && <BoutonSon taille={56} onClick={() => dire(consigneZone(zone))} etiquette="Réécouter la consigne" />}
       </div>
       {mode !== "en" && <p className="text-[15px] font-bold text-[#3D5A78] text-center -mt-2">{zone ? `${zone[langue]} → ${zone.couleur}` : langue === "es" ? "Colorea como quieras, luego toca «Finish»." : "Colorie comme tu veux, puis touche « Finish »."}</p>}
-      <svg viewBox="0 0 300 300" className={`w-full max-w-[340px] rounded-[26px] bg-white shadow-[0_8px_0_#CFE3F5] ${secoue ? "animate-[secoue_0.4s]" : ""}`} role="img" aria-label={dessin.titreFr}>
-        {dessin.zones.map((zn) => (
-          <g key={zn.id} data-zone-id={zn.id} onClick={() => toucher(zn.id)} fill={peint[zn.id] ? COULEURS_MOTS[peint[zn.id]] : "#FFFFFF"} stroke="#123A63" strokeWidth={zone?.id === zn.id ? 5 : 3} strokeLinejoin="round" strokeDasharray={zone?.id === zn.id ? "9 6" : undefined} style={{ cursor: "pointer" }}>
-            {zn.formes.map((d, k) => <path key={k} d={d} />)}
-          </g>
-        ))}
-      </svg>
+      <DessinColoriage dessin={dessin} peint={peint} active={zone?.id} onZone={toucher} className={`w-full max-w-[340px] rounded-[26px] bg-white shadow-[0_8px_0_#CFE3F5] ${secoue ? "animate-[secoue_0.4s]" : ""}`} />
       <div className="grid grid-cols-6 gap-2 w-full" role="radiogroup" aria-label="Couleurs">
         {Object.entries(COULEURS_MOTS).map(([nom, hex]) => (
           <button key={nom} type="button" role="radio" aria-checked={couleur === nom} aria-label={nom} data-couleur={nom} onClick={() => { setCouleur(nom); void dire(nom); }} className={`aspect-square rounded-full border-[4px] ${couleur === nom ? "border-[#123A63] scale-110" : "border-white"} shadow-[0_3px_0_rgba(0,0,0,0.18)]`} style={{ background: hex }} />

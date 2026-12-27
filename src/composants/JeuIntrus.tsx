@@ -5,6 +5,7 @@
  * - Intrus trouvé : son joyeux, le mot est redit, question suivante.
  * - Autre dessin : son doux, la carte se grise ; l'enfant réessaie (on ne perd jamais). Compte une erreur.
  */
+import { useTr } from "@/donnees/useTr";
 import { useEffect, useRef, useState } from "react";
 import { ImageMot } from "@/composants/ImageMot";
 import type { Mot } from "@/contenus/vocabulaire";
@@ -14,6 +15,7 @@ import { sonBravo, sonEssaieEncore } from "@/metier/sons";
 import { dire, direSuite } from "@/metier/voix";
 
 export function JeuIntrus({ questions, mode = "fr", onFin }: { questions: QuestionIntrus[]; mode?: ModeConsigne; onFin: (r: { erreurs: number }) => void }) {
+  const tr = useTr(); // textes dans la langue de la famille (useTr.ts)
   const [index, setIndex] = useState(0);
   const [rates, setRates] = useState<string[]>([]);
   const [gagne, setGagne] = useState(false);
@@ -57,7 +59,7 @@ export function JeuIntrus({ questions, mode = "fr", onFin }: { questions: Questi
         ))}
       </div>
       <h1 className="titre text-[30px] leading-none text-encre text-center">Which one is different?</h1>
-      {mode !== "en" && <p className="text-[16px] font-bold text-[#3D5A78] -mt-3 text-center">Touche le dessin qui ne va pas avec les autres.</p>}
+      {mode !== "en" && <p className="text-[16px] font-bold text-[#3D5A78] -mt-3 text-center">{tr("Touche le dessin qui ne va pas avec les autres.")}</p>}
       <div className="grid grid-cols-2 gap-4 w-full">
         {q.choix.map((m) => {
           const bon = gagne && m === q.intrus;

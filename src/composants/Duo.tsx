@@ -10,6 +10,7 @@
  * chacun reçoit des étoiles bonus pour sa maison, et ses réponses sont enregistrées dans ses progrès.
  * Il faut au moins deux enfants dans la famille (espace parent).
  */
+import { useTr } from "@/donnees/useTr";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BoutonRetour } from "@/composants/BoutonRetour";
@@ -54,6 +55,7 @@ function preparer(profil: Profil): Joueur {
 }
 
 export function Duo() {
+  const tr = useTr(); // textes dans la langue de la famille (useTr.ts)
   const famille = useFamille();
   const [choisis, setChoisis] = useState<string[] | null>(null);
   const [joueurs, setJoueurs] = useState<Joueur[] | null>(null);
@@ -72,7 +74,7 @@ export function Duo() {
       ajouterBonus(j.profil.cle, bonusDuo(j.points));
     }
     sonFin();
-    const t = setTimeout(() => direSuite([[`Bravo ${joueurs[0].profil.prenom} et ${joueurs[1].profil.prenom} ! Vous formez une super équipe !`, "fr"], ["Great team!", "en"]]), 700);
+    const t = setTimeout(() => direSuite([[tr("Bravo {0} et {1} ! Vous formez une super équipe !", joueurs[0].profil.prenom, joueurs[1].profil.prenom), tr.langue], ["Great team!", "en"]]), 700);
     return () => clearTimeout(t);
   }, [termine, joueurs]);
   if (!famille || choisis === null) return <main className="min-h-screen bg-ciel" />;
@@ -93,10 +95,10 @@ export function Duo() {
       <main className={cadre}>
         {entete}
         {famille.length < 2 ? (
-          <p className="text-[18px] font-bold text-center mt-8">Il faut deux enfants pour jouer ensemble. Ajoute un enfant dans l&apos;espace parent.</p>
+          <p className="text-[18px] font-bold text-center mt-8">{tr("Il faut deux enfants pour jouer ensemble. Ajoute un enfant dans l'espace parent.")}</p>
         ) : (
           <>
-            <p className="text-[18px] font-bold text-[#3D5A78] text-center">Qui joue ? Touche les deux joueurs.</p>
+            <p className="text-[18px] font-bold text-[#3D5A78] text-center">{tr("Qui joue ? Touche les deux joueurs.")}</p>
             <div className="flex gap-4 flex-wrap justify-center">
               {famille.map((e) => {
                 const c = lireCompagnon(e.cle);
@@ -137,7 +139,7 @@ export function Duo() {
         {entete}
         <Celebration niveau={3} />
         <h2 className="titre text-[44px] leading-none text-encre text-center">Great team!</h2>
-        <p className="text-[18px] font-bold text-[#3D5A78] text-center -mt-2">Bravo à vous deux, vous formez une super équipe !</p>
+        <p className="text-[18px] font-bold text-[#3D5A78] text-center -mt-2">{tr("Bravo à vous deux, vous formez une super équipe !")}</p>
         <div className="flex gap-4 w-full justify-center">
           {joueurs.map((j) => (
             <div key={j.profil.cle} data-points={j.points} className="flex-1 max-w-[220px] bg-white rounded-[30px] py-4 px-2 flex flex-col items-center gap-2 shadow-[0_7px_0_#CFE3F5]">
@@ -148,7 +150,7 @@ export function Duo() {
               <span className="text-[20px] leading-none" aria-label={`${j.points} mots trouvés du premier coup`}>
                 {"⭐".repeat(j.points) || "💛"}
               </span>
-              <span className="text-[14px] font-bold text-[#8A6A00]">+ {bonusDuo(j.points)} ⭐ pour la maison</span>
+              <span className="text-[14px] font-bold text-[#8A6A00]">+ {bonusDuo(j.points)} ⭐ {tr("pour la maison")}</span>
             </div>
           ))}
         </div>
@@ -166,7 +168,7 @@ export function Duo() {
   const qui = tour % 2;
   const j = joueurs[qui];
   const q = j.questions[Math.floor(tour / 2)];
-  const annonce: [string, Langue][] = [[`À toi, ${j.profil.prenom} !`, "fr"], ...(tour < 2 ? morceauxConsigne("jeu", "fr") : [])];
+  const annonce: [string, Langue][] = [[tr("À toi, {0} !", j.profil.prenom), tr.langue], ...(tour < 2 ? morceauxConsigne("jeu", "fr") : [])];
   return (
     <main className={cadre}>
       {entete}

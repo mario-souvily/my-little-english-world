@@ -9,9 +9,11 @@
  * Mise en page papier : classes « feuille » et « non-imprime », règles @media print de globals.css.
  * Les images sont celles de l'appli (Fluent Emoji, licence MIT : l'impression pour la famille est permise).
  */
+import { useTr } from "@/donnees/useTr";
 import { useState } from "react";
 import { BoutonRetour } from "@/composants/BoutonRetour";
 import { ImageMot } from "@/composants/ImageMot";
+import { DessinColoriage } from "@/composants/JeuxPlus";
 import { COLORIAGES, consigneZone } from "@/contenus/jeux-plus";
 import { ILES } from "@/contenus/vocabulaire";
 import { imprimer } from "@/metier/imprimer";
@@ -23,6 +25,7 @@ const LETTRES = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const paquets = <T,>(l: T[], n: number): T[][] => Array.from({ length: Math.ceil(l.length / n) }, (_, i) => l.slice(i * n, i * n + n));
 
 export function Fiches() {
+  const tr = useTr(); // textes dans la langue de la famille (useTr.ts)
   const [sorte, setSorte] = useState<Sorte>("cartes");
   const [ile, setIle] = useState(ILES[1].cle);
   const [echec, setEchec] = useState(false);
@@ -37,20 +40,20 @@ export function Fiches() {
       <div className="non-imprime self-stretch flex flex-col gap-3">
         <div className="flex items-center gap-4">
           <BoutonRetour vers="/parents/" />
-          <h1 className="titre text-[28px]">Fiches à imprimer</h1>
+          <h1 className="titre text-[28px]">{tr("Fiches à imprimer")}</h1>
         </div>
-        <div className="flex gap-2">{bouton("cartes", "Cartes de mots")}{bouton("coloriages", "Coloriages")}{bouton("ecriture", "Écriture")}</div>
+        <div className="flex gap-2">{bouton("cartes", tr("Cartes de mots"))}{bouton("coloriages", tr("Coloriages"))}{bouton("ecriture", tr("Écriture"))}</div>
         {sorte === "cartes" && (
           <label className="flex flex-col gap-1 text-[15px] font-bold">
-            Île
+            {tr("Île")}
             <select value={ile} data-choix-ile onChange={(e) => setIle(e.target.value)} className="h-12 px-3 rounded-2xl border-2 border-[#9ACFE3] bg-white text-[16px]">
               {ILES.map((i) => <option key={i.cle} value={i.cle}>{i.titreEn} · {i.titreFr}</option>)}
             </select>
           </label>
         )}
-        <button type="button" data-imprimer onClick={async () => setEchec(!(await imprimer(`My Little English World - ${sorte}`)))} className="titre h-14 rounded-full bg-feuille shadow-[0_6px_0_#1C6646] text-white text-[22px] active:translate-y-1">🖨️ Imprimer</button>
-        {echec && <p className="text-[15px] font-bold text-corail" role="status">L&apos;impression n&apos;a pas pu être lancée sur cet appareil. Ouvre l&apos;appli sur un ordinateur, ou vérifie qu&apos;un service d&apos;impression est installé.</p>}
-        <p className="text-[14px] text-[#3D5A78]">Aperçu ci-dessous. Sur le téléphone, « Enregistrer en PDF » permet d&apos;envoyer la fiche à une imprimante plus tard.</p>
+        <button type="button" data-imprimer onClick={async () => setEchec(!(await imprimer(`My Little English World - ${sorte}`)))} className="titre h-14 rounded-full bg-feuille shadow-[0_6px_0_#1C6646] text-white text-[22px] active:translate-y-1">{tr("🖨️ Imprimer")}</button>
+        {echec && <p className="text-[15px] font-bold text-corail" role="status">{tr("L'impression n'a pas pu être lancée sur cet appareil. Ouvre l'appli sur un ordinateur, ou vérifie qu'un service d'impression est installé.")}</p>}
+        <p className="text-[14px] text-[#3D5A78]">{tr("Aperçu ci-dessous. Sur le téléphone, « Enregistrer en PDF » permet d'envoyer la fiche à une imprimante plus tard.")}</p>
       </div>
 
       {sorte === "cartes" && paquets(mots, 12).map((page, p) => (
@@ -71,9 +74,7 @@ export function Fiches() {
       {sorte === "coloriages" && COLORIAGES.map((c) => (
         <section key={c.id} className="feuille w-full bg-white rounded-[20px] p-4 flex flex-col items-center gap-3">
           <h2 className="titre text-[24px] text-encre self-start">{c.titreEn} <span className="text-[14px] font-bold text-[#3D5A78]">· {c.titreFr}</span></h2>
-          <svg viewBox="0 0 300 300" className="w-full max-w-[520px]" role="img" aria-label={c.titreFr}>
-            {c.zones.map((z) => <g key={z.id} fill="#FFFFFF" stroke="#111111" strokeWidth="3" strokeLinejoin="round">{z.formes.map((d, k) => <path key={k} d={d} />)}</g>)}
-          </svg>
+          <DessinColoriage dessin={c} className="w-full max-w-[520px]" />
           <ol className="self-start text-[17px] leading-relaxed list-decimal pl-6">
             {c.zones.map((z) => <li key={z.id}>{consigneZone(z)} <span className="text-[13px] text-[#3D5A78]">({z[langue]})</span></li>)}
           </ol>
@@ -82,7 +83,7 @@ export function Fiches() {
 
       {sorte === "ecriture" && paquets(LETTRES, 7).map((groupe, p) => (
         <section key={p} className="feuille w-full bg-white rounded-[20px] p-4 flex flex-col gap-1">
-          <h2 className="titre text-[20px] text-encre mb-1">Write the letters <span className="text-[14px] font-bold text-[#3D5A78]">· Repasse sur les lettres, puis écris-les tout seul</span></h2>
+          <h2 className="titre text-[20px] text-encre mb-1">Write the letters <span className="text-[14px] font-bold text-[#3D5A78]">{tr("· Repasse sur les lettres, puis écris-les tout seul")}</span></h2>
           {groupe.map((l) => (
             <div key={l} className="flex items-end gap-3 border-b-2 border-[#9AA8B8] pb-1" style={{ minHeight: 86 }}>
               {[0, 1, 2].map((k) => <span key={k} className="titre leading-none text-[#C9D3DE]" style={{ fontSize: 62 }}>{l}{l.toLowerCase()}</span>)}

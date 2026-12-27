@@ -27,7 +27,7 @@ export interface Accessoire {
 }
 export const ACCESSOIRES: Accessoire[] = [
   { id: "a-bow", emoji: "🎀", en: "a bow", fr: "un nœud", prix: 4, endroit: "tete" },
-  { id: "a-balloon", emoji: "🎈", en: "a balloon", fr: "un ballon", prix: 5, endroit: "main" },
+  { id: "a-balloon", emoji: "🎈", en: "a balloon", fr: "un ballon de baudruche", prix: 5, endroit: "main" },
   { id: "a-scarf", emoji: "🧣", en: "a scarf", fr: "une écharpe", prix: 6, endroit: "cou" },
   { id: "a-cap", emoji: "🧢", en: "a cap", fr: "une casquette", prix: 8, endroit: "tete" },
   { id: "a-flower", emoji: "🌸", en: "a flower", fr: "une fleur", prix: 8, endroit: "main" },

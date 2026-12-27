@@ -233,7 +233,11 @@ for (let d = 0; d < 3; d++) {
 }
 await bravo(p);
 await p.goto(`${BASE}/jeux/alessia/coloriage/`);
-await p.waitForSelector("[data-coloriage]");
+await p.waitForSelector("[data-choix-coloriage]");
+ok((await p.locator("[data-dessin]").count()) === 16, "16 dessins à choisir");
+await photo(p, "coloriage-choix");
+await p.locator('[data-dessin="bonhomme"]').click();
+await p.waitForSelector('[data-coloriage="bonhomme"]');
 const toucherZone = (id) => p.evaluate((z) => document.querySelector(`[data-zone-id="${z}"]`).dispatchEvent(new MouseEvent("click", { bubbles: true })), id);
 for (let i = 0; i < 8 && (await p.getAttribute("[data-coloriage]", "data-zone")); i++) {
   const z = await p.getAttribute("[data-coloriage]", "data-zone"), c = await p.getAttribute("[data-coloriage]", "data-couleur-voulue");
@@ -293,7 +297,7 @@ await p.selectOption("[data-choix-ile]", "alphabet");
 ok((await p.locator(".carte").count()) === 26 && (await p.locator(".feuille").count()) === 3, "26 cartes de l'alphabet sur 3 feuilles");
 await photo(p, "fiches-cartes");
 await p.locator('[data-fiche="coloriages"]').click();
-ok((await p.locator(".feuille svg").count()) === 6, "6 coloriages");
+ok((await p.locator(".feuille svg").count()) === 16, "16 coloriages à imprimer");
 await p.locator('[data-fiche="ecriture"]').click();
 ok((await p.locator(".feuille").count()) === 4, "4 feuilles d'écriture");
 await photo(p, "fiches-ecriture");
@@ -325,7 +329,17 @@ await photo(es, "espagnol");
 await es.goto(`${BASE}/carte/alessia/`);
 await es.waitForSelector("text=Los colores");
 // Les autres écrans en espagnol : aucun écart avec la page exportée (erreur React n° 418), relevé en fin de robot.
-for (const e of ["/", "/enfant/alessia/", "/lecon/alessia/verbes-1/", "/jeux/alessia/simon/", "/activite/alessia/dialogue-bonjour/", "/imprimer/", "/tutoriel/", "/histoires/alessia/couleurs-de-lily/", "/jeux/alessia/coloriage/"]) { await es.goto(`${BASE}${e}`); await es.waitForTimeout(500); }
+for (const e of ["/", "/enfant/alessia/", "/lecon/alessia/verbes-1/", "/jeux/alessia/simon/", "/activite/alessia/dialogue-bonjour/", "/imprimer/", "/tutoriel/", "/histoires/alessia/couleurs-de-lily/", "/jeux/alessia/coloriage/", "/maison/alessia/", "/defis/alessia/", "/chasse/alessia/", "/album/alessia/", "/duo/", "/diplome/alessia/", "/voiture/alessia/"]) { await es.goto(`${BASE}${e}`); await es.waitForTimeout(500); }
+await es.goto(`${BASE}/jeux/alessia/`);
+await es.waitForSelector("text=Simón dice");
+ok(!(await es.locator("main").innerText()).includes("Trouve les paires"), "menu des jeux en espagnol");
+await es.goto(`${BASE}/parents/`);
+{ const [a, c] = (await es.getByText(/Cuánto es/).innerText()).match(/\d+/g).map(Number); await es.locator("#rep").fill(String(a * c)); await es.locator("#rep").press("Enter"); }
+await es.waitForSelector("text=Espacio de padres");
+const parent = await es.locator("main").innerText();
+ok(["Copia de seguridad y cambio de teléfono", "Las palabras de la familia", "Resumen de la semana", "Añadir un niño", "Fichas para imprimir", "Ajustes"].every((x) => parent.includes(x)), "espace parent en espagnol");
+ok(!/Sauvegarde|Réglages|Ajouter un enfant|Bilan de la semaine/.test(parent), "plus de titres français dans l'espace parent");
+await photo(es, "parents-espagnol");
 await es.goto(`${BASE}/tutoriel/`);
 await es.waitForSelector("text=¡Bienvenidos!");
 ok(true, "tutoriel en espagnol");
@@ -335,7 +349,7 @@ await es.context().close();
 
 // ---------- K. Tous les écrans, sur 7 tailles d'appareil : rien ne dépasse en largeur ----------
 const TAILLES = [[320, 568, "petit-telephone"], [360, 740, "telephone"], [412, 915, "grand-telephone"], [600, 960, "petite-tablette"], [800, 1280, "tablette"], [1280, 800, "tablette-paysage"], [1024, 1366, "grande-tablette"]];
-const ECRANS = ["/", "/enfant/alessia/", "/carte/alessia/", "/lecon/alessia/alphabet-1/", "/lecon/alessia/ou-1/", "/activite/alessia/dialogue-magasin/", "/activite/alessia/tracer-2/", "/activite/alessia/epeler-8/", "/activite/alessia/phrase-3/", "/activite/alessia/lire-8/", "/jeux/alessia/", "/jeux/alessia/bingo/", "/jeux/alessia/coloriage/", "/jeux/alessia/simon/", "/jeux/alessia/puzzle/", "/histoires/alessia/", "/histoires/alessia/pique-nique/", "/maison/alessia/", "/album/alessia/", "/parents/", "/imprimer/", "/tutoriel/"];
+const ECRANS = ["/", "/enfant/alessia/", "/carte/alessia/", "/lecon/alessia/alphabet-1/", "/lecon/alessia/ou-1/", "/activite/alessia/dialogue-magasin/", "/activite/alessia/tracer-2/", "/activite/alessia/epeler-8/", "/activite/alessia/phrase-3/", "/activite/alessia/lire-8/", "/jeux/alessia/", "/jeux/alessia/bingo/", "/jeux/alessia/coloriage/", "/jeux/alessia/simon/", "/jeux/alessia/puzzle/", "/histoires/alessia/", "/histoires/alessia/pique-nique/", "/maison/alessia/", "/album/alessia/", "/parents/", "/imprimer/", "/tutoriel/", "/chasse/alessia/", "/defis/alessia/", "/duo/", "/voiture/alessia/"];
 const etat = await p.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith("mlew.") && k !== "mlew.graine").map((k) => [k, JSON.parse(localStorage.getItem(k))])));
 for (const [w, h, nom] of TAILLES) {
   const q = await ouvrir(etat, { taille: { width: w, height: h } });

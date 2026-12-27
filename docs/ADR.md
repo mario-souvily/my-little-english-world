@@ -468,7 +468,7 @@ NE PAS REVENIR SUR CE CHOIX sans validation humaine.
 
 ## ADR-034 — Simon says, bingo, puzzle, coloriage, karaoké (26/12/2026, « la totalité »)
 
-- **Décision** : quatre jeux ajoutés au menu (`JeuxPlus.tsx`, `src/contenus/jeux-plus.ts`), chacun donne des étoiles pour la maison. Simon says et le coloriage se jouent même sans mots appris. Le karaoké (refusé le 25/12, demandé le 26/12) : dans le lecteur de chansons, les mots de la ligne s'allument au fil de la musique.
+- **Décision** : quatre jeux ajoutés au menu (`JeuxPlus.tsx`, `src/contenus/jeux-plus.ts`), chacun donne des étoiles pour la maison. Coloriage : **16 dessins**, au choix de l'enfant (6 le 26/12, 10 ajoutés le 27/12 à la demande de Mario : « il faudrait compléter encore ») ; jamais de zone à colorier en blanc. Simon says et le coloriage se jouent même sans mots appris. Le karaoké (refusé le 25/12, demandé le 26/12) : dans le lecteur de chansons, les mots de la ligne s'allument au fil de la musique.
 - **Limites connues** : Simon says fait confiance à l'enfant (l'appli ne le voit pas) ; le karaoké connaît le début de chaque LIGNE, pas de chaque mot : les mots s'allument à vitesse régulière.
 - **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
 
@@ -477,7 +477,7 @@ NE PAS REVENIR SUR CE CHOIX sans validation humaine.
 - **Tutoriel** (`Tutoriel.tsx`) : six écrans au premier lancement, à revoir depuis l'espace parent.
 - **Sauvegarde et transfert sans serveur** (`sauvegarde.ts`, `SectionSauvegarde.tsx`) : un code de texte à copier ou à envoyer, à coller sur l'autre appareil ; restaurer FUSIONNE (rien n'est perdu). Sans les photos des mots de la famille. Un code de l'édition famille est lisible par l'édition publique.
 - **Fiches à imprimer** (`Fiches.tsx`, `/imprimer/`) : cartes de mots par île, six coloriages avec leurs consignes, lignes d'écriture. Sur Android, impression par un **plugin maison** (`ImprimerPlugin.java`, service d'impression d'Android, « Enregistrer en PDF ») : ceci REVIENT sur le refus de l'ADR-030 (« impression depuis Android »), à la demande de Mario.
-- **Espagnol** (`langue.ts`, réglage « Langue de la famille », aussi sur l'écran de bienvenue) : consignes, traduction de chaque mot (396 traductions), dialogues, histoires, tutoriel, accueil, carte, félicitations. **Limite connue** : l'espace parent, les pages légales et quelques écrans secondaires (chasse au trésor, défis, maison, diplôme, jeu à deux, mot du jour) restent en français. Italien et allemand : écartés par Mario.
+- **Espagnol** (`langue.ts`, réglage « Langue de la famille », aussi sur l'écran de bienvenue) : consignes, traduction de chaque mot (396 traductions), dialogues, histoires, tutoriel, et **tous les écrans**, espace parent compris (terminé le 27/12/2026). Les textes des écrans passent par `tr("texte français")` (`useTr.ts`) et la table `src/contenus/traductions-es.ts` (189 textes) ; un test relève tout texte sans traduction. **Limites connues** : les deux pages légales (confidentialité, crédits), la section « Mise à jour de l'appli » (édition famille seulement), le mot du jour de l'accueil et du widget, et les étiquettes pour lecteurs d'écran restent en français. La traduction n'a pas été relue par une personne hispanophone. Italien et allemand comme langues de consigne : écartés par Mario.
 - **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**
 
 ## ADR-036 — Des histoires d'aujourd'hui à la place des contes de 1900 (26/12/2026, demande de Mario : « beaucoup trop compliquées »)
@@ -497,3 +497,10 @@ NE PAS REVENIR SUR CE CHOIX sans validation humaine.
 
 - **Vérifié** : `tests/parcours.test.ts` (2 434 contrôles : contenus, traductions, images, ouverture des niveaux, dialogues, histoires, jeux, sauvegarde, un enregistrement par texte) ; `tests/recompenses.test.ts` (27 126) ; `tests/robot-parcours.mjs` (258 : joue à chaque activité et à chaque jeu, bonne et mauvaise réponse, tracé accepté et gribouillage refusé, transfert entre deux appareils, espagnol, 22 écrans × 7 tailles d'appareil, aucune erreur JavaScript) ; `tests/robot-nouveautes.mjs` (96) ; `tests/robot-public.mjs` (13). Voix : 842 fichiers, 839 reconnus par le contrôle automatique.
 - **Non vérifié** (impossible sans téléphone ni oreille) : la qualité de la voix à l'écoute ; le micro sur Android (permission, enregistrement) ; l'impression sur Android (plugin compilé, jamais lancé) ; le tracé au doigt sur un vrai écran ; l'affichage sur une vraie tablette ; les trois mots non reconnus (`ball`, `owl`, `tea`).
+
+### Compléments du 27/12/2026
+
+- Espagnol terminé pour tous les écrans (ADR-035), 10 coloriages ajoutés et choix du dessin (ADR-034), captures de la fiche Google Play refaites (`store/captures/`, 10 images), boutons de la leçon resserrés pour les écrans de 360 px.
+- **Vérifié** : `tests/parcours.test.ts` (2 733), `tests/robot-parcours.mjs` (290, dont l'espace parent et 16 écrans en espagnol), `tests/robot-nouveautes.mjs` (96), `tests/robot-public.mjs` (13). Voix : 897 fichiers, 894 reconnus.
+- **Retour de Mario (27/12)** : la voix lui convient (« plutôt bien ») ; il a essayé l'appli, mais pas encore l'impression ni le tracé.
+- **Reste à Mario** (il le fera « à la toute fin ») : clé Pexels, compte Google Play, clé de signature, mise en ligne de la politique de confidentialité, test fermé.

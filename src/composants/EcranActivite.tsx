@@ -5,6 +5,7 @@
  * étoiles enregistrées dans Progres.lecons[<id>] et bouton vers l'étape suivante.
  * Les règles de chaque activité sont dans src/composants/activites/.
  */
+import { useTr } from "@/donnees/useTr";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ActiviteDialogue } from "@/composants/activites/ActiviteDialogue";
@@ -23,6 +24,7 @@ import { etoilesPour } from "@/metier/jeu";
 import { accessoiresPortes } from "@/metier/recompenses";
 
 export function EcranActivite({ enfant, id }: { enfant: string; id: string }) {
+  const tr = useTr(); // textes dans la langue de la famille (useTr.ts)
   const activite = activiteDe(id)!;
   const groupe = groupeDeLEtape(id)!;
   const [etoiles, setEtoiles] = useState<number | null>(null);
@@ -72,7 +74,7 @@ export function EcranActivite({ enfant, id }: { enfant: string; id: string }) {
           carte={carte}
           suite={suivante ? lienEtape(enfant, suivante) : undefined}
           pause={faitesAujourdhui >= 3}
-          message={!suivante ? "Bravo ! Tu as fini cette partie. Retourne sur la carte pour la suite." : faitesAujourdhui >= 3 ? "Tu as bien travaillé ! C'est assez pour aujourd'hui. À demain !" : undefined}
+          message={!suivante ? tr("Bravo ! Tu as fini cette partie. Retourne sur la carte pour la suite.") : faitesAujourdhui >= 3 ? tr("Tu as bien travaillé ! C'est assez pour aujourd'hui. À demain !") : undefined}
           rejouer={() => { setPartie(partie + 1); setEtoiles(null); }}
         />
       )}

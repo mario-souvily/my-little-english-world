@@ -5,6 +5,7 @@
  * avec ces mots (au moins 2 mots). La partie donne des étoiles bonus. Aucun progrès mot par mot n'est enregistré
  * (ces mots ne sont pas dans le vocabulaire commun et ne sont pas partagés entre appareils).
  */
+import { useTr } from "@/donnees/useTr";
 import { useEffect, useState } from "react";
 import { BoutonRetour } from "@/composants/BoutonRetour";
 import { BoutonSon } from "@/composants/BoutonSon";
@@ -24,6 +25,7 @@ import { direSuite, type Langue } from "@/metier/voix";
 type Etape = { nom: "decouverte"; i: number } | { nom: "jeu"; questions: Question[] } | { nom: "bravo"; etoiles: number };
 
 export function MesMots({ enfant }: { enfant: string }) {
+  const tr = useTr(); // textes dans la langue de la famille (useTr.ts)
   const profil = useProfil(enfant);
   const [mots, setMots] = useState<Mot[] | null>(null);
   const [etape, setEtape] = useState<Etape>({ nom: "decouverte", i: 0 });
@@ -43,7 +45,7 @@ export function MesMots({ enfant }: { enfant: string }) {
   const mot = mots && etape.nom === "decouverte" ? (mots[etape.i] ?? null) : null;
   useEffect(() => {
     if (!mot) return;
-    const dit: [string, Langue][] = direFr && mot.fr ? [[mot.fr, "fr"], [mot.en, "en"]] : [[mot.en, "en"]];
+    const dit: [string, Langue][] = direFr && mot.fr ? [[mot.fr, tr.langue], [mot.en, "en"]] : [[mot.en, "en"]];
     const premier = etape.nom === "decouverte" && etape.i === 0;
     const t = setTimeout(() => direSuite(premier ? [...morceauxConsigne("mesMots", mode), ...dit] : dit), 400);
     return () => clearTimeout(t);
@@ -66,7 +68,7 @@ export function MesMots({ enfant }: { enfant: string }) {
         <span className="titre text-[20px] text-[#8A4B14] text-center">📸 My family words</span>
         <span className="w-[52px]" />
       </div>
-      {mots.length === 0 && <p className="text-[18px] font-bold text-center mt-10 text-[#8A4B14]">Pas encore de mots. Demande à papa ou maman d&apos;en ajouter dans l&apos;espace parent !</p>}
+      {mots.length === 0 && <p className="text-[18px] font-bold text-center mt-10 text-[#8A4B14]">{tr("Pas encore de mots. Demande à papa ou maman d'en ajouter dans l'espace parent !")}</p>}
       {etape.nom === "decouverte" && mot && (
         <>
           <div className="flex gap-1.5 w-full">
@@ -121,7 +123,7 @@ export function MesMots({ enfant }: { enfant: string }) {
           accessoires={accessoires}
           carte={menu}
           retour="Games"
-          message={`+ ${etape.etoiles} ⭐ pour la maison de ton ami !`}
+          message={tr("+ {0} ⭐ pour la maison de ton ami !", etape.etoiles)}
           rejouer={() => {
             setPartie(partie + 1);
             setEtape({ nom: "decouverte", i: 0 });

@@ -13,6 +13,7 @@
  */
 import { ILES, type Mot } from "@/contenus/vocabulaire";
 import { MISSIONS_PAR_JOUR, type Progres } from "@/donnees/stockage";
+import { langueFamille } from "@/metier/langue";
 import type { Langue } from "@/metier/voix";
 
 /** Catégories qu'on peut chercher chez soi. */
@@ -24,16 +25,19 @@ export interface Mission {
   mot: Mot;
   en: string;
   fr: string;
+  /** la même consigne en espagnol (langue de la famille, ADR-035) */
+  es: string;
 }
 
 const frSimple = (m: Mot) => m.fr.replace(/\s*\(.*\)/, "");
+const esSimple = (m: Mot) => (m.es ?? m.fr).replace(/\s*\(.*\)/, "");
 export function missionPour(m: Mot): Mission {
-  if (m.cat === "couleurs") return { mot: m, en: `Find something ${m.en}!`, fr: `Trouve quelque chose de cette couleur : ${frSimple(m)} !` };
-  if (m.cat === "corps") return { mot: m, en: `Show me your ${m.en}!`, fr: `Montre-moi : ${frSimple(m)} !` };
-  return { mot: m, en: `Let's find: ${m.en}!`, fr: `Cherche dans la maison : ${frSimple(m)} !` };
+  if (m.cat === "couleurs") return { mot: m, en: `Find something ${m.en}!`, fr: `Trouve quelque chose de cette couleur : ${frSimple(m)} !`, es: `Busca algo de este color: ${esSimple(m)}.` };
+  if (m.cat === "corps") return { mot: m, en: `Show me your ${m.en}!`, fr: `Montre-moi : ${frSimple(m)} !`, es: `Enséñame: ${esSimple(m)}.` };
+  return { mot: m, en: `Let's find: ${m.en}!`, fr: `Cherche dans la maison : ${frSimple(m)} !`, es: `Busca por la casa: ${esSimple(m)}.` };
 }
 /** Ce que dit la voix pour une mission (français d'abord, sauf si l'enfant est passé aux consignes en anglais). */
-export const voixMission = (x: Mission, anglaisSeul: boolean): [string, Langue][] => (anglaisSeul ? [[x.en, "en"]] : [[x.fr, "fr"], [x.en, "en"]]);
+export const voixMission = (x: Mission, anglaisSeul: boolean): [string, Langue][] => (anglaisSeul ? [[x.en, "en"]] : [langueFamille() === "es" ? [x.es, "es"] : [x.fr, "fr"], [x.en, "en"]]);
 
 /** Petit générateur pseudo-aléatoire reproductible (même graine = même suite). */
 function hasard(graine: string): () => number {

@@ -25,7 +25,7 @@ CE QUE CONTIENT L'APPLI
 • 10 jeux : écoute et trouve, memory, glisser le mot, l'intrus, vrai ou faux, Simon says, bingo, puzzle, coloriage en anglais, et un jeu à deux, chacun à son niveau
 • 15 histoires d'aujourd'hui, simples et douces, écrites pour les débutants, et 23 comptines et chansons à chanter en karaoké
 • des îles de saison : Halloween, Noël, Pâques, l'été à la plage
-• des fiches à imprimer (cartes de mots, coloriages, écriture), une sauvegarde pour changer de téléphone, et les consignes en français ou en espagnol
+• des fiches à imprimer (cartes de mots, coloriages, écriture), une sauvegarde pour changer de téléphone, et toute l'appli en français ou en espagnol
 • un compagnon qui grandit, avec sa maison à décorer grâce aux étoiles gagnées
 • un album d'autocollants : un autocollant par mot appris
 • les mots de votre famille : ajoutez vos propres mots avec vos photos (le chat, mamie, le doudou)
@@ -69,7 +69,7 @@ WHAT'S INSIDE
 • 10 games: listen and find, memory, drag the word, odd one out, yes or no, Simon says, bingo, puzzle, colouring in English, and a two-player game where each child plays at their own level
 • 15 gentle, modern stories written for beginners, and 23 nursery rhymes and songs to sing along with
 • seasonal islands: Halloween, Christmas, Easter, summer at the beach
-• printable sheets (word cards, colouring pages, handwriting), a backup to change phones, and instructions in French or Spanish
+• printable sheets (word cards, colouring pages, handwriting), a backup to change phones, and the whole app in French or Spanish
 • a companion that grows, with a house to decorate using the stars your child earns
 • a sticker album: one sticker for every word learnt
 • your family's words: add your own words with your own photos

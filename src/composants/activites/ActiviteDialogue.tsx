@@ -70,10 +70,10 @@ export function ActiviteDialogue({ dialogue, niveau, mode, onFin }: PropsActivit
           {mode !== "en" && <span className="text-[17px] font-bold text-[#3D5A78]">{replique[langue]}</span>}
         </button>
         <div className="flex items-center gap-3 w-full">
-          <button type="button" aria-label="Réplique précédente" disabled={i === 0} onClick={() => setI(i - 1)} className="titre w-[72px] h-[72px] shrink-0 rounded-full bg-[#F08A3C] shadow-[0_7px_0_#B85F1C] text-white text-[30px] active:translate-y-1 disabled:opacity-30 disabled:shadow-none">←</button>
-          <BoutonSon taille={72} onClick={() => direSuite([parole(replique.qui, replique.en)])} etiquette="Réécouter" />
-          <Enregistreur modele={replique.en} taille={72} />
-          <button type="button" data-suite onClick={() => { if (dernier) { setPhase("atoi"); setI(0); } else setI(i + 1); }} className="titre flex-1 h-[72px] rounded-full bg-feuille shadow-[0_7px_0_#1C6646] text-white text-[24px] active:translate-y-1">
+          <button type="button" aria-label="Réplique précédente" disabled={i === 0} onClick={() => setI(i - 1)} className="titre w-[62px] h-[62px] shrink-0 rounded-full bg-[#F08A3C] shadow-[0_7px_0_#B85F1C] text-white text-[30px] active:translate-y-1 disabled:opacity-30 disabled:shadow-none">←</button>
+          <BoutonSon taille={62} onClick={() => direSuite([parole(replique.qui, replique.en)])} etiquette="Réécouter" />
+          <Enregistreur modele={replique.en} taille={62} />
+          <button type="button" data-suite onClick={() => { if (dernier) { setPhase("atoi"); setI(0); } else setI(i + 1); }} className="titre flex-1 h-[72px] rounded-full bg-feuille shadow-[0_7px_0_#1C6646] text-white text-[22px] whitespace-nowrap active:translate-y-1">
             {dernier ? "Your turn!" : "Next →"}
           </button>
         </div>

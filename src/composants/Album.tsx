@@ -5,6 +5,7 @@
  * Un mot réussi au moins 3 fois dans les jeux porte une étoile dorée (autocollant « brillant »).
  * Rien n'est enregistré ici : l'album est calculé à partir des progrès.
  */
+import { useTr } from "@/donnees/useTr";
 import { morceauTraduit } from "@/metier/langue";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -21,6 +22,7 @@ import { direSuite } from "@/metier/voix";
 export const SEUIL_BRILLANT = 3;
 
 export function Album({ enfant }: { enfant: string }) {
+  const tr = useTr(); // textes dans la langue de la famille (useTr.ts)
   const profil = useProfil(enfant);
   const [progres, setProgres] = useState<Progres | null>(null);
   const [mesMots, setMesMots] = useState<MonMot[]>([]);
@@ -66,7 +68,7 @@ export function Album({ enfant }: { enfant: string }) {
           🎓 My diplomas ({ilesTerminees(progres).length})
         </Link>
       )}
-      {nombre === 0 && <p className="text-[16px] font-bold text-[#5B3A9E] text-center">Ton album est vide. Fais une leçon pour gagner tes premiers autocollants !</p>}
+      {nombre === 0 && <p className="text-[16px] font-bold text-[#5B3A9E] text-center">{tr("Ton album est vide. Fais une leçon pour gagner tes premiers autocollants !")}</p>}
       {mesMots.length > 0 && (
         <section className="self-stretch bg-white/70 rounded-[26px] p-3 flex flex-col gap-2">
           <h2 className="titre text-[20px] text-[#2E1A5C]">📸 My family words</h2>

@@ -202,7 +202,9 @@
 
 ## Langue de la famille (ADR-035)
 - **`langueFamille()` vaut « fr » pendant l'export statique** : ne l'appelle que dans un effet, un gestionnaire, ou via `useLangue()`.
-- **Tout nouveau texte dit ou montré à l'enfant doit exister en français et en espagnol** (`t(fr, es)`, champ `es` des contenus, `CONSIGNES`).
+- **Tout nouveau texte dit ou montré doit exister en français et en espagnol** : dans un écran, `const tr = useTr()` puis `tr("texte français")`, et la traduction dans `src/contenus/traductions-es.ts` (la clé est le texte français EXACT ; si tu corriges une virgule du français, corrige la clé). Dans les contenus : champ `es`. Consignes : `CONSIGNES`.
+- **`tr` n'existe que dans un composant** (c'est un hook). Dans un module sans React, ajoute un champ `es` à la donnée (voir `chasse.ts`, `defis.ts`, `bilan.ts`).
+- **Pluriels** : en espagnol, zéro se met au pluriel (« 0 lecciones ») ; voir la fiche de l'enfant dans `EspaceParent.tsx`.
 
 ## Tablettes (ADR-037)
 - **Le `zoom` de `globals.css` agrandit tout** : ne fixe pas de taille en pixels « pour tablette » dans un écran.

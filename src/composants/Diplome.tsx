@@ -7,6 +7,7 @@
  * Android, la page ne peut pas lancer d'impression : on propose la capture d'écran. À l'impression, seul le
  * diplôme est gardé (classes `print:` de Tailwind).
  */
+import { useTr } from "@/donnees/useTr";
 import { useEffect, useState } from "react";
 import { BoutonRetour } from "@/composants/BoutonRetour";
 import { CompagnonHabille } from "@/composants/CompagnonHabille";
@@ -22,6 +23,7 @@ import { direSuite, estNatif } from "@/metier/voix";
 export const ilesTerminees = (p: Progres): Ile[] => ILES.filter((i) => i.lecons.length > 0 && i.lecons.every((l) => (p.lecons[l.id] ?? 0) > 0));
 
 export function Diplome({ enfant }: { enfant: string }) {
+  const tr = useTr(); // textes dans la langue de la famille (useTr.ts)
   const profil = useProfil(enfant);
   const [progres, setProgres] = useState<Progres | null>(null);
   const [compagnon, setCompagnon] = useState<ChoixCompagnon | null>(null);
@@ -34,7 +36,7 @@ export function Diplome({ enfant }: { enfant: string }) {
   }, [enfant]);
   useEffect(() => {
     if (!ile || !profil) return;
-    const t = setTimeout(() => direSuite([[`Bravo ${profil.prenom} ! Voici ton diplôme.`, "fr"], [`Well done, ${profil.prenom}!`, "en"]]), 400);
+    const t = setTimeout(() => direSuite([[tr("Bravo {0} ! Voici ton diplôme.", profil.prenom), tr.langue], [`Well done, ${profil.prenom}!`, "en"]]), 400);
     return () => clearTimeout(t);
   }, [ile, profil]);
   if (profil === undefined || !progres || !compagnon) return <main className="min-h-screen bg-[#FFF6D6]" />;
@@ -58,11 +60,11 @@ export function Diplome({ enfant }: { enfant: string }) {
           <div className="rounded-[18px] border-[6px] border-double px-4 py-6 flex flex-col items-center gap-3 text-center" style={{ borderColor: ile.couleur }}>
             <p className="titre text-[17px] tracking-[0.2em] text-[#8A6A00]">MY LITTLE ENGLISH WORLD</p>
             <h2 className="titre text-[44px] leading-none text-encre">Diploma</h2>
-            <p className="text-[16px] font-bold text-[#3D5A78]">Ce diplôme est décerné à</p>
+            <p className="text-[16px] font-bold text-[#3D5A78]">{tr("Ce diplôme est décerné à")}</p>
             <p className="titre text-[46px] leading-none" style={{ color: ile.couleur }}>{profil.prenom}</p>
             <CompagnonHabille animal={compagnon.animal} couleur={hexDe(compagnon.couleur)} taille={120} accessoires={accessoiresPortes(progres)} />
             <p className="text-[17px] font-bold text-encre">
-              pour avoir terminé l&apos;île <span className="titre text-[22px]">{ile.emoji} {ile.titreEn}</span>
+              {tr("pour avoir terminé l'île")} <span className="titre text-[22px]">{ile.emoji} {ile.titreEn}</span>
             </p>
             <p className="titre text-[20px] text-encre">
               {mots} words · {etoiles} ⭐
@@ -76,7 +78,7 @@ export function Diplome({ enfant }: { enfant: string }) {
             🖨️ Imprimer
           </button>
         ) : (
-          <p className="text-[15px] font-bold text-[#8A6A00] text-center print:hidden">Pour l&apos;imprimer ou l&apos;envoyer à la famille : fais une capture d&apos;écran.</p>
+          <p className="text-[15px] font-bold text-[#8A6A00] text-center print:hidden">{tr("Pour l'imprimer ou l'envoyer à la famille : fais une capture d'écran.")}</p>
         )}
       </main>
     );
@@ -91,7 +93,7 @@ export function Diplome({ enfant }: { enfant: string }) {
           🎓 {terminees.length}
         </span>
       </div>
-      {terminees.length === 0 && <p className="text-[17px] font-bold text-[#8A6A00] text-center mt-6">Termine toutes les leçons d&apos;une île pour gagner ton premier diplôme !</p>}
+      {terminees.length === 0 && <p className="text-[17px] font-bold text-[#8A6A00] text-center mt-6">{tr("Termine toutes les leçons d'une île pour gagner ton premier diplôme !")}</p>}
       <div className="grid grid-cols-2 gap-4 w-full">
         {terminees.map((i) => (
           <button key={i.cle} type="button" data-ile={i.cle} onClick={() => setIle(i)} className="h-[130px] rounded-[28px] bg-white flex flex-col items-center justify-center gap-1 border-4 shadow-[0_6px_0_#F1DFA0] active:translate-y-1" style={{ borderColor: i.couleur }}>

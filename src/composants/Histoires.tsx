@@ -7,6 +7,7 @@
  *   silence laisse l'enfant la redire (« À toi ! »), sans micro (ADR-017). Boutons : pause / reprendre,
  *   recommencer. Rien n'est noté : c'est un moment de plaisir.
  */
+import { useTr } from "@/donnees/useTr";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BoutonRetour } from "@/composants/BoutonRetour";
@@ -24,13 +25,14 @@ import { lireCompagnon, prenomDe } from "@/donnees/stockage";
 import { hexDe, type ChoixCompagnon } from "@/metier/compagnons";
 
 export function ListeHistoires({ enfant }: { enfant: string }) {
+  const tr = useTr(); // textes dans la langue de la famille (useTr.ts)
   // Prénom et compagnon : pour les titres des histoires personnalisées (« Léa at the farm »).
   const [qui, setQui] = useState<{ prenom: string; compagnon: ChoixCompagnon } | null>(null);
   useEffect(() => {
     setQui({ prenom: prenomDe(enfant) ?? "", compagnon: lireCompagnon(enfant) });
   }, [enfant]);
   useEffect(() => {
-    const t = setTimeout(() => direSuite([["Choisis une histoire ou une comptine.", "fr"], ["Stories and songs!", "en"]]), 400);
+    const t = setTimeout(() => direSuite([[tr("Choisis une histoire ou une comptine."), tr.langue], ["Stories and songs!", "en"]]), 400);
     return () => clearTimeout(t);
   }, []);
   const bloc = (sorte: Histoire["sorte"], titre: string, sous: string, fond: string, perso = false) => (
@@ -56,9 +58,9 @@ export function ListeHistoires({ enfant }: { enfant: string }) {
         <h1 className="titre text-[28px] text-[#2E1A5C]">Stories and songs</h1>
       </div>
       <Link href={`/voiture/${enfant}/`} className="titre self-stretch h-[64px] rounded-full bg-[#123A63] shadow-[0_6px_0_#0A2440] text-white text-[21px] flex items-center justify-center gap-2 active:translate-y-1">
-        🚗 Car mode <span className="text-[14px] font-bold opacity-80">· écouter sans regarder</span>
+        🚗 Car mode <span className="text-[14px] font-bold opacity-80">{tr("· écouter sans regarder")}</span>
       </Link>
-      {qui && qui.prenom && bloc("histoire", "⭐ My stories", `les histoires de ${qui.prenom}`, "#FFF6D6", true)}
+      {qui && qui.prenom && bloc("histoire", "⭐ My stories", tr("les histoires de {0}", qui.prenom), "#FFF6D6", true)}
       {bloc("histoire", "📖 Stories", "histoires", "#FFF1E2")}
       {bloc("comptine", "🎵 Songs", "comptines", "#EAF6FF")}
     </main>
@@ -90,6 +92,7 @@ export function LecteurHistoire({ enfant, histoire: brute }: { enfant: string; h
  * progression saute à la page. Si le téléphone refuse de lancer le son tout seul, le bouton Play reste à toucher.
  */
 function LecteurConte({ enfant, histoire, audio }: { enfant: string; histoire: Histoire; audio: AudioHistoire }) {
+  const tr = useTr(); // textes dans la langue de la famille (useTr.ts)
   const lecteur = useRef<HTMLAudioElement>(null);
   const [i, setI] = useState(0);
   const [enLecture, setEnLecture] = useState(false);
@@ -169,7 +172,7 @@ function LecteurConte({ enfant, histoire, audio }: { enfant: string; histoire: H
             ) : (
               <span className="titre text-[25px] leading-tight text-encre text-center">{page.affiche}</span>
             )}
-            {histoire.sorte === "comptine" && <span className="text-[14px] font-bold text-[#5B3A9E]">🎤 Sing along! · Chante avec la musique</span>}
+            {histoire.sorte === "comptine" && <span className="text-[14px] font-bold text-[#5B3A9E]">🎤 Sing along! · {tr("Chante avec la musique")}</span>}
           </div>
           <div className="w-full bg-white/70 rounded-[26px] px-4 py-3 flex flex-col gap-2 max-h-[200px] overflow-y-auto">
             <p lang="en" className="text-[16px] leading-snug text-encre">{page.anglais}</p>
@@ -177,7 +180,7 @@ function LecteurConte({ enfant, histoire, audio }: { enfant: string; histoire: H
           </div>
           <label className="flex items-center gap-2 self-start text-[14px] font-bold text-[#5B3A9E]">
             <input type="checkbox" className="w-5 h-5" checked={francais} onChange={(e) => setFrancais(e.target.checked)} />
-            Résumé en français
+            {tr("Résumé en français")}
           </label>
           <div className="flex items-center gap-4 w-full">
             <button type="button" aria-label="Page précédente" onClick={() => aller(Math.max(i - 1, 0))} className="w-[72px] h-[72px] shrink-0 rounded-full bg-white shadow-[0_6px_0_#DCCFF5] text-[32px] flex items-center justify-center active:translate-y-1">
@@ -214,6 +217,7 @@ function LecteurConte({ enfant, histoire, audio }: { enfant: string; histoire: H
 }
 
 function LecteurSynthese({ enfant, histoire, compagnon }: { enfant: string; histoire: Histoire; compagnon?: ChoixCompagnon }) {
+  const tr = useTr(); // textes dans la langue de la famille (useTr.ts)
   const [i, setI] = useState(0);
   const [enLecture, setEnLecture] = useState(true);
   const [aToi, setAToi] = useState(false);
@@ -236,7 +240,7 @@ function LecteurSynthese({ enfant, histoire, compagnon }: { enfant: string; hist
       if (!encore()) return;
       if (!page) {
         sonFin();
-        await direSuite([["C'est fini ! Bravo !", "fr"], ["The end!", "en"]]);
+        await direSuite([[tr("C'est fini ! Bravo !"), tr.langue], ["The end!", "en"]]);
         return;
       }
       if (page.notes) await jouerMelodie(page.notes);
@@ -291,7 +295,7 @@ function LecteurSynthese({ enfant, histoire, compagnon }: { enfant: string; hist
             {page.francais && mode !== "en" && <span className="text-[16px] font-bold text-[#5B3A9E] text-center -mt-2">{page.francais}</span>}
           </div>
           <p className={`titre text-[24px] text-[#5B3A9E] h-8 transition-opacity ${aToi ? "opacity-100 saute" : "opacity-0"}`}>
-            {mode === "en" ? "Your turn!" : "À toi ! Répète !"}
+            {mode === "en" ? "Your turn!" : tr("À toi ! Répète !")}
           </p>
           <div className="flex items-center gap-4 w-full">
             <button type="button" aria-label="Recommencer" onClick={recommencer} className="w-[72px] h-[72px] rounded-full bg-white shadow-[0_6px_0_#DCCFF5] text-[32px] flex items-center justify-center active:translate-y-1">

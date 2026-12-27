@@ -7,6 +7,7 @@
  * - Pendant qu'on attend (verrou), les autres cartes ne répondent pas : sinon trois cartes seraient visibles.
  * `onFin` reçoit le nombre d'essais ratés ; aucun résultat mot par mot (ce jeu ne teste pas un mot précis).
  */
+import { useTr } from "@/donnees/useTr";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ImageMot } from "@/composants/ImageMot";
 import type { Mot } from "@/contenus/vocabulaire";
@@ -16,6 +17,7 @@ import { sonBravo } from "@/metier/sons";
 import { dire, direSuite } from "@/metier/voix";
 
 export function JeuMemory({ mots, mode = "fr", onFin }: { mots: Mot[]; mode?: ModeConsigne; onFin: (r: { rates: number }) => void }) {
+  const tr = useTr(); // textes dans la langue de la famille (useTr.ts)
   const cartes = useMemo(() => melanger(mots.flatMap((m, i) => [{ id: i * 2, mot: m }, { id: i * 2 + 1, mot: m }])), [mots]);
   const [ouvertes, setOuvertes] = useState<number[]>([]); // au plus deux cartes en cours
   const [trouves, setTrouves] = useState<string[]>([]);
@@ -58,7 +60,7 @@ export function JeuMemory({ mots, mode = "fr", onFin }: { mots: Mot[]; mode?: Mo
   return (
     <div className="flex flex-col items-center gap-4 w-full" data-jeu="memory">
       <h1 className="titre text-[32px] leading-none text-encre">Find the pairs!</h1>
-      {mode !== "en" && <p className="text-[16px] font-bold text-[#3D5A78] -mt-2 text-center">Retourne deux cartes pour trouver les deux mêmes dessins.</p>}
+      {mode !== "en" && <p className="text-[16px] font-bold text-[#3D5A78] -mt-2 text-center">{tr("Retourne deux cartes pour trouver les deux mêmes dessins.")}</p>}
       <div className="grid grid-cols-3 gap-3 w-full">
         {cartes.map((c) => {
           const trouvee = trouves.includes(c.mot.en);

@@ -15,6 +15,7 @@
  * trouvé avec `document.elementsFromPoint` (attribut data-depot). Ne remplace pas par le glisser-déposer HTML5 :
  * il ne marche pas au doigt sur Android.
  */
+import { useTr } from "@/donnees/useTr";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ImageMot } from "@/composants/ImageMot";
 import type { Mot } from "@/contenus/vocabulaire";
@@ -24,6 +25,7 @@ import { sonBravo, sonEssaieEncore } from "@/metier/sons";
 import { dire, direSuite } from "@/metier/voix";
 
 export function JeuGlisser({ manches, mode = "fr", onFin }: { manches: Mot[][]; mode?: ModeConsigne; onFin: (r: { resultats: { mot: string; ok: boolean }[]; erreurs: number }) => void }) {
+  const tr = useTr(); // textes dans la langue de la famille (useTr.ts)
   const [n, setN] = useState(0);
   const lot = manches[n];
   const dessins = useMemo(() => melanger(lot ?? []), [lot]);
@@ -80,7 +82,7 @@ export function JeuGlisser({ manches, mode = "fr", onFin }: { manches: Mot[][]; 
         ))}
       </div>
       <h1 className="titre text-[30px] leading-none text-encre text-center">Drag the word!</h1>
-      {mode !== "en" && <p className="text-[16px] font-bold text-[#3D5A78] -mt-2 text-center">Touche un mot pour l&apos;écouter, puis glisse-le sur le bon dessin.</p>}
+      {mode !== "en" && <p className="text-[16px] font-bold text-[#3D5A78] -mt-2 text-center">{tr("Touche un mot pour l'écouter, puis glisse-le sur le bon dessin.")}</p>}
       <div className={`grid gap-3 w-full ${dessins.length > 2 ? "grid-cols-3" : "grid-cols-2"}`}>
         {dessins.map((m) => {
           const fait = places.includes(m.en);

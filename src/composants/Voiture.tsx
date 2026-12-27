@@ -11,6 +11,7 @@
  * TECHNIQUE : même principe que LecteurSynthese — un numéro de « tour » ; toute lecture plus ancienne s'arrête
  * d'elle-même quand on met en pause, qu'on passe au suivant ou qu'on quitte l'écran.
  */
+import { useTr } from "@/donnees/useTr";
 import { langueFamille } from "@/metier/langue";
 import { useEffect, useRef, useState } from "react";
 import { BoutonRetour } from "@/composants/BoutonRetour";
@@ -28,6 +29,7 @@ const attendre = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const CHANSONS = HISTOIRES.filter((h) => h.sorte === "comptine" && h.audio);
 
 export function Voiture({ enfant }: { enfant: string }) {
+  const tr = useTr(); // textes dans la langue de la famille (useTr.ts)
   const profil = useProfil(enfant);
   const [enLecture, setEnLecture] = useState(false);
   const [etape, setEtape] = useState(0); // avance d'un cran à chaque mot ou chanson terminé
@@ -107,7 +109,7 @@ export function Voiture({ enfant }: { enfant: string }) {
             <p className="text-[22px] font-bold opacity-80">{affiche.sous}</p>
           </>
         ) : (
-          <p className="text-[19px] font-bold opacity-90">Touche le gros bouton, puis pose le téléphone : les mots et les chansons s&apos;enchaînent tout seuls. Écoute et répète !</p>
+          <p className="text-[19px] font-bold opacity-90">{tr("Touche le gros bouton, puis pose le téléphone : les mots et les chansons s'enchaînent tout seuls. Écoute et répète !")}</p>
         )}
       </div>
       <button type="button" onClick={() => setEnLecture(!enLecture)} aria-label={enLecture ? "Pause" : "Lecture"} className={`titre w-[190px] h-[190px] rounded-full text-[72px] active:translate-y-1 ${enLecture ? "bg-[#F08A3C] shadow-[0_10px_0_#B85F1C]" : "bg-feuille shadow-[0_10px_0_#1C6646]"}`}>
@@ -116,7 +118,7 @@ export function Voiture({ enfant }: { enfant: string }) {
       <button type="button" onClick={() => setEtape(etape + 1)} disabled={!enLecture} className="titre h-[64px] px-10 rounded-full bg-white/15 text-[22px] disabled:opacity-40">
         Next ⏭
       </button>
-      <p className="text-[13px] opacity-70 text-center">Si l&apos;écran s&apos;éteint, le téléphone peut couper le son : laisse-le allumé, ou branché sur son support.</p>
+      <p className="text-[13px] opacity-70 text-center">{tr("Si l'écran s'éteint, le téléphone peut couper le son : laisse-le allumé, ou branché sur son support.")}</p>
     </main>
   );
 }

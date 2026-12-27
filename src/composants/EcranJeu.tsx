@@ -7,6 +7,7 @@
  * Moins de MIN_MOTS mots appris : le jeu ne s'ouvre pas, on renvoie vers la carte (on ne teste pas l'inconnu).
  * MenuJeux (même fichier) : la liste des jeux.
  */
+import { useTr } from "@/donnees/useTr";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BoutonRetour } from "@/composants/BoutonRetour";
@@ -26,9 +27,8 @@ import { etoilesPour } from "@/metier/jeu";
 import { FICHES, JEUX, MIN_MOTS, etoilesMemory, motsAppris, partieGlisser, partieIntrus, partieMemory, partieVraiFaux, type CleJeu, type QuestionIntrus, type QuestionVraiFaux, JEUX_LIBRES, partieBingo, partiePuzzle, partieSimon } from "@/metier/jeux";
 import { accessoiresPortes, solde, type Accessoire } from "@/metier/recompenses";
 import { direSuite } from "@/metier/voix";
-import { JeuBingo, JeuColoriage, JeuPuzzle, JeuSimon, type MancheSimon } from "@/composants/JeuxPlus";
+import { JeuBingo, JeuColoriages, JeuPuzzle, JeuSimon, type MancheSimon } from "@/composants/JeuxPlus";
 import { COLORIAGES, ORDRES, type Coloriage } from "@/contenus/jeux-plus";
-import { melanger } from "@/metier/jeu";
 
 type Partie =
   | { jeu: "memory"; mots: Mot[] }
@@ -38,7 +38,7 @@ type Partie =
   | { jeu: "simon"; manches: MancheSimon[] }
   | { jeu: "bingo"; mots: Mot[] }
   | { jeu: "puzzle"; mots: Mot[]; cote: 2 | 3 }
-  | { jeu: "coloriage"; dessin: Coloriage };
+  | { jeu: "coloriage"; dessins: Coloriage[] };
 
 function preparer(jeu: CleJeu, pool: Mot[], niveau: Niveau): Partie {
   if (jeu === "memory") return { jeu, mots: partieMemory(pool, niveau) };
@@ -47,11 +47,12 @@ function preparer(jeu: CleJeu, pool: Mot[], niveau: Niveau): Partie {
   if (jeu === "simon") return { jeu, manches: partieSimon(ORDRES, niveau) };
   if (jeu === "bingo") return { jeu, mots: partieBingo(pool) };
   if (jeu === "puzzle") return { jeu, mots: partiePuzzle(pool), cote: niveau === "petit" ? 2 : 3 };
-  if (jeu === "coloriage") return { jeu, dessin: melanger(COLORIAGES)[0] };
+  if (jeu === "coloriage") return { jeu, dessins: COLORIAGES }; // l'enfant choisit son dessin
   return { jeu, questions: partieVraiFaux(pool, niveau === "petit" ? 6 : 8) };
 }
 
 export function EcranJeu({ enfant, jeu }: { enfant: string; jeu: CleJeu }) {
+  const tr = useTr(); // textes dans la langue de la famille (useTr.ts)
   const profil = useProfil(enfant);
   const [partie, setPartie] = useState<Partie | null | "ferme">(null);
   const [numero, setNumero] = useState(0); // change à chaque « Again! »
@@ -90,9 +91,9 @@ export function EcranJeu({ enfant, jeu }: { enfant: string; jeu: CleJeu }) {
       </div>
       {partie === "ferme" && (
         <p className="text-[18px] font-bold text-center mt-10">
-          Fais d&apos;abord une leçon pour ouvrir les jeux !{" "}
+          {tr("Fais d'abord une leçon pour ouvrir les jeux !")}{" "}
           <Link href={`/carte/${enfant}/`} className="underline">
-            Aller à la carte
+            {tr("Aller à la carte")}
           </Link>
         </p>
       )}
@@ -104,7 +105,7 @@ export function EcranJeu({ enfant, jeu }: { enfant: string; jeu: CleJeu }) {
           {partie.jeu === "simon" && <JeuSimon key={numero} manches={partie.manches} mode={mode} onFin={({ erreurs }) => terminer(etoilesPour(erreurs), [])} />}
           {partie.jeu === "bingo" && <JeuBingo key={numero} mots={partie.mots} mode={mode} onFin={({ erreurs, resultats }) => terminer(etoilesPour(erreurs), resultats ?? [])} />}
           {partie.jeu === "puzzle" && <JeuPuzzle key={numero} mots={partie.mots} cote={partie.cote} mode={mode} onFin={({ erreurs }) => terminer(etoilesPour(erreurs), [])} />}
-          {partie.jeu === "coloriage" && <JeuColoriage key={numero} dessin={partie.dessin} mode={mode} onFin={({ erreurs }) => terminer(etoilesPour(erreurs), [])} />}
+          {partie.jeu === "coloriage" && <JeuColoriages key={numero} dessins={partie.dessins} mode={mode} onFin={({ erreurs }) => terminer(etoilesPour(erreurs), [])} />}
           {partie.jeu === "vraifaux" && <JeuVraiFaux key={numero} questions={partie.questions} mode={mode} onFin={({ resultats, erreurs }) => terminer(etoilesPour(erreurs), resultats)} />}
         </>
       )}
@@ -116,7 +117,7 @@ export function EcranJeu({ enfant, jeu }: { enfant: string; jeu: CleJeu }) {
           accessoires={accessoires}
           carte={menu}
           retour="Games"
-          message={`+ ${fin} ⭐ pour la maison de ton ami !`}
+          message={tr("+ {0} ⭐ pour la maison de ton ami !", fin)}
           rejouer={() => setNumero(numero + 1)}
         />
       )}
@@ -126,13 +127,14 @@ export function EcranJeu({ enfant, jeu }: { enfant: string; jeu: CleJeu }) {
 
 /** Liste des jeux de l'enfant : les quatre mini-jeux, la révision « Listen and find » et les mots de la famille. */
 export function MenuJeux({ enfant }: { enfant: string }) {
+  const tr = useTr(); // textes dans la langue de la famille (useTr.ts)
   const profil = useProfil(enfant);
   const [etat, setEtat] = useState<{ ouvert: boolean; etoiles: number; mesMots: number; mode: ModeConsigne } | null>(null);
   useEffect(() => {
     const p = lireProgres(enfant);
     const e = { ouvert: motsAppris(p).length >= MIN_MOTS, etoiles: solde(p), mesMots: lireMesMots().length, mode: modeConsigne(p) };
     setEtat(e);
-    const t = setTimeout(() => direSuite(e.ouvert ? morceauxConsigne("jeux", e.mode) : [["Fais d'abord une leçon pour ouvrir les jeux.", "fr"]]), 400);
+    const t = setTimeout(() => direSuite(e.ouvert ? morceauxConsigne("jeux", e.mode) : [[tr("Fais d'abord une leçon pour ouvrir les jeux."), tr.langue]]), 400);
     return () => clearTimeout(t);
   }, [enfant]);
   if (profil === undefined || !etat) return <main className="min-h-screen bg-[#EAF6FF]" />;
@@ -149,25 +151,25 @@ export function MenuJeux({ enfant }: { enfant: string }) {
       </div>
       {!etat.ouvert && (
         <p className="text-[17px] font-bold text-center text-[#3D5A78]">
-          Fais d&apos;abord une leçon pour ouvrir les jeux !{" "}
+          {tr("Fais d'abord une leçon pour ouvrir les jeux !")}{" "}
           <Link href={`/carte/${enfant}/`} className="underline">
-            Aller à la carte
+            {tr("Aller à la carte")}
           </Link>
         </p>
       )}
-      {etat.ouvert && etat.mode !== "en" && <p className="text-[16px] font-bold text-[#3D5A78] -mt-2">Choisis un jeu ! Chaque partie donne des étoiles.</p>}
+      {etat.ouvert && etat.mode !== "en" && <p className="text-[16px] font-bold text-[#3D5A78] -mt-2">{tr("Choisis un jeu ! Chaque partie donne des étoiles.")}</p>}
       <div className={`grid grid-cols-2 gap-4 w-full ${etat.ouvert ? "" : "opacity-40 pointer-events-none"}`} aria-hidden={!etat.ouvert}>
         {JEUX.map((j) => (
           <Link key={j} href={`/jeux/${enfant}/${j}/`} tabIndex={etat.ouvert ? 0 : -1} className={tuile} style={{ background: FICHES[j].couleur, boxShadow: `0 7px 0 ${FICHES[j].ombre}` }}>
             <span className="text-[40px] leading-none">{FICHES[j].emoji}</span>
             <span className="text-[21px] leading-tight">{FICHES[j].titre}</span>
-            {etat.mode !== "en" && <span className="text-[13px] font-bold opacity-90 leading-tight" style={{ fontFamily: "var(--font-texte)" }}>{FICHES[j].fr}</span>}
+            {etat.mode !== "en" && <span className="text-[13px] font-bold opacity-90 leading-tight" style={{ fontFamily: "var(--font-texte)" }}>{tr(FICHES[j].fr)}</span>}
           </Link>
         ))}
         <Link href={`/revision/${enfant}/`} tabIndex={etat.ouvert ? 0 : -1} className={tuile} style={{ background: "#F08A3C", boxShadow: "0 7px 0 #B85F1C" }}>
           <span className="text-[40px] leading-none">👂</span>
           <span className="text-[21px] leading-tight">Listen and find</span>
-          {etat.mode !== "en" && <span className="text-[13px] font-bold opacity-90 leading-tight" style={{ fontFamily: "var(--font-texte)" }}>Écoute et trouve</span>}
+          {etat.mode !== "en" && <span className="text-[13px] font-bold opacity-90 leading-tight" style={{ fontFamily: "var(--font-texte)" }}>{tr("Écoute et trouve")}</span>}
         </Link>
       </div>
       {etat.mesMots > 0 && (

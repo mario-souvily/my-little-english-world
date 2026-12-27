@@ -9,6 +9,7 @@
  *   un meuble dit son mot.
  * Les étoiles dépensées ne font PAS rapetisser le compagnon. Il n'y a pas de remboursement (voulu : simple).
  */
+import { useTr } from "@/donnees/useTr";
 import { useCallback, useEffect, useState } from "react";
 import { BoutonRetour } from "@/composants/BoutonRetour";
 import { CompagnonHabille } from "@/composants/CompagnonHabille";
@@ -22,6 +23,7 @@ import { sonBravo, sonEssaieEncore } from "@/metier/sons";
 import { direSuite } from "@/metier/voix";
 
 export function Maison({ enfant }: { enfant: string }) {
+  const tr = useTr(); // textes dans la langue de la famille (useTr.ts)
   const profil = useProfil(enfant);
   const [progres, setProgres] = useState<Progres | null>(null);
   const [compagnon, setCompagnon] = useState<ChoixCompagnon | null>(null);
@@ -48,7 +50,7 @@ export function Maison({ enfant }: { enfant: string }) {
   const { age, rang, manque, avancement } = ageDe(total);
   const achats = progres.achats ?? [];
   const portes = accessoiresPortes(progres);
-  const direMot = (c: Cadeau) => direSuite(mode === "en" ? [[c.en, "en"]] : [[c.fr, "fr"], [c.en, "en"]]);
+  const direMot = (c: Cadeau) => direSuite(mode === "en" ? [[c.en, "en"]] : [[tr(c.fr), tr.langue], [c.en, "en"]]);
 
   function toucher(c: Cadeau) {
     if (achats.includes(c.id)) {
@@ -62,9 +64,9 @@ export function Maison({ enfant }: { enfant: string }) {
     sonEssaieEncore();
     setRefuse(c.id);
     setTimeout(() => setRefuse(null), 450);
-    if ("medailles" in c && c.medailles) return void direSuite([["C'est un cadeau rare. Réussis tes défis de la semaine pour gagner des médailles !", "fr"]]);
+    if ("medailles" in c && c.medailles) return void direSuite([[tr("C'est un cadeau rare. Réussis tes défis de la semaine pour gagner des médailles !"), tr.langue]]);
     const n = c.prix - reste;
-    void direSuite([[`Il te manque ${n} étoile${n > 1 ? "s" : ""}. Joue pour en gagner !`, "fr"]]);
+    void direSuite([[tr(n > 1 ? "Il te manque {0} étoiles. Joue pour en gagner !" : "Il te manque {0} étoile. Joue pour en gagner !", n), tr.langue]]);
   }
 
   const liste: Cadeau[] = rayon === "habits" ? ACCESSOIRES : TOUS_LES_MEUBLES; // les cadeaux rares (médailles des défis) sont à la fin
@@ -113,7 +115,7 @@ export function Maison({ enfant }: { enfant: string }) {
         <div className="flex items-baseline justify-between gap-x-3 flex-wrap">
           <span className="titre text-[22px] text-encre">{age.en}</span>
           <span className="text-[14px] font-bold text-[#8A6A00]">
-            {manque === null ? "Ton ami est un champion !" : `${age.fr} · encore ${manque} ⭐ pour grandir`}
+            {manque === null ? tr("Ton ami est un champion !") : tr("{0} · encore {1} ⭐ pour grandir", tr(age.fr), manque)}
           </span>
         </div>
         <div className="h-4 rounded-full bg-[#F6ECC4] overflow-hidden" role="progressbar" aria-valuenow={Math.round(avancement * 100)} aria-valuemin={0} aria-valuemax={100}>
@@ -153,7 +155,7 @@ export function Maison({ enfant }: { enfant: string }) {
           );
         })}
       </div>
-      {mode !== "en" && <p className="text-[14px] font-bold text-[#8A6A00] text-center">Gagne des étoiles dans les leçons et les jeux, puis touche un cadeau pour l&apos;offrir à ton ami.</p>}
+      {mode !== "en" && <p className="text-[14px] font-bold text-[#8A6A00] text-center">{tr("Gagne des étoiles dans les leçons et les jeux, puis touche un cadeau pour l'offrir à ton ami.")}</p>}
     </main>
   );
 }

@@ -5,6 +5,7 @@
  * médaille de la semaine (+5 étoiles). En bas : les cadeaux rares que les médailles débloquent dans la maison.
  * Rien de négatif n'est affiché (pas de défi « raté ») : tout repart à zéro le lundi.
  */
+import { useTr } from "@/donnees/useTr";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { BoutonRetour } from "@/composants/BoutonRetour";
@@ -19,6 +20,7 @@ import { sonFin } from "@/metier/sons";
 import { direSuite } from "@/metier/voix";
 
 export function Defis({ enfant }: { enfant: string }) {
+  const tr = useTr(); // textes dans la langue de la famille (useTr.ts)
   const profil = useProfil(enfant);
   const [semaine, setSemaine] = useState<Semaine | null>(null);
   const [mode, setMode] = useState<ModeConsigne>("fr");
@@ -34,7 +36,7 @@ export function Defis({ enfant }: { enfant: string }) {
   }, [lire]);
   useEffect(() => {
     const s = semaineDe(lireProgres(enfant));
-    const t = setTimeout(() => direSuite(s.reussie && !s.reclamee ? [["Bravo ! Tu as réussi tes trois défis. Touche la médaille !", "fr"]] : [["Voici tes défis de la semaine.", "fr"], ["My challenges!", "en"]]), 400);
+    const t = setTimeout(() => direSuite(s.reussie && !s.reclamee ? [[tr("Bravo ! Tu as réussi tes trois défis. Touche la médaille !"), tr.langue]] : [[tr("Voici tes défis de la semaine."), tr.langue], ["My challenges!", "en"]]), 400);
     return () => clearTimeout(t);
   }, [enfant]);
   if (profil === undefined || !semaine) return <main className="min-h-screen bg-[#EAF6FF]" />;
@@ -44,7 +46,7 @@ export function Defis({ enfant }: { enfant: string }) {
     if (!semaine || !semaine.reussie || !reclamerMedaille(enfant, semaine.id)) return;
     sonFin();
     setFete(true);
-    void direSuite([["Bravo ! Voici ta médaille de la semaine !", "fr"], ["A medal for you!", "en"]]);
+    void direSuite([[tr("Bravo ! Voici ta médaille de la semaine !"), tr.langue], ["A medal for you!", "en"]]);
   }
 
   return (
@@ -57,7 +59,7 @@ export function Defis({ enfant }: { enfant: string }) {
           🏅 {semaine.medailles}
         </span>
       </div>
-      {mode !== "en" && <p className="text-[16px] font-bold text-[#3D5A78] text-center">Trois défis cette semaine. Ils avancent tout seuls quand tu joues.</p>}
+      {mode !== "en" && <p className="text-[16px] font-bold text-[#3D5A78] text-center">{tr("Trois défis cette semaine. Ils avancent tout seuls quand tu joues.")}</p>}
       {semaine.defis.map((d) => {
         const plein = d.fait >= d.but;
         return (
@@ -66,7 +68,7 @@ export function Defis({ enfant }: { enfant: string }) {
               <span className="text-[34px] leading-none">{d.emoji}</span>
               <span className="flex-1 min-w-0 flex flex-col">
                 <span className="titre text-[21px] leading-tight text-encre">{d.en}</span>
-                {mode !== "en" && <span className="text-[14px] font-bold text-[#3D5A78]">{d.fr}</span>}
+                {mode !== "en" && <span className="text-[14px] font-bold text-[#3D5A78]">{tr.langue === "es" ? d.es : d.fr}</span>}
               </span>
               <span className="titre text-[20px] text-encre">{plein ? "✓" : `${d.fait} / ${d.but}`}</span>
             </div>
@@ -85,7 +87,7 @@ export function Defis({ enfant }: { enfant: string }) {
       )}
       <section className="self-stretch bg-white rounded-[28px] p-4 flex flex-col gap-3 shadow-[0_6px_0_#CFE3F5]">
         <h2 className="titre text-[20px] text-encre">Rare gifts</h2>
-        {mode !== "en" && <p className="text-[14px] font-bold text-[#3D5A78] -mt-2">Des cadeaux rares pour la maison de ton ami, à gagner avec tes médailles.</p>}
+        {mode !== "en" && <p className="text-[14px] font-bold text-[#3D5A78] -mt-2">{tr("Des cadeaux rares pour la maison de ton ami, à gagner avec tes médailles.")}</p>}
         <div className="grid grid-cols-3 gap-3">
           {RARES.map((r) => {
             const ouvert = semaine.medailles >= (r.medailles ?? 0);

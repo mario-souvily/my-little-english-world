@@ -9,6 +9,7 @@
  *   3. Bravo : étoiles, enregistrement des progrès, bouton vers la leçon suivante.
  * Les progrès ne sont enregistrés qu'à la fin du jeu : quitter en cours de route ne compte pas.
  */
+import { useTr } from "@/donnees/useTr";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { BoutonRetour } from "@/composants/BoutonRetour";
@@ -33,6 +34,7 @@ import { JeuEcoute } from "@/composants/JeuEcoute";
 type Etape = { nom: "decouverte"; i: number } | { nom: "jeu"; questions: Question[] } | { nom: "bravo"; etoiles: number };
 
 export function EcranLecon({ enfant, leconId }: { enfant: string; leconId: string }) {
+  const tr = useTr(); // textes dans la langue de la famille (useTr.ts)
   const lecon = leconDe(leconId)!;
   const ile = ileDe(lecon.ile)!;
   const [etape, setEtape] = useState<Etape>({ nom: "decouverte", i: 0 });
@@ -118,17 +120,17 @@ export function EcranLecon({ enfant, leconId }: { enfant: string; leconId: strin
               aria-label="Mot précédent"
               disabled={etape.i === 0}
               onClick={() => setEtape({ nom: "decouverte", i: etape.i - 1 })}
-              className="titre w-[72px] h-[72px] shrink-0 rounded-full bg-[#F08A3C] shadow-[0_7px_0_#B85F1C] text-white text-[30px] active:translate-y-1 active:shadow-none disabled:opacity-30 disabled:shadow-none"
+              className="titre w-[62px] h-[62px] shrink-0 rounded-full bg-[#F08A3C] shadow-[0_7px_0_#B85F1C] text-white text-[30px] active:translate-y-1 active:shadow-none disabled:opacity-30 disabled:shadow-none"
             >
               ←
             </button>
-            <BoutonSon taille={72} onClick={() => direSuite([[mot.en, "en"]], 0.6)} etiquette="Écouter lentement" />
+            <BoutonSon taille={62} onClick={() => direSuite([[mot.en, "en"]], 0.6)} etiquette="Écouter lentement" />
             {/* « Je m'enregistre et je m'écoute » (ADR-033) */}
-            <Enregistreur modele={mot.en} taille={72} />
+            <Enregistreur modele={mot.en} taille={62} />
             <button
               type="button"
               onClick={() => (etape.i + 1 < file.length ? setEtape({ nom: "decouverte", i: etape.i + 1 }) : lancerJeu())}
-              className="titre flex-1 h-[72px] rounded-full bg-feuille shadow-[0_7px_0_#1C6646] text-white text-[26px] active:translate-y-1 active:shadow-none"
+              className="titre flex-1 h-[72px] rounded-full bg-feuille shadow-[0_7px_0_#1C6646] text-white text-[21px] whitespace-nowrap active:translate-y-1 active:shadow-none"
             >
               {etape.i + 1 < file.length ? "Next →" : "Let's play!"}
             </button>
@@ -161,7 +163,7 @@ export function EcranLecon({ enfant, leconId }: { enfant: string; leconId: strin
           carte={carte}
           suite={suivante ? lienEtape(enfant, suivante) : undefined}
           pause={faitesAujourdhui >= 3}
-          message={!suivante ? "Bravo ! Tu as fini cette partie. Retourne sur la carte pour la suite." : faitesAujourdhui >= 3 ? "Tu as bien travaillé ! C'est assez pour aujourd'hui. À demain !" : undefined}
+          message={!suivante ? tr("Bravo ! Tu as fini cette partie. Retourne sur la carte pour la suite.") : faitesAujourdhui >= 3 ? tr("Tu as bien travaillé ! C'est assez pour aujourd'hui. À demain !") : undefined}
           rejouer={() => {
             setPartie(partie + 1);
             setEtape({ nom: "decouverte", i: 0 });

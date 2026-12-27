@@ -1,5 +1,6 @@
 "use client";
 /** Revision.tsx — « Play again » : un jeu « Listen and find » sur les mots déjà appris (les plus ratés d'abord). */
+import { useTr } from "@/donnees/useTr";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BoutonRetour } from "@/composants/BoutonRetour";
@@ -13,6 +14,7 @@ import { etoilesPour, questionsRevision, type Question } from "@/metier/jeu";
 import { modeConsigne, type ModeConsigne } from "@/metier/consignes";
 
 export function Revision({ enfant }: { enfant: string }) {
+  const tr = useTr(); // textes dans la langue de la famille (useTr.ts)
   const [questions, setQuestions] = useState<Question[] | null>(null);
   const [fin, setFin] = useState<number | null>(null);
   const [compagnon, setCompagnon] = useState<ChoixCompagnon | null>(null);
@@ -37,7 +39,7 @@ export function Revision({ enfant }: { enfant: string }) {
       </div>
       {questions && questions.length === 0 && (
         <p className="text-[18px] text-center">
-          Fais d&apos;abord une leçon ! <Link href={carte} className="underline">Retour à la carte</Link>
+          {tr("Fais d'abord une leçon !")} <Link href={carte} className="underline">{tr("Retour à la carte")}</Link>
         </p>
       )}
       {questions && questions.length > 0 && fin === null && (

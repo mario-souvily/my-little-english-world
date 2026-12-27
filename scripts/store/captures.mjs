@@ -15,22 +15,25 @@ const graine = {
   "mlew.compagnon.enfant1": { animal: "unicorn", couleur: "pink", maj: 1 },
   "mlew.compagnon.enfant2": { animal: "turtle", couleur: "green", maj: 1 },
   "mlew.reglages.enfant2": { niveau: "grand", maj: 1 },
+  "mlew.reglages": { tutorielVu: true }, // sinon le tutoriel du parent couvre l'accueil
+  "mlew.reglages.enfant1": { niveau: "petit", toutOuvert: true, maj: 1 }, // tous les niveaux ouverts, pour montrer les dialogues et l'écriture
   "mlew.progres.enfant1": { lecons: Object.fromEntries(LECONS.map((l) => [l, 3])), mots: { red: { ok: 4, ko: 0 }, cat: { ok: 3, ko: 0 } }, jours: [], bonus: 14, achats: ["a-bow", "m-window", "m-plant", "m-teddy", "m-sofa"], tenue: { liste: ["a-bow"], maj: 1 } },
 };
 const b = await chromium.launch({ executablePath: process.env.CHROME ?? "/usr/bin/google-chrome", args: ["--no-sandbox"] });
 const p = await (await b.newContext({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true })).newPage();
-await p.addInitScript((g) => { window.speechSynthesis.speak = () => {}; window.speechSynthesis.cancel = () => {}; for (const [k, v] of Object.entries(g)) if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(v)); }, graine);
+await p.addInitScript((g) => { window.speechSynthesis.speak = () => {}; window.speechSynthesis.cancel = () => {}; window.Audio = function () { return { play: () => Promise.resolve(), pause() {} }; }; for (const [k, v] of Object.entries(g)) if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(v)); }, graine);
+// Google Play accepte 8 captures par type d'appareil : on en fabrique 10, à toi de choisir.
 const ecrans = [
   ["1-accueil", "/", null],
   ["2-carte", "/carte/enfant1/", null],
-  ["3-lecon", "/lecon/enfant1/fruits-3/", null],
-  ["9-chasse", "/chasse/enfant1/", null],
-  ["10-defis", "/defis/enfant1/", null],
-  ["4-jeux", "/jeux/enfant1/", null],
-  ["5-memory", "/jeux/enfant1/memory/", async () => { const c = p.locator('[data-jeu="memory"] button'); await c.nth(0).click(); await c.nth(3).click(); }],
-  ["6-maison", "/maison/enfant1/", null],
-  ["7-album", "/album/enfant1/", null],
+  ["3-lecon", "/lecon/enfant1/alphabet-1/", null],
+  ["4-dialogue", "/activite/enfant1/dialogue-magasin/", async () => { await p.locator("[data-suite]").click(); }],
+  ["5-ecrire", "/activite/enfant1/tracer-1/", null],
+  ["6-jeux", "/jeux/enfant1/", null],
+  ["7-coloriage", "/jeux/enfant1/coloriage/", null],
   ["8-histoires", "/histoires/enfant1/", null],
+  ["9-maison", "/maison/enfant1/", null],
+  ["10-album", "/album/enfant1/", null],
 ];
 for (const [nom, chemin, action] of ecrans) {
   await p.goto(BASE + chemin);

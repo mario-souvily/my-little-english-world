@@ -4,7 +4,7 @@
  * Affiche « OK n » ou lève une erreur. À lancer après toute modification d'un contenu.
  */
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { DIALOGUES } from "../src/contenus/dialogues";
 import { HISTOIRES } from "../src/contenus/histoires";
 import { HISTOIRES_SIMPLES } from "../src/contenus/histoires-simples";
@@ -13,7 +13,10 @@ import { COLORIAGES, ORDRES, consigneZone } from "../src/contenus/jeux-plus";
 import { ACTIVITES, GROUPES, NIVEAUX, estOuverte, etapeSuivante, niveauOuvert, prochaineEtape } from "../src/contenus/parcours";
 import { ILES, LECONS, MOTS_NIVEAU_1, TOUS_LES_MOTS } from "../src/contenus/vocabulaire";
 import { CONSIGNES } from "../src/metier/consignes";
-import { partieBingo, partiePuzzle, partieSimon } from "../src/metier/jeux";
+import { FICHES, partieBingo, partiePuzzle, partieSimon } from "../src/metier/jeux";
+import { traduire } from "../src/metier/langue";
+import { ACCESSOIRES, AGES, TOUS_LES_MEUBLES } from "../src/metier/recompenses";
+import { ES } from "../src/contenus/traductions-es";
 import { signature } from "../src/metier/jeu";
 import { adapterAuxPlaces } from "../src/metier/sauvegarde";
 import { fichierVoix } from "../src/metier/voix";
@@ -109,6 +112,21 @@ ok(COLORIAGES.every((c) => new Set(c.zones.map((z) => z.id)).size === c.zones.le
 const quelques = LECONS.slice(0, 3).flatMap((l) => l.mots);
 ok(partieBingo(quelques).length === 9 && new Set(partieBingo(quelques).map(signature)).size === 9, "bingo : 9 dessins différents");
 ok(partiePuzzle(quelques).length === 3 && partiePuzzle(quelques).every((m) => imageDe(m.en, m.cat).type === "fichier"), "puzzle : 3 dessins découpables");
+
+ok(COLORIAGES.length === 16 && new Set(COLORIAGES.map((c) => c.id)).size === 16, "16 coloriages");
+for (const c of COLORIAGES) for (const d of c.decor ?? []) ok(c.zones.some((z) => z.id === d.apres), `${c.id} : le décor suit une zone qui existe`);
+ok(!COLORIAGES.some((c) => c.zones.some((z) => z.couleur === "white")), "jamais de zone à colorier en blanc (on ne verrait pas la différence)");
+
+// --- Espagnol : chaque texte passé à tr("…") et chaque nom de jeu, de cadeau ou d'âge a sa traduction ---
+const sources = (rep: string): string[] => readdirSync(rep).flatMap((f) => { const c = `${rep}/${f}`; return statSync(c).isDirectory() ? sources(c) : /\.tsx?$/.test(f) ? [c] : []; });
+let cles = 0;
+for (const f of sources(new URL("../src", import.meta.url).pathname)) {
+  if (/traductions-es\.ts$|useTr\.ts$/.test(f)) continue; // leurs commentaires montrent des exemples de tr("…")
+  for (const m of readFileSync(f, "utf8").matchAll(/\btr\("((?:[^"\\]|\\.)+)"/g)) { const cle = JSON.parse(`"${m[1]}"`) as string; ok(ES[cle], `pas de traduction espagnole pour « ${cle} » (${f.split("/src/")[1]})`); cles++; }
+}
+ok(cles > 120, `${cles} textes traduits dans les écrans`);
+for (const x of [...ACCESSOIRES, ...TOUS_LES_MEUBLES, ...AGES, ...Object.values(FICHES)]) ok(ES[x.fr], `pas de traduction espagnole pour « ${x.fr} »`);
+ok(traduire("Il te manque {0} étoiles. Joue pour en gagner !", "es", 3) === "Te faltan 3 estrellas. ¡Juega para ganar más!" && traduire("Texte inconnu", "es") === "Texte inconnu" && traduire("Annuler", "fr") === "Annuler", "traduire : valeurs insérées, repli sur le français");
 
 // --- Sauvegarde : un code de l'édition famille se range dans les places de l'édition publique ---
 const inst = { version: 1 as const, enfants: { alessia: { compagnon: 1, progres: null, reglages: null }, eleanor: { compagnon: 2, progres: null, reglages: null } }, reglages: null, famille: { liste: [{ cle: "alessia", prenom: "A" }, { cle: "eleanor", prenom: "E" }], maj: 5 } };
