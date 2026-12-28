@@ -6,6 +6,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { DIALOGUES } from "../../src/contenus/dialogues";
+import { ILES_GRAMMAIRE } from "../../src/contenus/grammaire";
 import { HISTOIRES_SIMPLES } from "../../src/contenus/histoires-simples";
 import { COLORIAGES, ORDRES, PHRASES_APPLI, consigneZone, simonDit } from "../../src/contenus/jeux-plus";
 import { GROUPES, NIVEAUX } from "../../src/contenus/parcours";
@@ -43,6 +44,7 @@ for (const h of HISTOIRES_SIMPLES) {
     if (p.dire) ajouter(p.dire);
   }
 }
+for (const g of ILES_GRAMMAIRE) for (const l of g.lecons) for (const e of l) { ajouter(e.phrase, "f", "phrase"); for (const m of [e.trou, ...e.faux]) ajouter(m, "f", "mot"); }
 for (const o of ORDRES) { ajouter(o.en); ajouter(simonDit(o)); }
 for (const c of COLORIAGES) { ajouter(c.titreEn); for (const z of c.zones) ajouter(consigneZone(z)); }
 for (const p of PHRASES_APPLI) ajouter(p);

@@ -1,4 +1,16 @@
 {
+ "A or an?": {
+  "entendu": "I wore an...",
+  "score": 0.67
+ },
+ "Is or are?": {
+  "entendu": "It's Ora.",
+  "score": 0.75
+ },
+ "an": {
+  "entendu": "And.",
+  "score": 0.8
+ },
  "ball": {
   "entendu": "Bull.",
   "score": 0.75

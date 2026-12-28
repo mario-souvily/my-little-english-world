@@ -7,6 +7,7 @@
  *   2. « My little sentences » : groupes de mots et phrases courtes (vocabulaire.ts, niveau 2)
  *   3. « Let's talk! »         : dialogues et « À toi » (dialogues.ts)
  *   4. « Read and write »      : premiers sons, tracer les lettres, épeler, lire, construire une phrase — 6-8 ans
+ *   5. « My first grammar »    : la grammaire sans règles, par des phrases à trou (grammaire.ts, ADR-038)
  * plus les îles de saison (bonus, toujours ouvertes).
  *
  * DEUX SORTES D'ÉTAPES :
@@ -21,13 +22,15 @@
  *   - dans un niveau, une étape s'ouvre quand la précédente a une étoile ;
  *   - le niveau 2 s'ouvre quand la MOITIÉ du niveau 1 est faite, le niveau 3 quand la moitié du niveau 2 est faite ;
  *   - le niveau 4 (lire et écrire) s'ouvre quand l'île « ABC » est finie (il faut connaître les lettres) ;
+ *   - le niveau 5 (grammaire) s'ouvre quand la moitié du niveau 2 est faite (il s'appuie sur les petites phrases) ;
  *   - le parent peut tout ouvrir d'un coup (réglage « toutOuvert » de l'enfant, espace parent) : utile pour un enfant
  *     de 7 ans qui connaît déjà les mots et veut écrire.
  */
 import { DIALOGUES, type Dialogue } from "@/contenus/dialogues";
+import { ILES_GRAMMAIRE, type ExerciceGrammaire } from "@/contenus/grammaire";
 import { ILES, type Mot } from "@/contenus/vocabulaire";
 
-export type SorteActivite = "dialogue" | "sons" | "tracer" | "epeler" | "lire" | "phrase";
+export type SorteActivite = "dialogue" | "sons" | "tracer" | "epeler" | "lire" | "phrase" | "grammaire";
 export interface Activite {
   id: string;
   groupe: string;
@@ -38,6 +41,8 @@ export interface Activite {
   lettres?: string[];
   /** « sons », « epeler », « lire », « phrase » : les mots ou phrases du vocabulaire utilisés */
   mots?: Mot[];
+  /** « grammaire » (niveau 5, grammaire.ts) : les phrases à trou de la leçon */
+  exercices?: ExerciceGrammaire[];
 }
 export interface Etape {
   id: string;
@@ -51,7 +56,7 @@ export interface Groupe {
   titreEs: string;
   couleur: string;
   emoji: string;
-  niveau: 1 | 2 | 3 | 4;
+  niveau: 1 | 2 | 3 | 4 | 5;
   bonus?: boolean;
   mois?: number[];
   etapes: Etape[];
@@ -62,6 +67,7 @@ export const NIVEAUX = [
   { n: 2, titreEn: "My little sentences", titreFr: "Mes petites phrases", titreEs: "Mis frases cortas", emoji: "🧩" },
   { n: 3, titreEn: "Let's talk!", titreFr: "Je parle", titreEs: "Hablo", emoji: "💬" },
   { n: 4, titreEn: "Read and write", titreFr: "Je lis et j'écris", titreEs: "Leo y escribo", emoji: "✏️" },
+  { n: 5, titreEn: "My first grammar", titreFr: "Ma première grammaire", titreEs: "Mi primera gramática", emoji: "🧠" },
 ] as const;
 
 /** Retrouve un mot du vocabulaire : m("cat", "animaux"). Erreur au build si le mot n'existe pas (faute de frappe). */
@@ -134,6 +140,8 @@ export const ACTIVITES: Activite[] = [
   ...groupeActivites("epeler", "epeler", 99, EPELER.map((t) => ({ mots: liste(t) }))),
   ...groupeActivites("lire", "lire", 99, LIRE.map((t) => ({ mots: liste(t) }))),
   ...groupeActivites("phrase", "phrase", 99, PHRASES.map((t) => ({ mots: liste(t) }))),
+  // Niveau 5 : la grammaire sans règles (grammaire.ts)
+  ...ILES_GRAMMAIRE.flatMap((g) => groupeActivites(g.cle, "grammaire", 99, g.lecons.map((exercices) => ({ exercices })))),
 ];
 export const activiteDe = (id: string) => ACTIVITES.find((a) => a.id === id);
 
@@ -151,6 +159,7 @@ const TOUS_LES_GROUPES: Groupe[] = [
   ...ILES.filter((i) => !i.bonus).map((i) => ({ cle: i.cle, titreEn: i.titreEn, titreFr: i.titreFr, titreEs: i.titreEs, couleur: i.couleur, emoji: i.emoji, niveau: i.niveau, etapes: i.lecons.map((l) => ({ id: l.id, numero: l.numero, type: "lecon" as const })) })),
   ...GROUPES_DIALOGUES.map(([cle, titreEn, titreFr, titreEs, couleur, emoji]) => ({ cle, titreEn, titreFr, titreEs, couleur, emoji, niveau: 3 as const, etapes: etapesDe(cle) })),
   ...GROUPES_LECTURE.map(([cle, titreEn, titreFr, titreEs, couleur, emoji]) => ({ cle, titreEn, titreFr, titreEs, couleur, emoji, niveau: 4 as const, etapes: etapesDe(cle) })),
+  ...ILES_GRAMMAIRE.map((g) => ({ cle: g.cle, titreEn: g.titreEn, titreFr: g.titreFr, titreEs: g.titreEs, couleur: g.couleur, emoji: g.emoji, niveau: 5 as const, etapes: etapesDe(g.cle) })),
   ...ILES.filter((i) => i.bonus).map((i) => ({ cle: i.cle, titreEn: i.titreEn, titreFr: i.titreFr, titreEs: i.titreEs, couleur: i.couleur, emoji: i.emoji, niveau: 1 as const, bonus: true, mois: i.mois, etapes: i.lecons.map((l) => ({ id: l.id, numero: l.numero, type: "lecon" as const })) })),
 ];
 export const GROUPES: Groupe[] = TOUS_LES_GROUPES.sort((a, b) => Number(!!a.bonus) - Number(!!b.bonus) || a.niveau - b.niveau);
@@ -168,7 +177,8 @@ export function niveauOuvert(n: number, lecons: Etoiles, toutOuvert = false): bo
     const abc = GROUPES.find((g) => g.cle === "alphabet");
     return !!abc && abc.etapes.every((e) => faite(e.id, lecons));
   }
-  const avant = etapesDuNiveau(n - 1);
+  // Le niveau 5 (grammaire) suit les petites phrases : il s'ouvre à la moitié du niveau 2, sans attendre la lecture.
+  const avant = etapesDuNiveau(n === 5 ? 2 : n - 1);
   return avant.filter((e) => faite(e.id, lecons)).length * 2 >= avant.length;
 }
 

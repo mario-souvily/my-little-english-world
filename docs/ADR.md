@@ -504,3 +504,13 @@ NE PAS REVENIR SUR CE CHOIX sans validation humaine.
 - **Vérifié** : `tests/parcours.test.ts` (2 733), `tests/robot-parcours.mjs` (290, dont l'espace parent et 16 écrans en espagnol), `tests/robot-nouveautes.mjs` (96), `tests/robot-public.mjs` (13). Voix : 897 fichiers, 894 reconnus.
 - **Retour de Mario (27/12)** : la voix lui convient (« plutôt bien ») ; il a essayé l'appli, mais pas encore l'impression ni le tracé.
 - **Reste à Mario** (il le fera « à la toute fin ») : clé Pexels, compte Google Play, clé de signature, mise en ligne de la politique de confidentialité, test fermé.
+
+## ADR-038 — Niveau 5 « My first grammar » : la grammaire sans règles, pour les 3-8 ans (28/12/2026, demande de Mario)
+
+- **Décision** : un cinquième niveau dans l'appli des petits (`src/contenus/grammaire.ts`, `ActiviteGrammaire.tsx`) : 8 îles, 16 leçons, 80 phrases à trou. Thèmes : un ou plusieurs, a/an, he/she/it, is/are, I like / Max likes, can/can't, in/on/under, who/what/where. L'enfant écoute deux modèles, puis voit un dessin, entend la phrase dans sa langue, touche les mots proposés pour les écouter et choisit le bon ; la phrase complète est alors dite par la voix enregistrée.
+- **Règles** : jamais de règle énoncée, jamais de terme de grammaire, jamais de phrase fausse dite à voix haute ; pas de clavier (refusé par Mario le 28/12/2026).
+- **Ouverture** : à la moitié du niveau 2 (il s'appuie sur les petites phrases, pas sur la lecture) ; le parent peut tout ouvrir.
+- **Suite prévue** : le même exercice (phrase à trou) sert de base à la grammaire de l'appli des 9-15 ans, « My English World » (appli séparée, décidée le 28/12/2026).
+- **Alternatives écartées** : des leçons de grammaire expliquées (inadaptées avant 8 ans) ; mettre la grammaire dans les niveaux existants (l'ordre et les étoiles déjà gagnées auraient bougé) ; faire écouter la phrase fausse pour comparer (on apprend ce qu'on entend).
+- **Vérifié** : voir la fin de l'ADR. **Non vérifié** : l'intérêt réel pour un enfant de 4 ans ; à observer avec Alessia et Eléanor.
+- **NE PAS REVENIR SUR CE CHOIX sans validation humaine.**

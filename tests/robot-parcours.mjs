@@ -50,7 +50,7 @@ for (const nom of Object.keys(VOIX).slice(0, 40)) ok((await p.request.head(`${BA
 // ---------- B. Carte à niveaux ----------
 await p.goto(`${BASE}/carte/alessia/`);
 await p.waitForSelector('[data-ile="formes"]');
-ok((await p.locator("[role=tab]").count()) === 5, "5 onglets : 4 niveaux et les saisons");
+ok((await p.locator("[role=tab]").count()) === 6, "6 onglets : 5 niveaux et les saisons");
 ok((await p.getAttribute('[role=tab][aria-selected=true]', "data-niveau")) === "1", "niveau 1 montré");
 const ordre = await p.locator("[data-ile]").evaluateAll((l) => l.map((x) => x.dataset.ile));
 ok(ordre.slice(0, 6).join() === "politesse,couleurs,chiffres,formes,alphabet,famille", "ordre des îles : " + ordre.slice(0, 6));
@@ -158,6 +158,38 @@ ok((await jouerLecture("lire-1", "lire")) === 3, "lire : 3 étoiles");
 ok((await jouerLecture("phrase-1", "phrase")) === 3, "construire une phrase : 3 étoiles");
 const stats = (await progres(p, "alessia")).mots ?? {};
 ok(stats.cat?.ok >= 1, "les mots épelés comptent dans les statistiques");
+
+// Niveau 5 : grammaire sans règles (modèles écoutés, puis phrases à trou ; une erreur volontaire au premier exercice)
+await p.goto(`${BASE}/carte/alessia/`);
+await p.locator('[data-niveau="5"]').click();
+ok((await p.locator("[data-ile]").count()) === 8 && (await p.locator('[data-etape="g-pluriel-1"]').count()) === 1, "niveau 5 : 8 îles de grammaire");
+await photo(p, "carte-niveau5");
+await vider(p);
+await p.goto(`${BASE}/activite/alessia/g-a-an-1/`);
+await p.waitForSelector('[data-grammaire="modeles"]');
+await p.waitForTimeout(4200);
+ok((await dit(p)).includes("a banana") && (await dit(p)).includes("an apple"), "les deux modèles sont dits : " + (await dit(p)).slice(-70));
+await photo(p, "grammaire-modeles");
+await p.locator("[data-suite]").click();
+await p.waitForSelector('[data-grammaire="jeu"]');
+await p.waitForTimeout(1800);
+ok((await dit(p)).includes("une banane"), "la phrase est dite dans la langue de la famille");
+for (let k = 0; k < 6 && (await p.locator('[data-grammaire="jeu"]').count()); k++) {
+  const bonne = await p.getAttribute("[data-grammaire]", "data-bonne"), numero = await p.getAttribute("[data-grammaire]", "data-exercice");
+  if (k === 0) {
+    ok((await p.locator("[data-choix]").count()) === 2 && !(await p.locator("[data-phrase]").innerText()).includes("a banana"), "niveau petit : deux mots au choix, et la réponse n'est pas montrée");
+    const faux = await p.locator("[data-choix]").evaluateAll((l, bn) => l.map((x) => x.dataset.choix).find((c) => c !== bn), bonne);
+    await p.locator(`[data-choix="${faux}"]`).click(); await p.locator("[data-valider]").click(); await p.waitForTimeout(300);
+    ok(await p.locator(`[data-choix="${faux}"]`).isDisabled(), "mauvais mot grisé");
+  }
+  await p.locator(`[data-choix="${bonne}"]`).click();
+  if (k === 0) await photo(p, "grammaire-jeu");
+  await p.locator("[data-valider]").click();
+  await p.waitForFunction((nq) => document.querySelector('[data-grammaire="jeu"]')?.getAttribute("data-exercice") !== nq, numero, { timeout: 7000 });
+}
+await bravo(p);
+ok((await etoiles(p, "g-a-an-1")) === 2, "grammaire : 2 étoiles avec une erreur");
+ok((await dit(p)).includes("an egg"), "la phrase complète est dite quand le mot est trouvé");
 
 // Tracer : un gribouillage partout est refusé ; suivre la lettre est accepté
 await p.goto(`${BASE}/activite/alessia/tracer-1/`);
@@ -349,7 +381,7 @@ await es.context().close();
 
 // ---------- K. Tous les écrans, sur 7 tailles d'appareil : rien ne dépasse en largeur ----------
 const TAILLES = [[320, 568, "petit-telephone"], [360, 740, "telephone"], [412, 915, "grand-telephone"], [600, 960, "petite-tablette"], [800, 1280, "tablette"], [1280, 800, "tablette-paysage"], [1024, 1366, "grande-tablette"]];
-const ECRANS = ["/", "/enfant/alessia/", "/carte/alessia/", "/lecon/alessia/alphabet-1/", "/lecon/alessia/ou-1/", "/activite/alessia/dialogue-magasin/", "/activite/alessia/tracer-2/", "/activite/alessia/epeler-8/", "/activite/alessia/phrase-3/", "/activite/alessia/lire-8/", "/jeux/alessia/", "/jeux/alessia/bingo/", "/jeux/alessia/coloriage/", "/jeux/alessia/simon/", "/jeux/alessia/puzzle/", "/histoires/alessia/", "/histoires/alessia/pique-nique/", "/maison/alessia/", "/album/alessia/", "/parents/", "/imprimer/", "/tutoriel/", "/chasse/alessia/", "/defis/alessia/", "/duo/", "/voiture/alessia/"];
+const ECRANS = ["/", "/enfant/alessia/", "/carte/alessia/", "/lecon/alessia/alphabet-1/", "/lecon/alessia/ou-1/", "/activite/alessia/dialogue-magasin/", "/activite/alessia/tracer-2/", "/activite/alessia/epeler-8/", "/activite/alessia/phrase-3/", "/activite/alessia/lire-8/", "/jeux/alessia/", "/jeux/alessia/bingo/", "/jeux/alessia/coloriage/", "/jeux/alessia/simon/", "/jeux/alessia/puzzle/", "/histoires/alessia/", "/histoires/alessia/pique-nique/", "/maison/alessia/", "/album/alessia/", "/parents/", "/imprimer/", "/tutoriel/", "/chasse/alessia/", "/defis/alessia/", "/duo/", "/voiture/alessia/", "/activite/alessia/g-questions-1/", "/activite/alessia/g-ou-1/"];
 const etat = await p.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith("mlew.") && k !== "mlew.graine").map((k) => [k, JSON.parse(localStorage.getItem(k))])));
 for (const [w, h, nom] of TAILLES) {
   const q = await ouvrir(etat, { taille: { width: w, height: h } });

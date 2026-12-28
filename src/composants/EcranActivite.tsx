@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ActiviteDialogue } from "@/composants/activites/ActiviteDialogue";
 import { ActiviteLecture } from "@/composants/activites/ActivitesLecture";
+import { ActiviteGrammaire } from "@/composants/activites/ActiviteGrammaire";
 import { ActiviteTracer } from "@/composants/activites/ActiviteTracer";
 import type { ResultatActivite } from "@/composants/activites/commun";
 import { BoutonRetour } from "@/composants/BoutonRetour";
@@ -61,6 +62,7 @@ export function EcranActivite({ enfant, id }: { enfant: string; id: string }) {
       {etoiles === null && niveau && (
         <div key={partie} className="w-full flex flex-col items-center">
           {activite.sorte === "dialogue" && activite.dialogue && <ActiviteDialogue dialogue={activite.dialogue} {...commun} />}
+          {activite.sorte === "grammaire" && activite.exercices && <ActiviteGrammaire exercices={activite.exercices} {...commun} />}
           {activite.sorte === "tracer" && activite.lettres && <ActiviteTracer lettres={activite.lettres} {...commun} />}
           {(activite.sorte === "sons" || activite.sorte === "epeler" || activite.sorte === "lire" || activite.sorte === "phrase") && activite.mots && <ActiviteLecture sorte={activite.sorte} mots={activite.mots} {...commun} />}
         </div>

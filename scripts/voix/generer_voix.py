@@ -49,7 +49,7 @@ EQUIVALENTS = {
     "mommy": "mummy", "son": "sun", "be": "bee", "read": "red", "nos": "nose", "knows": "nose", "ate": "eight", "won": "one", "years": "ears",
     "bred": "bread", "icecream": "ice cream", "color": "colour", "colors": "colours", "gray": "grey", "tshirt": "t shirt", "yoyo": "yo yo", "pyjamas": "pajamas",
     "to": "two", "too": "two", "for": "four", "pair": "pear", "meet": "meat", "i": "eye", "no": "no", "know": "no", "see": "sea", "flour": "flower",
-    "byebye": "bye bye", "goodbye": "good bye", "ok": "okay", "mum": "mum", "hi": "high", "plain": "plane", "bare": "bear", "hare": "hair", "tee": "tea", "ant": "aunt", "peace": "peas", "sisses": "scissors", "scissor": "scissors",
+    "byebye": "bye bye", "goodbye": "good bye", "ok": "okay", "mum": "mum", "hi": "high", "plain": "plane", "bare": "bear", "hare": "hair", "tee": "tea", "ant": "aunt", "peace": "peas", "aww": "are", "ah": "are", "r": "are", "sisses": "scissors", "scissor": "scissors",
 }
 LETTRES = {"a": "a ay eh hey", "b": "b bee be", "c": "c see sea", "d": "d dee", "e": "e ee he", "f": "f eff ef", "g": "g gee jee", "h": "h aitch age hch", "i": "i eye aye",
            "j": "j jay", "k": "k kay okay", "l": "l el elle", "m": "m em am", "n": "n en and an", "o": "o oh", "p": "p pee pea", "q": "q queue cue", "r": "r are ah",

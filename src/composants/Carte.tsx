@@ -90,7 +90,7 @@ export function Carte({ enfant }: { enfant: string }) {
       </p>
 
       {/* Les niveaux (ADR-032) : un onglet par niveau, plus les îles de saison. */}
-      <div className="self-stretch grid grid-cols-5 gap-1.5" role="tablist" aria-label="Niveaux">
+      <div className="self-stretch grid grid-cols-3 gap-1.5" role="tablist" aria-label="Niveaux">
         {[...NIVEAUX.map((n) => ({ n: n.n as number, emoji: n.emoji, nom: n.titreEn })), { n: 0, emoji: saison[0]?.emoji ?? "🎉", nom: "Seasons" }].map((n) => {
           const ferme = n.n > 0 && !niveauOuvert(n.n, progres.lecons, toutOuvert);
           return (
@@ -106,7 +106,7 @@ export function Carte({ enfant }: { enfant: string }) {
       </p>
       {niveauFerme && (
         <p className="self-stretch rounded-[24px] bg-white/80 p-4 text-[16px] font-bold text-[#3D5A78] text-center" data-niveau-ferme>
-          🔒 {niveauVu === 4 ? t("Ce niveau s'ouvre quand l'île « ABC » est terminée.", "Este nivel se abre cuando la isla «ABC» está terminada.", langue) : t(`Ce niveau s'ouvre quand la moitié du niveau ${niveauVu - 1} est faite.`, `Este nivel se abre cuando está hecha la mitad del nivel ${niveauVu - 1}.`, langue)} {t("Un parent peut l'ouvrir tout de suite dans l'espace parent.", "Un adulto puede abrirlo ya en el espacio de padres.", langue)}
+          🔒 {niveauVu === 4 ? t("Ce niveau s'ouvre quand l'île « ABC » est terminée.", "Este nivel se abre cuando la isla «ABC» está terminada.", langue) : t(`Ce niveau s'ouvre quand la moitié du niveau ${niveauVu === 5 ? 2 : niveauVu - 1} est faite.`, `Este nivel se abre cuando está hecha la mitad del nivel ${niveauVu === 5 ? 2 : niveauVu - 1}.`, langue)} {t("Un parent peut l'ouvrir tout de suite dans l'espace parent.", "Un adulto puede abrirlo ya en el espacio de padres.", langue)}
         </p>
       )}
       {groupes.map((ile) => {

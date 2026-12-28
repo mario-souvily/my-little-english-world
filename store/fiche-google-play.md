@@ -16,7 +16,7 @@ My Little English World fait découvrir l'anglais aux enfants de 3 à 8 ans, tou
 Votre enfant choisit son compagnon (licorne, chat, papillon, tortue…) et part explorer une carte d'îles : les couleurs, les chiffres, les animaux, les fruits, la famille, la maison, la météo… Sur chaque île, il écoute, répète, puis joue. Il ne peut pas perdre : une erreur, et il réessaie.
 
 CE QUE CONTIENT L'APPLI
-• 4 niveaux qui se suivent : les premiers mots, les petites phrases, parler, puis lire et écrire
+• 5 niveaux qui se suivent : les premiers mots, les petites phrases, parler, lire et écrire, et une première grammaire sans règles à apprendre
 • 396 mots et phrases en 110 leçons courtes, chacun avec son image : couleurs, chiffres, formes, alphabet, jours, famille, animaux, école, métiers…
 • une voix anglaise enregistrée, la même sur tous les appareils (plus besoin d'installer une voix)
 • 14 dialogues à écouter puis à jouer : au magasin, au parc, à table
@@ -60,7 +60,7 @@ My Little English World introduces English to children aged 3 to 8, gently, ten 
 Your child picks a companion (unicorn, cat, butterfly, turtle…) and explores a map of islands: colours, numbers, animals, fruit, family, home, weather… On each island they listen, repeat, then play. There is no losing: one mistake, and they simply try again.
 
 WHAT'S INSIDE
-• 4 levels in the right order: first words, little sentences, speaking, then reading and writing
+• 5 levels in the right order: first words, little sentences, speaking, reading and writing, and a first grammar with no rules to learn
 • 396 words and sentences in 110 short lessons, each with its picture: colours, numbers, shapes, the alphabet, days, family, animals, school, jobs…
 • a recorded English voice, the same on every device (no voice to install)
 • 14 dialogues to listen to and then play: at the shop, at the park, at the table

@@ -70,6 +70,8 @@ export const CONSIGNES = {
   bingo: { fr: "Écoute le mot, et touche-le sur ta grille. Trois dessins en ligne, et c'est gagné !", en: "Let's play bingo!", es: "Escucha la palabra y tócala en tu cartón. ¡Tres dibujos en línea y ganas!" },
   puzzle: { fr: "Touche deux morceaux pour les échanger, et refais le dessin.", en: "Make the picture!", es: "Toca dos piezas para cambiarlas y rehaz el dibujo." },
   coloriage: { fr: "Écoute, choisis la bonne couleur, et touche le dessin pour le colorier.", en: "Let's colour!", es: "Escucha, elige el color correcto y toca el dibujo para colorearlo." },
+  grammaire: { fr: "Regarde le dessin. Touche les mots pour les écouter, choisis le bon, puis touche le bouton vert.", en: "Choose the right word.", es: "Mira el dibujo. Toca las palabras para escucharlas, elige la correcta y toca el botón verde." },
+  modeles: { fr: "Écoute bien les deux phrases. Ensuite, c'est à toi !", en: "Listen!", es: "Escucha bien las dos frases. ¡Luego te toca a ti!" },
   choixColoriage: { fr: "Choisis un dessin à colorier.", en: "Choose a picture!", es: "Elige un dibujo para colorear." },
   karaoke: { fr: "Chante avec la musique ! Les paroles s'allument.", en: "Sing along!", es: "¡Canta con la música! La letra se ilumina." },
 } as const;

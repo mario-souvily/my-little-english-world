@@ -6,6 +6,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { DIALOGUES } from "../src/contenus/dialogues";
+import { ILES_GRAMMAIRE } from "../src/contenus/grammaire";
 import { HISTOIRES } from "../src/contenus/histoires";
 import { HISTOIRES_SIMPLES } from "../src/contenus/histoires-simples";
 import { COULEURS_MOTS, imageDe } from "../src/contenus/images";
@@ -84,6 +85,7 @@ for (const d of DIALOGUES) {
 }
 for (const a of ACTIVITES) {
   if (a.sorte === "dialogue") ok(a.dialogue);
+  else if (a.sorte === "grammaire") ok(a.exercices && a.exercices.length >= 4, a.id);
   else if (a.sorte === "tracer") ok(a.lettres && a.lettres.length >= 4 && a.lettres.every((l) => l.length === 1));
   else {
     ok(a.mots && a.mots.length >= 4, a.id);
@@ -92,6 +94,22 @@ for (const a of ACTIVITES) {
     if (a.sorte === "lire") ok(new Set(a.mots!.map(signature)).size === a.mots!.length, `${a.id} : images différentes`);
   }
 }
+
+// --- Niveau 5 : grammaire sans règles (ADR-038) ---
+ok(ILES_GRAMMAIRE.length === 8 && GROUPES.filter((g) => g.niveau === 5).length === 8 && NIVEAUX.length === 5, "8 îles de grammaire au niveau 5");
+for (const g of ILES_GRAMMAIRE) {
+  ok(g.titreEn && g.titreFr && g.titreEs && g.lecons.length >= 2, g.cle);
+  for (const l of g.lecons) {
+    ok(l.length >= 4 && l.length <= 6, `${g.cle} : 4 à 6 exercices par leçon`);
+    ok(l[0].trou !== l[1].trou, `${g.cle} : les deux modèles montrent deux formes différentes`);
+    for (const e of l) {
+      ok(e.fr && e.es && e.faux.length >= 1 && !e.faux.includes(e.trou) && new Set(e.faux).size === e.faux.length, `${g.cle} : « ${e.phrase} »`);
+      ok(fichierVoix(e.phrase) && [e.trou, ...e.faux].every((m) => fichierVoix(m)), `voix de « ${e.phrase} » et de ses mots`);
+    }
+  }
+}
+ok(!niveauOuvert(5, vide) && niveauOuvert(5, Object.fromEntries(GROUPES.filter((g) => g.niveau === 2).flatMap((g) => g.etapes).slice(0, 8).map((e) => [e.id, 1]))), "le niveau 5 s'ouvre à la moitié du niveau 2");
+ok(etapeSuivante("g-pluriel-1")?.id === "g-pluriel-2" && estOuverte("g-questions-2", vide, true));
 
 // --- Histoires : les contes de 1900 sont partis, 15 histoires d'aujourd'hui + 5 personnalisées + 23 chansons ---
 ok(HISTOIRES_SIMPLES.length === 15 && HISTOIRES.filter((h) => h.sorte === "histoire").length === 20 && HISTOIRES.filter((h) => h.sorte === "comptine").length === 23);
