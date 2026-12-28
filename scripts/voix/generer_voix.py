@@ -44,6 +44,8 @@ SECOURS = {"f": [0, 11, 10, 3], "m": [7, 8, 9, 6]}
 PRISES = 5
 
 NOMBRES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split()
+# Dizaines : la reconnaissance vocale écrit « 50 » pour « fifty » et « £20 » pour « twenty pounds » (ajout du 28/12/2026).
+DIZAINES = {30: "thirty", 40: "forty", 50: "fifty", 60: "sixty", 70: "seventy", 80: "eighty", 90: "ninety", 100: "a hundred"}
 # Ce que la reconnaissance vocale peut écrire pour un mot juste (homophones, orthographe américaine, lettres).
 EQUIVALENTS = {
     "mommy": "mummy", "son": "sun", "be": "bee", "read": "red", "nos": "nose", "knows": "nose", "ate": "eight", "won": "one", "years": "ears",
@@ -58,7 +60,8 @@ LETTRES = {"a": "a ay eh hey", "b": "b bee be", "c": "c see sea", "d": "d dee", 
 
 def normaliser(t: str) -> str:
     t = t.lower().replace("’", "'").replace("-", " ")
-    t = re.sub(r"\d+", lambda m: NOMBRES[int(m.group())] if int(m.group()) < len(NOMBRES) else m.group(), t)
+    t = re.sub(r"£(\d+)", r"\1 pounds", t)
+    t = re.sub(r"\d+", lambda m: NOMBRES[int(m.group())] if int(m.group()) < len(NOMBRES) else DIZAINES.get(int(m.group()), m.group()), t)
     t = re.sub(r"[^a-z0-9 ]", "", t)
     mots = [EQUIVALENTS.get(m, m) for m in t.split()]
     return " ".join(mots)

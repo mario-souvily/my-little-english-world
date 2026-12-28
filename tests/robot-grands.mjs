@@ -47,7 +47,7 @@ await p.waitForSelector("[data-hub]");
 const reglages = JSON.parse(await p.evaluate(() => localStorage.getItem("mlew.reglages.enfant1")));
 ok(reglages.tranche === "12-15", "tranche d'âge enregistrée");
 ok((await p.locator('[data-palier="1"][data-ouvert="1"]').count()) === 1 && (await p.locator('[data-palier="2"][data-ouvert="0"]').count()) === 1, "palier 1 ouvert, palier 2 fermé par un cadenas");
-ok((await p.locator('[data-palier="3"]').innerText()).includes("Bientôt"), "paliers à venir annoncés");
+ok((await p.locator('[data-palier="5"]').innerText()).includes("Bientôt") && (await p.locator('[data-palier="3"][data-ouvert="0"]').count()) === 1, "palier 3 fermé par un cadenas, paliers 5 et 6 annoncés");
 ok((await p.locator('[data-etape="p2-v-matieres"]').count()) === 0, "aucune leçon du palier 2 accessible");
 await photo("hub");
 
@@ -119,6 +119,24 @@ await p.waitForSelector("[data-fin]", { timeout: 15000 });
 ok((await etoiles("p2-e-college")) === 3, "écoute : dialogue terminé, 3 étoiles");
 ok((await dit()).includes("I love art. I don't like maths.") && (await dit()).includes("When is the English lesson?"), "les répliques et les questions sont dites");
 
+// --- Paliers 3 et 4 (ouverts par le parent) : une règle avec un trou de deux mots, et un bilan ---
+await p.goto(`${BASE}/g/enfant1/p4-g-going-to/`);
+await p.waitForSelector('[data-grammaire-g="regle"]');
+await p.locator("[data-suite]").click();
+for (let i = 0; i < 20 && !(await p.locator("[data-fin]").count()); i++) {
+  await p.waitForSelector("[data-choix-bonne]");
+  const bonne = await p.locator("[data-choix-bonne]").getAttribute("data-choix-bonne");
+  if (bonne === "going to") { ok((await p.locator("[data-phrase]").innerText()).replace(/\s+/g, " ").includes("is … buy") || (await p.locator("[data-phrase]").innerText()).includes("…"), "trou de deux mots affiché"); await photo("going-to"); }
+  await repondre(bonne, true);
+  await pause(2600);
+}
+ok((await etoiles("p4-g-going-to")) === 3, "palier 4 : grammaire « going to » terminée");
+await p.goto(`${BASE}/g/enfant1/p3-v-verbes-1/`);
+await p.waitForSelector('[data-vocab="cartes"]');
+await pause(500);
+ok((await dit()).includes("went"), "palier 3 : verbe irrégulier dit avec la voix enregistrée");
+await photo("verbes");
+
 // --- Lecture ---
 await p.goto(`${BASE}/g/enfant1/p2-l-journee/`);
 await p.waitForSelector('[data-lecture="texte"]');
@@ -175,7 +193,7 @@ ok((await etoiles("p1-bilan")) === 3, "bilan réussi sans faute : 3 étoiles");
 await photo("bilan-reussi");
 await p.goto(`${BASE}/g/enfant1/`);
 await p.waitForSelector('[data-palier="2"][data-ouvert="1"]');
-ok(Number(await p.locator("[data-points]").getAttribute("data-points")) === (2 + 3 + 3 + 3 + 3 + 3) * 10, "points : 10 par étoile : " + (await p.locator("[data-points]").getAttribute("data-points")));
+ok(Number(await p.locator("[data-points]").getAttribute("data-points")) === (2 + 3 + 3 + 3 + 3 + 3 + 3) * 10, "points : 10 par étoile : " + (await p.locator("[data-points]").getAttribute("data-points")));
 await photo("hub-palier2");
 
 // --- Espagnol ---
@@ -218,7 +236,7 @@ for (const adresse of ["/carte/enfant1/", "/lecon/enfant1/animaux-1/", "/parents
 
 // --- Aucun débordement, sur 7 tailles d'écran ---
 const TAILLES = [[320, 568], [360, 740], [390, 844], [600, 960], [800, 1280], [1280, 800], [1024, 600]];
-const ECRANS = ["/", "/g/enfant1/", "/g/enfant1/p1-e-bonjour/", "/g/enfant1/p1-v-corps-1/", "/g/enfant1/p2-g-possessifs/", "/g/enfant1/p2-l-ville/", "/g/enfant1/p2-s-questions/", "/g/enfant1/p2-e-ville/", "/g/enfant1/p2-bilan/", "/g/reglages/"];
+const ECRANS = ["/", "/g/enfant1/", "/g/enfant1/p3-g-irreguliers/", "/g/enfant1/p3-l-camping/", "/g/enfant1/p4-e-chemin/", "/g/enfant1/p4-v-comparer/", "/g/enfant1/p4-g-have-to/", "/g/enfant1/p1-e-bonjour/", "/g/enfant1/p1-v-corps-1/", "/g/enfant1/p2-g-possessifs/", "/g/enfant1/p2-l-ville/", "/g/enfant1/p2-s-questions/", "/g/enfant1/p2-e-ville/", "/g/enfant1/p2-bilan/", "/g/reglages/"];
 for (const [l, h] of TAILLES) {
   await p.setViewportSize({ width: l, height: h });
   for (const e of ECRANS) {

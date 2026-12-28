@@ -15,39 +15,23 @@
  * AUCUNE ÉCRITURE AU CLAVIER (refus de Mario, 28/12/2026) : tout se fait en touchant.
  * PALIER 1 = « les bases en accéléré » : il reprend les mots, la grammaire, les dialogues et les histoires de
  * l'appli des petits (leçons de 5 à 10 mots au lieu de 4). Les paliers suivants ont un contenu écrit pour les grands.
- * ÉTAT AU 28/12/2026 : paliers 1 et 2 écrits ; paliers 3 à 6 annoncés (« Bientôt »), à écrire.
+ * ÉTAT AU 28/12/2026 : paliers 1 à 4 écrits (1 et 2 ici, 3 et 4 dans palier3.ts et palier4.ts, fabriqués avec
+ * fabrique.ts) ; paliers 5 et 6 annoncés (« Bientôt »), à écrire.
  *
  * IDENTIFIANTS des étapes : « p<palier>-<section>-<clé> » (p2-g-negation, p1-v-couleurs-1…). NE LES CHANGE PAS :
  * les étoiles enregistrées y sont attachées (Progres.lecons, stockage.ts).
  * VOIX : tous les textes anglais d'ici sont enregistrés (scripts/voix/textes.ts lit ce fichier).
  */
-import { DIALOGUES, type Dialogue } from "@/contenus/dialogues";
+import { DIALOGUES } from "@/contenus/dialogues";
 import { ILES_GRAMMAIRE } from "@/contenus/grammaire";
 import { HISTOIRES_SIMPLES } from "@/contenus/histoires-simples";
 import { ILES } from "@/contenus/vocabulaire";
+import { fabrique } from "@/grands/fabrique";
+import { ETAPES_3 } from "@/grands/palier3";
+import { ETAPES_4 } from "@/grands/palier4";
+import type { Etape, Palier, Section } from "@/grands/types";
 
-export type Tranche = "9-11" | "12-15";
-export interface MotG { en: string; fr: string; es: string; image?: [string, string] }
-export interface Trou { phrase: string; trou: string; faux: string[]; fr: string; es: string }
-export interface Phrase { en: string; fr: string; es: string }
-export type Section = "v" | "g" | "e" | "l" | "s";
-export interface Etape {
-  id: string;
-  section: Section | "bilan";
-  titreEn: string;
-  titreFr: string;
-  titreEs: string;
-  emoji: string;
-  mots?: MotG[];
-  regle?: { fr: string; es: string };
-  trous?: Trou[];
-  dialogue?: Dialogue;
-  texte?: Phrase[];
-  questions?: { en: string; choix: string[] }[];
-  phrases?: Phrase[];
-}
-export interface Palier { n: number; nom: string; cadre: string; fr: string; es: string; etapes: Etape[] }
-
+export type { Etape, MotG, Palier, Phrase, Section, Tranche, Trou } from "@/grands/types";
 export const SECTIONS: Record<Section, { en: string; fr: string; es: string; emoji: string; couleur: string }> = {
   v: { en: "Vocabulary", fr: "Vocabulaire", es: "Vocabulario", emoji: "📚", couleur: "#4F8CFF" },
   g: { en: "Grammar", fr: "Grammaire", es: "Gramática", emoji: "🧩", couleur: "#A66BFF" },
@@ -56,9 +40,6 @@ export const SECTIONS: Record<Section, { en: string; fr: string; es: string; emo
   s: { en: "Speaking", fr: "Parler", es: "Hablar", emoji: "🎙️", couleur: "#FF5E7E" },
 };
 
-const t3 = (x: string) => { const [a, b, c] = x.split("|"); return { en: a, fr: b, es: c }; };
-const mots = (lignes: string[]): MotG[] => lignes.map(t3);
-const trous = (lignes: string[]): Trou[] => lignes.map((l) => { const [phrase, trou, faux, fr, es] = l.split("|"); return { phrase, trou, faux: faux.split(","), fr, es }; });
 /** Coupe une liste en paquets ÉQUILIBRÉS d'au plus n éléments (12 mots → 6 + 6, pas 10 + 2 : un quiz a besoin d'au moins 4 mots). */
 const paquets = <T,>(l: T[], n: number): T[][] => { const k = Math.ceil(l.length / n); const t = Math.ceil(l.length / k); return Array.from({ length: k }, (_, i) => l.slice(i * t, i * t + t)); };
 
@@ -98,15 +79,7 @@ const etapesPalier1 = (): Etape[] => [
 ];
 
 /* ================= PALIER 2 : contenu écrit pour les 9-15 ans ================= */
-const v2 = (cle: string, titres: string, emoji: string, lignes: string[]): Etape => ({ id: `p2-v-${cle}`, section: "v", ...titres3(titres), emoji, mots: mots(lignes) });
-const titres3 = (x: string) => { const [titreEn, titreFr, titreEs] = x.split("|"); return { titreEn, titreFr, titreEs }; };
-const g2 = (cle: string, titres: string, emoji: string, regle: string, lignes: string[]): Etape => ({ id: `p2-g-${cle}`, section: "g", ...titres3(titres), emoji, regle: { fr: regle.split("|")[0], es: regle.split("|")[1] }, trous: trous(lignes) });
-const l2 = (cle: string, titres: string, emoji: string, lignes: string[], questions: [string, string[]][]): Etape => ({ id: `p2-l-${cle}`, section: "l", ...titres3(titres), emoji, texte: lignes.map(t3), questions: questions.map(([en, choix]) => ({ en, choix })) });
-const rep = (lignes: string[]) => lignes.map((l) => { const [qui, en, fr, es] = l.split("|"); return { qui: qui === "L" ? ("lily" as const) : ("max" as const), en, fr, es }; });
-const e2 = (id: string, titres: string, emoji: string, lignes: string[], questions: [string, string[]][]): Etape => {
-  const tt = titres3(titres);
-  return { id: `p2-e-${id}`, section: "e", ...tt, emoji, dialogue: { id: `g2-${id}`, ...tt, emoji, repliques: rep(lignes), questions: questions.map(([q, choix]) => ({ ...t3(q), choix: choix.map((en) => ({ en })) })) } };
-};
+const { v: v2, g: g2, e: e2, l: l2, s: s2 } = fabrique(2);
 const ETAPES_2: Etape[] = [
   v2("matieres", "School subjects|Les matières|Las asignaturas", "🏫", ["maths|les maths|las matemáticas", "English|l'anglais|el inglés", "French|le français|el francés", "history|l'histoire|la historia", "geography|la géographie|la geografía", "science|les sciences|las ciencias", "art|les arts plastiques|el arte", "music|la musique|la música", "PE|le sport (EPS)|la educación física", "break|la récréation|el recreo"]),
   v2("sports", "Sports|Les sports|Los deportes", "⚽", ["football|le football|el fútbol", "basketball|le basket|el baloncesto", "tennis|le tennis|el tenis", "swimming|la natation|la natación", "running|la course à pied|correr", "cycling|le vélo|el ciclismo", "dancing|la danse|el baile", "skiing|le ski|el esquí", "a team|une équipe|un equipo", "a match|un match|un partido"]),
@@ -130,19 +103,19 @@ const ETAPES_2: Etape[] = [
   l2("ami", "My best friend|Mon meilleur ami|Mi mejor amigo", "🧑‍🤝‍🧑", ["My best friend is Leo.|Mon meilleur ami s'appelle Leo.|Mi mejor amigo es Leo.", "He is tall and very funny.|Il est grand et très drôle.|Es alto y muy gracioso.", "He has got a brother and two dogs.|Il a un frère et deux chiens.|Tiene un hermano y dos perros.", "Leo likes video games, but he doesn't like football.|Leo aime les jeux vidéo, mais il n'aime pas le football.|A Leo le gustan los videojuegos, pero no le gusta el fútbol.", "On Saturday, we go to the park together.|Le samedi, nous allons au parc ensemble.|Los sábados vamos juntos al parque."], [["What is Leo like?", ["Tall and funny", "Short and shy", "Old and strong"]], ["What has Leo got?", ["A brother and two dogs", "A sister and a cat", "Two brothers"]], ["What doesn't Leo like?", ["Football", "Video games", "The park"]]]),
   l2("ville", "My town|Ma ville|Mi ciudad", "🏙️", ["I live in a small town.|J'habite dans une petite ville.|Vivo en una ciudad pequeña.", "There is a park, a library and a cinema.|Il y a un parc, une bibliothèque et un cinéma.|Hay un parque, una biblioteca y un cine.", "There are many shops in my street.|Il y a beaucoup de magasins dans ma rue.|Hay muchas tiendas en mi calle.", "There isn't a hospital, but there is a station.|Il n'y a pas d'hôpital, mais il y a une gare.|No hay hospital, pero hay una estación.", "I like my town because it is friendly.|J'aime ma ville parce qu'elle est accueillante.|Me gusta mi ciudad porque es acogedora."], [["Is the town big?", ["No, it is small", "Yes, it is big", "We don't know"]], ["What is there in the street?", ["Many shops", "A hospital", "Two cinemas"]], ["Is there a hospital?", ["No, there isn't", "Yes, there is", "There are two"]]]),
   l2("weekend", "My weekend|Mon week-end|Mi fin de semana", "🛼", ["On Saturday morning, I play tennis with my sister.|Le samedi matin, je joue au tennis avec ma sœur.|Los sábados por la mañana juego al tenis con mi hermana.", "In the afternoon, we go shopping in town.|L'après-midi, nous faisons les magasins en ville.|Por la tarde vamos de compras por la ciudad.", "On Sunday, I get up at ten o'clock.|Le dimanche, je me lève à dix heures.|Los domingos me levanto a las diez.", "My dad cooks and we have a big dinner.|Mon père cuisine et nous faisons un grand dîner.|Mi padre cocina y hacemos una gran cena.", "At night, I read in bed.|Le soir, je lis dans mon lit.|Por la noche leo en la cama."], [["When does the writer play tennis?", ["On Saturday morning", "On Sunday", "At night"]], ["Who cooks on Sunday?", ["Dad", "The sister", "A friend"]], ["What does the writer do at night?", ["Read in bed", "Go shopping", "Play tennis"]]]),
-  { id: "p2-s-moi", section: "s", titreEn: "About me", titreFr: "Parler de moi", titreEs: "Hablar de mí", emoji: "🙋", phrases: ["I am twelve.|J'ai douze ans.|Tengo doce años.", "I live in a small town.|J'habite dans une petite ville.|Vivo en una ciudad pequeña.", "I have got a brother.|J'ai un frère.|Tengo un hermano.", "My favourite subject is English.|Ma matière préférée est l'anglais.|Mi asignatura favorita es el inglés.", "I play tennis on Saturday.|Je joue au tennis le samedi.|Juego al tenis los sábados.", "I don't like maths.|Je n'aime pas les maths.|No me gustan las matemáticas."].map(t3) },
-  { id: "p2-s-questions", section: "s", titreEn: "Asking questions", titreFr: "Poser des questions", titreEs: "Hacer preguntas", emoji: "💬", phrases: ["What's your favourite subject?|Quelle est ta matière préférée ?|¿Cuál es tu asignatura favorita?", "Do you play football?|Tu joues au football ?|¿Juegas al fútbol?", "Where is the cinema?|Où est le cinéma ?|¿Dónde está el cine?", "What are you doing?|Qu'est-ce que tu fais ?|¿Qué estás haciendo?", "Is there a library in this town?|Il y a une bibliothèque dans cette ville ?|¿Hay una biblioteca en esta ciudad?", "When do you play?|Tu joues quand ?|¿Cuándo juegas?"].map(t3) },
+  s2("moi", "About me|Parler de moi|Hablar de mí", "🙋", ["I am twelve.|J'ai douze ans.|Tengo doce años.", "I live in a small town.|J'habite dans une petite ville.|Vivo en una ciudad pequeña.", "I have got a brother.|J'ai un frère.|Tengo un hermano.", "My favourite subject is English.|Ma matière préférée est l'anglais.|Mi asignatura favorita es el inglés.", "I play tennis on Saturday.|Je joue au tennis le samedi.|Juego al tenis los sábados.", "I don't like maths.|Je n'aime pas les maths.|No me gustan las matemáticas."]),
+  s2("questions", "Asking questions|Poser des questions|Hacer preguntas", "💬", ["What's your favourite subject?|Quelle est ta matière préférée ?|¿Cuál es tu asignatura favorita?", "Do you play football?|Tu joues au football ?|¿Juegas al fútbol?", "Where is the cinema?|Où est le cinéma ?|¿Dónde está el cine?", "What are you doing?|Qu'est-ce que tu fais ?|¿Qué estás haciendo?", "Is there a library in this town?|Il y a une bibliothèque dans cette ville ?|¿Hay una biblioteca en esta ciudad?", "When do you play?|Tu joues quand ?|¿Cuándo juegas?"]),
 ];
 
 const bilan = (n: number): Etape => ({ id: `p${n}-bilan`, section: "bilan", titreEn: "Level test", titreFr: "Bilan du palier", titreEs: "Prueba del nivel", emoji: "🏁" });
 export const PALIERS: Palier[] = [
   { n: 1, nom: "Starter", cadre: "A1", fr: "Les bases, en accéléré", es: "Las bases, en modo rápido", etapes: [...etapesPalier1(), bilan(1)] },
   { n: 2, nom: "Explorer", cadre: "A1+", fr: "Le collège, le sport, la ville, ma journée", es: "El colegio, el deporte, la ciudad, mi día", etapes: [...ETAPES_2, bilan(2)] },
-  // Paliers annoncés, À ÉCRIRE (même forme que le palier 2) : 3 Traveller (A2 : passé, voyages, nourriture),
-  // 4 Adventurer (A2 : futur, comparatifs, santé, technologie), 5 Challenger (A2+ : present perfect, nature, métiers),
-  // 6 Champion (début du B1 : raconter, donner son avis, textes d'une page).
-  { n: 3, nom: "Traveller", cadre: "A2", fr: "Le passé, les voyages, la nourriture", es: "El pasado, los viajes, la comida", etapes: [] },
-  { n: 4, nom: "Adventurer", cadre: "A2", fr: "Le futur, comparer, la santé, la technologie", es: "El futuro, comparar, la salud, la tecnología", etapes: [] },
+  // Paliers 3 et 4 : src/grands/palier3.ts et palier4.ts (un fichier par palier à partir du 3).
+  // Paliers annoncés, À ÉCRIRE dans palier5.ts et palier6.ts, sur le même modèle : 5 Challenger (A2+ : present perfect,
+  // nature, métiers), 6 Champion (début du B1 : raconter, donner son avis, textes d'une page).
+  { n: 3, nom: "Traveller", cadre: "A2", fr: "Le passé, les voyages, le restaurant", es: "El pasado, los viajes, el restaurante", etapes: [...ETAPES_3, bilan(3)] },
+  { n: 4, nom: "Adventurer", cadre: "A2", fr: "Le futur, comparer, la santé, les écrans", es: "El futuro, comparar, la salud, las pantallas", etapes: [...ETAPES_4, bilan(4)] },
   { n: 5, nom: "Challenger", cadre: "A2+", fr: "Raconter ce qu'on a déjà fait, la nature, les métiers", es: "Contar lo que ya se ha hecho, la naturaleza, los oficios", etapes: [] },
   { n: 6, nom: "Champion", cadre: "B1", fr: "Raconter une histoire, donner son avis", es: "Contar una historia, dar su opinión", etapes: [] },
 ];
