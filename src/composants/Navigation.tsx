@@ -13,6 +13,7 @@
  */
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { ECRAN_PARENTS } from "@/metier/appli";
 import { arreter, estNatif, prechaufferVoix } from "@/metier/voix";
 
 /** Écran parent d'une adresse (sans le sous-dossier d'hébergement). `null` = on est sur l'accueil. */
@@ -20,7 +21,9 @@ export function parentDe(chemin: string): string | null {
   const p = chemin.split("/").filter(Boolean); // "/lecon/alessia/animaux-1/" → ["lecon","alessia","animaux-1"]
   if (p.length === 0) return null;
   const [ecran, enfant, detail] = p;
-  if (["confidentialite", "credits", "tutoriel", "imprimer"].includes(ecran)) return "/parents/";
+  // My English World (src/app/g) : /g/<joueur>/<étape>/ remonte au tableau du joueur, le reste à l'accueil.
+  if (ecran === "g") return p.length >= 3 ? `/g/${p[1]}/` : "/";
+  if (["confidentialite", "credits", "tutoriel", "imprimer"].includes(ecran)) return ECRAN_PARENTS;
   if (!enfant) return "/"; // /parents/, /duo/
   if (ecran === "enfant") return "/";
   if (ecran === "carte" || ecran === "compagnon") return `/enfant/${enfant}/`;

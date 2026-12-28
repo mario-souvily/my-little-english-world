@@ -6,6 +6,7 @@
  */
 import { useTr } from "@/donnees/useTr";
 import { useState } from "react";
+import { NOM_APPLI } from "@/metier/appli";
 import { creerCode, restaurerCode } from "@/metier/sauvegarde";
 
 export function SectionSauvegarde() {
@@ -39,7 +40,7 @@ export function SectionSauvegarde() {
           <textarea readOnly value={code} data-code aria-label="Code de sauvegarde" onFocus={(e) => e.currentTarget.select()} className="w-full h-28 p-3 rounded-2xl border-2 border-[#9ACFE3] text-[12px] font-mono break-all select-text" />
           <div className="flex gap-2 flex-wrap">
             <button type="button" onClick={copier} className="h-11 px-5 rounded-full border-2 border-[#9ACFE3] font-bold">{tr("Copier le code")}</button>
-            {partageable && <button type="button" onClick={() => navigator.share({ title: "My Little English World", text: code }).catch(() => {})} className="h-11 px-5 rounded-full border-2 border-[#9ACFE3] font-bold">{tr("Envoyer…")}</button>}
+            {partageable && <button type="button" onClick={() => navigator.share({ title: NOM_APPLI, text: code }).catch(() => {})} className="h-11 px-5 rounded-full border-2 border-[#9ACFE3] font-bold">{tr("Envoyer…")}</button>}
           </div>
         </>
       )}

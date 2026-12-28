@@ -5,6 +5,8 @@
  * Les compagnons sont lus sur l'appareil APRÈS le premier affichage (useEffect) : la page est exportée
  * en HTML statique, sans accès au stockage pendant le build.
  */
+import { AccueilGrands } from "@/grands/Ecrans";
+import { APPLI_GRANDS } from "@/metier/appli";
 import { useLangue } from "@/donnees/useLangue";
 import { t } from "@/metier/langue";
 import Link from "next/link";
@@ -20,7 +22,7 @@ import { hexDe, type ChoixCompagnon } from "@/metier/compagnons";
 import { morceauxConsigne } from "@/metier/consignes";
 import { direSuite } from "@/metier/voix";
 
-export default function Accueil() {
+function AccueilPetits() {
   const famille = useFamille(); // liste des enfants choisie par le parent (ADR-010)
   const langue = useLangue();
   const [choix, setChoix] = useState<Record<string, ChoixCompagnon>>({});
@@ -73,4 +75,9 @@ export default function Accueil() {
       </Link>
     </main>
   );
+}
+
+// Le dépôt fabrique deux applis (appli.ts, ADR-039) : My Little English World (cet écran) et My English World (9-15 ans).
+export default function Page() {
+  return APPLI_GRANDS ? <AccueilGrands /> : <AccueilPetits />;
 }

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Icône de My English World (9-15 ans, ADR-039) : une bulle de parole « Hi! » et une petite étoile. Dessin original. -->
+  <path d="M38 46h124a18 18 0 0 1 18 18v62a18 18 0 0 1-18 18H96l-34 30v-30H38a18 18 0 0 1-18-18V64a18 18 0 0 1 18-18z" fill="#FFC53D"/>
+  <text x="100" y="121" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="66" fill="#0E1730">Hi!</text>
+  <path d="M160 22l5.6 11.4 12.6 1.8-9.1 8.9 2.1 12.5L160 50.7l-11.2 5.9 2.1-12.5-9.1-8.9 12.6-1.8z" fill="#4F8CFF"/>
+</svg>

@@ -211,3 +211,17 @@
 - **Impression** : `@media print` remet le zoom à 1 et cache `.non-imprime`. Dans l'appli Android, `window.print()` ne fait rien : passe par `imprimer.ts`.
 - **Plugin d'impression** : `registerPlugin(ImprimerPlugin.class)` doit rester AVANT `super.onCreate` dans `MainActivity`.
 - **Écran affiché dès l'ouverture de la page** (leçon, fiches, tutoriel) : n'appelle PAS `langueFamille()` ni `sousTitre(cle, mode)` sans langue pendant le rendu ; utilise `useLangue()` et passe la langue. Sinon, en espagnol, React signale l'erreur n° 418 (texte différent de la page exportée). Le robot le vérifie.
+
+## My English World, la deuxième appli (ADR-039)
+- **Deux applis sortent du même dépôt.** Avant de modifier un fichier partagé (`stockage.ts`, `voix.ts`, `Enregistreur.tsx`, `SectionSauvegarde.tsx`, `mentions.tsx`, `layout.tsx`, `Navigation.tsx`), demande-toi ce que cela change dans l'AUTRE appli, et lance les robots des deux.
+- **`APPLI_GRANDS` se lit dans `src/metier/appli.ts`**, où la comparaison avec `process.env.NEXT_PUBLIC_APPLI` est écrite en toutes lettres. Ne la recopie pas ailleurs sous une autre forme.
+- **Ne construis jamais les grands sans `NEXT_PUBLIC_EDITION=play`** : utilise `npm run build:grands`. Sans cela, l'appli démarre avec les prénoms des filles de Mario. `alleger.mjs` arrête le build si un prénom reste.
+- **Nouvel écran dans l'appli des petits** (nouveau dossier dans `src/app/`) : ajoute son nom à `A_RETIRER` dans `scripts/grands/alleger.mjs`, sinon le build des grands s'arrête (« Dossiers inattendus »). C'est voulu.
+- **`preparer-android.mjs` modifie le projet Android** (nom, icône, manifeste). Dans `apk.yml`, tout ce qui concerne l'appli des petits doit rester AVANT lui. Sur ton poste : `git checkout android capacitor.config.ts` après l'avoir lancé.
+- **Dans l'appli des petits, les pages `/g/…` existent à peine** (une seule page d'étape, pour satisfaire l'export statique) : c'est normal, ne « corrige » pas `generateStaticParams`.
+- **Identifiants des étapes** (`p2-g-negation`…) : ne les change pas, les étoiles y sont attachées. Les leçons de vocabulaire du palier 1 sont DÉCOUPÉES automatiquement à partir des îles des petits : ajouter un mot à une île de niveau 1 peut redécouper ses leçons du palier 1 (`paquets`, `contenu.ts`).
+- **Phrase à trou** : le mot à trouver doit apparaître UNE SEULE fois dans la phrase (mot entier), et chaque mauvaise réponse doit rendre la phrase vraiment fausse. Le premier point est testé, le second ne peut pas l'être : relis.
+- **Questions de lecture et d'écoute** : la PREMIÈRE réponse écrite est la bonne (mélangée à l'écran).
+- **Bilan raté = rien d'enregistré** (`terminerBilan`) : c'est ce qui garde le palier suivant fermé. N'enregistre pas « 0 étoile ».
+- **Tout texte anglais ajouté à `contenu.ts` doit être enregistré** (`scripts/voix`), sinon le téléphone le dit avec sa voix de synthèse. `tests/grands.test.ts` échoue tant qu'un enregistrement manque.
+- **Sigles** (`PE`) : à déclarer dans `A_EPELER` (`generer_voix.py`), sinon la voix les lit comme un mot.

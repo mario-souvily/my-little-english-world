@@ -19,6 +19,10 @@
   "entendu": "Ow.",
   "score": 0.8
  },
+ "tall": {
+  "entendu": "Tool.",
+  "score": 0.5
+ },
  "tea": {
   "entendu": "See.",
   "score": 0.67

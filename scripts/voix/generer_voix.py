@@ -74,9 +74,13 @@ def reconnu(attendu: str, entendu: str) -> float:
     return difflib.SequenceMatcher(None, a, e).ratio()
 
 
+# Sigles à épeler : le moteur lirait « PE » comme un mot (« pi »). Clé = texte de l'appli, valeur = texte donné au moteur.
+A_EPELER = {"PE": "P. E."}
+
+
 def pour_la_voix(texte: str) -> str:
     """Le texte donné au moteur : sans « … », et un point final pour qu'un mot isolé soit dit comme une phrase finie."""
-    t = texte.replace("…", "").strip()
+    t = A_EPELER.get(texte.strip(), texte).replace("…", "").strip()
     if len(t) > 1 and t[-1] not in ".!?":
         t += "."
     return t[0].upper() + t[1:] if len(t) > 1 else t

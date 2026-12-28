@@ -325,11 +325,13 @@ export interface ReglagesEnfant {
   niveau: Niveau;
   /** le parent a ouvert toutes les leçons de tous les niveaux (parcours.ts, estOuverte) */
   toutOuvert?: boolean;
+  /** My English World (appli des 9-15 ans, src/grands) : tranche d'âge choisie à l'inscription */
+  tranche?: "9-11" | "12-15";
 }
 export function lireReglagesEnfant(enfant: string): ReglagesEnfant {
   const r = lire<ReglagesEnfant>(`mlew.reglages.${enfant}`);
   const niveau = r?.niveau === "petit" || r?.niveau === "grand" ? r.niveau : niveauParDefaut(enfant, prenomDe(enfant));
-  return { niveau, toutOuvert: r?.toutOuvert === true };
+  return { niveau, toutOuvert: r?.toutOuvert === true, ...(r?.tranche === "9-11" || r?.tranche === "12-15" ? { tranche: r.tranche } : {}) };
 }
 export const ecrireReglagesEnfant = (enfant: string, r: ReglagesEnfant) => ecrire(`mlew.reglages.${enfant}`, { ...r, maj: Date.now() });
 
