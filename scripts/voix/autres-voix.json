@@ -1,4 +1,5 @@
 {
+ "Been to school": 0,
  "Colour the wagon green.": 11,
  "I don't like maths.": 0,
  "In, on or under?": 11,
@@ -13,10 +14,12 @@
  "bat": 0,
  "bath": 0,
  "bee": 11,
+ "been": 3,
  "bought": 0,
  "car": 0,
  "doll": 0,
  "ears": 10,
+ "eaten": 0,
  "eggs": 0,
  "far": 0,
  "firefighter": 0,
@@ -26,5 +29,6 @@
  "ran": 11,
  "saw": 0,
  "scarf": 0,
+ "seen": 0,
  "wrote": 11
 }

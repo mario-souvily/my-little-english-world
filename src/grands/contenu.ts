@@ -15,8 +15,8 @@
  * AUCUNE ÉCRITURE AU CLAVIER (refus de Mario, 28/12/2026) : tout se fait en touchant.
  * PALIER 1 = « les bases en accéléré » : il reprend les mots, la grammaire, les dialogues et les histoires de
  * l'appli des petits (leçons de 5 à 10 mots au lieu de 4). Les paliers suivants ont un contenu écrit pour les grands.
- * ÉTAT AU 28/12/2026 : paliers 1 à 4 écrits (1 et 2 ici, 3 et 4 dans palier3.ts et palier4.ts, fabriqués avec
- * fabrique.ts) ; paliers 5 et 6 annoncés (« Bientôt »), à écrire.
+ * ÉTAT AU 28/12/2026 : les six paliers sont écrits et enregistrés (1 et 2 ici ; 3 à 6 dans palier3.ts … palier6.ts,
+ * fabriqués avec fabrique.ts).
  *
  * IDENTIFIANTS des étapes : « p<palier>-<section>-<clé> » (p2-g-negation, p1-v-couleurs-1…). NE LES CHANGE PAS :
  * les étoiles enregistrées y sont attachées (Progres.lecons, stockage.ts).
@@ -29,6 +29,8 @@ import { ILES } from "@/contenus/vocabulaire";
 import { fabrique } from "@/grands/fabrique";
 import { ETAPES_3 } from "@/grands/palier3";
 import { ETAPES_4 } from "@/grands/palier4";
+import { ETAPES_5 } from "@/grands/palier5";
+import { ETAPES_6 } from "@/grands/palier6";
 import type { Etape, Palier, Section } from "@/grands/types";
 
 export type { Etape, MotG, Palier, Phrase, Section, Tranche, Trou } from "@/grands/types";
@@ -111,13 +113,12 @@ const bilan = (n: number): Etape => ({ id: `p${n}-bilan`, section: "bilan", titr
 export const PALIERS: Palier[] = [
   { n: 1, nom: "Starter", cadre: "A1", fr: "Les bases, en accéléré", es: "Las bases, en modo rápido", etapes: [...etapesPalier1(), bilan(1)] },
   { n: 2, nom: "Explorer", cadre: "A1+", fr: "Le collège, le sport, la ville, ma journée", es: "El colegio, el deporte, la ciudad, mi día", etapes: [...ETAPES_2, bilan(2)] },
-  // Paliers 3 et 4 : src/grands/palier3.ts et palier4.ts (un fichier par palier à partir du 3).
-  // Paliers annoncés, À ÉCRIRE dans palier5.ts et palier6.ts, sur le même modèle : 5 Challenger (A2+ : present perfect,
-  // nature, métiers), 6 Champion (début du B1 : raconter, donner son avis, textes d'une page).
+  // À partir du palier 3 : un fichier par palier (palier3.ts … palier6.ts), écrit avec fabrique.ts.
+  // Pour ajouter un palier 7 : crée palier7.ts sur le même modèle, ajoute-le ici, puis enregistre les voix.
   { n: 3, nom: "Traveller", cadre: "A2", fr: "Le passé, les voyages, le restaurant", es: "El pasado, los viajes, el restaurante", etapes: [...ETAPES_3, bilan(3)] },
   { n: 4, nom: "Adventurer", cadre: "A2", fr: "Le futur, comparer, la santé, les écrans", es: "El futuro, comparar, la salud, las pantallas", etapes: [...ETAPES_4, bilan(4)] },
-  { n: 5, nom: "Challenger", cadre: "A2+", fr: "Raconter ce qu'on a déjà fait, la nature, les métiers", es: "Contar lo que ya se ha hecho, la naturaleza, los oficios", etapes: [] },
-  { n: 6, nom: "Champion", cadre: "B1", fr: "Raconter une histoire, donner son avis", es: "Contar una historia, dar su opinión", etapes: [] },
+  { n: 5, nom: "Challenger", cadre: "A2+", fr: "Ce qu'on a déjà fait, la planète, les métiers", es: "Lo que ya hemos hecho, el planeta, los oficios", etapes: [...ETAPES_5, bilan(5)] },
+  { n: 6, nom: "Champion", cadre: "B1", fr: "Donner son avis, raconter une histoire, imaginer", es: "Dar tu opinión, contar una historia, imaginar", etapes: [...ETAPES_6, bilan(6)] },
 ];
 export const TOUTES_LES_ETAPES: Etape[] = PALIERS.flatMap((p) => p.etapes);
 export const etapeDe = (id: string) => TOUTES_LES_ETAPES.find((e) => e.id === id);

@@ -47,7 +47,7 @@ await p.waitForSelector("[data-hub]");
 const reglages = JSON.parse(await p.evaluate(() => localStorage.getItem("mlew.reglages.enfant1")));
 ok(reglages.tranche === "12-15", "tranche d'âge enregistrée");
 ok((await p.locator('[data-palier="1"][data-ouvert="1"]').count()) === 1 && (await p.locator('[data-palier="2"][data-ouvert="0"]').count()) === 1, "palier 1 ouvert, palier 2 fermé par un cadenas");
-ok((await p.locator('[data-palier="5"]').innerText()).includes("Bientôt") && (await p.locator('[data-palier="3"][data-ouvert="0"]').count()) === 1, "palier 3 fermé par un cadenas, paliers 5 et 6 annoncés");
+ok((await p.locator('[data-palier][data-ouvert="0"]').count()) === 5 && (await p.locator('[data-palier="6"]').innerText()).includes("palier 5"), "paliers 2 à 6 fermés par un cadenas, avec la marche à suivre");
 ok((await p.locator('[data-etape="p2-v-matieres"]').count()) === 0, "aucune leçon du palier 2 accessible");
 await photo("hub");
 
@@ -236,11 +236,12 @@ for (const adresse of ["/carte/enfant1/", "/lecon/enfant1/animaux-1/", "/parents
 
 // --- Aucun débordement, sur 7 tailles d'écran ---
 const TAILLES = [[320, 568], [360, 740], [390, 844], [600, 960], [800, 1280], [1280, 800], [1024, 600]];
-const ECRANS = ["/", "/g/enfant1/", "/g/enfant1/p3-g-irreguliers/", "/g/enfant1/p3-l-camping/", "/g/enfant1/p4-e-chemin/", "/g/enfant1/p4-v-comparer/", "/g/enfant1/p4-g-have-to/", "/g/enfant1/p1-e-bonjour/", "/g/enfant1/p1-v-corps-1/", "/g/enfant1/p2-g-possessifs/", "/g/enfant1/p2-l-ville/", "/g/enfant1/p2-s-questions/", "/g/enfant1/p2-e-ville/", "/g/enfant1/p2-bilan/", "/g/reglages/"];
+const ECRANS = ["/", "/g/enfant1/", "/g/enfant1/p3-g-irreguliers/", "/g/enfant1/p3-l-camping/", "/g/enfant1/p4-e-chemin/", "/g/enfant1/p4-v-comparer/", "/g/enfant1/p4-g-have-to/", "/g/enfant1/p5-g-to-ou-ing/", "/g/enfant1/p6-l-benevole/", "/g/enfant1/p6-e-bruit/", "/g/enfant1/p6-v-verbes-a-particule/", "/g/enfant1/p1-e-bonjour/", "/g/enfant1/p1-v-corps-1/", "/g/enfant1/p2-g-possessifs/", "/g/enfant1/p2-l-ville/", "/g/enfant1/p2-s-questions/", "/g/enfant1/p2-e-ville/", "/g/enfant1/p2-bilan/", "/g/reglages/"];
 for (const [l, h] of TAILLES) {
   await p.setViewportSize({ width: l, height: h });
   for (const e of ECRANS) {
-    await p.goto(`${BASE}${e}`);
+    // Un second essai : sur 13 écrans × 7 tailles, le petit serveur de test coupe parfois une connexion (vu le 28/12/2026).
+    await p.goto(`${BASE}${e}`).catch(() => p.goto(`${BASE}${e}`));
     await p.waitForSelector("main");
     await pause(250);
     const deborde = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

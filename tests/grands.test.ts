@@ -21,7 +21,7 @@ const plein = (...t: (string | undefined)[]) => t.every((x) => typeof x === "str
 
 // --- Forme générale ---
 ok(PALIERS.length === 6 && PALIERS.map((p) => p.n).join() === "1,2,3,4,5,6", "six paliers numérotés");
-ok(PALIERS[0].etapes.length > 0 && PALIERS[1].etapes.length > 0, "les paliers 1 et 2 sont écrits");
+ok(PALIERS.every((p) => p.etapes.length > 20), "les six paliers sont écrits");
 const ids = TOUTES_LES_ETAPES.map((e) => e.id);
 ok(new Set(ids).size === ids.length, "identifiants d'étape uniques");
 for (const p of PALIERS) {
