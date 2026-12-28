@@ -1,0 +1,10 @@
+My English World (9-15 ans) - version PC
+
+1. Dezippe ce dossier ou tu veux (par exemple Documents\my-english-world-pc).
+2. Double-clique sur Lancer-My-English-World.cmd.
+   La premiere fois, il telecharge un petit serveur (quelques secondes, Internet necessaire).
+3. Le navigateur s'ouvre sur http://localhost:3334/ (Chrome ou Edge conseille pour le micro).
+
+Les progres sont enregistres dans ce navigateur, sur ce PC. Pour les emporter sur un telephone :
+Reglages et parents > Sauvegarde > creer un code, puis le coller dans l'appli du telephone.
+Pour une nouvelle version : remplace le dossier "site" et garde le meme port.

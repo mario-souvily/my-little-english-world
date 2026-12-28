@@ -225,3 +225,8 @@
 - **Bilan raté = rien d'enregistré** (`terminerBilan`) : c'est ce qui garde le palier suivant fermé. N'enregistre pas « 0 étoile ».
 - **Tout texte anglais ajouté à `contenu.ts` doit être enregistré** (`scripts/voix`), sinon le téléphone le dit avec sa voix de synthèse. `tests/grands.test.ts` échoue tant qu'un enregistrement manque.
 - **Sigles** (`PE`) : à déclarer dans `A_EPELER` (`generer_voix.py`), sinon la voix les lit comme un mot.
+- **Après tout enregistrement de voix** : `npx tsx scripts/voix/liste-grands.ts`, sinon `tests/grands.test.ts` échoue. Cette liste dit quelles voix RETIRER de l'appli des petits : ne la modifie jamais à la main.
+- **Un texte anglais de l'appli des petits qui existe aussi chez les grands** garde sa voix dans les deux applis : c'est `textes.ts` qui le décide (marque « grands » retirée dès que l'appli des petits s'en sert). Ne déplace pas la boucle des grands dans ce fichier sans relire `ajouter`.
+- **Badges** : rangés dans `Progres.lecons` sous `badge-<id>`. Tout code qui parcourt `lecons` doit ignorer ces clés (`points` ne compte que les étapes connues). Ne renomme pas un badge.
+- **Deux politiques de confidentialité à tenir identiques** pour les grands : `src/grands/Politique.tsx` (dans l'appli) et `store/my-english-world/politique-de-confidentialite.html` (page publique).
+- **Mots des paliers 2 à 6** : aucun doublon entre paliers, et aucun mot déjà appris au palier 1 (le test le refuse, sauf les faux jumeaux listés : « to book », « a square »…). Les verbes au passé d'un seul mot (`won`, `knew`, `wore`) sont entendus comme leurs homophones par le contrôle des voix : la table `EQUIVALENTS` de `generer_voix.py` les connaît.

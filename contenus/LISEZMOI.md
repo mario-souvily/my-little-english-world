@@ -10,7 +10,8 @@
 - Images et sons de chaque mot : générés plus tard (voix Piper, dessins de l'appli), rangés par clé anglaise.
 
 ## My English World (9-15 ans)
-Le contenu de la deuxième appli n'est pas dans ce dossier : il est dans `src/grands/contenu.ts` (ADR-039), écrit à la main,
-ligne par ligne (`anglais|français|espagnol`). Le palier 1 est fabriqué automatiquement à partir des contenus de ce dossier
+Le contenu de la deuxième appli n'est pas dans ce dossier : il est dans `src/grands/palier2.ts` … `palier6.ts` (ADR-039),
+écrit à la main, ligne par ligne (`anglais|français|espagnol`), avec les fonctions de `src/grands/fabrique.ts`. Le palier 1 est fabriqué automatiquement à partir des contenus de ce dossier
 (mots de niveau 1) et des dialogues, de la grammaire et des histoires de l'appli des petits.
-Après toute modification : `npx tsx tests/grands.test.ts`, puis les voix (`scripts/voix`, voir l'en-tête de `generer_voix.py`).
+Après toute modification : `npx tsx tests/grands.test.ts`, puis les voix (`scripts/voix`, voir l'en-tête de `generer_voix.py`),
+puis `npx tsx scripts/voix/liste-grands.ts`.

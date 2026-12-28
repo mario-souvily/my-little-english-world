@@ -10,11 +10,11 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { SectionSauvegarde } from "@/composants/SectionSauvegarde";
 import { MAX_ENFANTS, PRENOM_MAX } from "@/donnees/enfants";
-import { ajouterEnfant, ecrireReglagesCommuns, ecrireReglagesEnfant, enregistrerPartie, lireProgres, lireReglagesCommuns, lireReglagesEnfant, retirerEnfant, surChangement, type Progres } from "@/donnees/stockage";
+import { ajouterEnfant, ecrireReglagesCommuns, ecrireReglagesEnfant, effacerTout, enregistrerBadges, enregistrerPartie, lireProgres, lireReglagesCommuns, lireReglagesEnfant, retirerEnfant, surChangement, type Progres } from "@/donnees/stockage";
 import { useFamille } from "@/donnees/useFamille";
 import { useTr } from "@/donnees/useTr";
 import { Bilan, Ecoute, Grammaire, Lecture, Parler, QUESTIONS_BILAN, SEUIL_BILAN, Vocab, type Resultat } from "@/grands/Activites";
-import { PALIERS, SECTIONS, etapeDe, etapeOuverte, palierDe, palierOuvert, points, serie, type Section, type Tranche } from "@/grands/contenu";
+import { BADGES, PALIERS, SECTIONS, badgesGagnes, badgesMerites, etapeDe, etapeOuverte, palierDe, palierOuvert, points, serie, type Section, type Tranche } from "@/grands/contenu";
 import { etoilesPour } from "@/metier/jeu";
 import { arreter } from "@/metier/voix";
 
@@ -122,6 +122,24 @@ export function Hub({ enfant }: { enfant: string }) {
         <span className="titre text-[16px] bg-[#17254A] rounded-full px-3 py-1.5" data-points={points(p.lecons)}>⭐ {points(p.lecons)}</span>
         <span className="titre text-[16px] bg-[#17254A] rounded-full px-3 py-1.5">🔥 {serie(p.jours)}</span>
       </div>
+      <details className={`${CARTE} !py-3`} data-badges={badgesGagnes(p.lecons).length}>
+        <summary className="titre text-[17px] cursor-pointer list-none flex items-center gap-2">
+          <span aria-hidden="true">🏅</span>
+          <span className="flex-1">Badges <span className="text-[13px] font-bold text-[#9FB4E8]">{badgesGagnes(p.lecons).length}/{BADGES.length}</span></span>
+          <span className="text-[20px] tracking-tight" aria-hidden="true">{BADGES.filter((b) => p.lecons[`badge-${b.id}`]).slice(-5).map((b) => b.emoji).join("")}</span>
+        </summary>
+        <ul className="grid grid-cols-2 gap-2 mt-3">
+          {BADGES.map((b) => {
+            const gagne = (p.lecons[`badge-${b.id}`] ?? 0) > 0;
+            return (
+              <li key={b.id} data-badge={b.id} data-gagne={gagne ? "1" : "0"} className={`rounded-[14px] px-3 py-2 flex items-center gap-2 text-[13px] font-bold leading-tight ${gagne ? "bg-[#22346A] text-white" : "bg-[#0E1730] text-[#9FB4E8]/60"}`}>
+                <span className="text-[22px]" aria-hidden="true">{gagne ? b.emoji : "🔒"}</span>
+                {b[langue]}
+              </li>
+            );
+          })}
+        </ul>
+      </details>
       {PALIERS.map((palier) => {
         const ouvert = palierOuvert(palier.n, p.lecons, toutOuvert);
         const vide = palier.etapes.length === 0;
@@ -190,22 +208,29 @@ export function EcranEtape({ enfant, id }: { enfant: string; id: string }) {
   const etape = etapeDe(id)!;
   const palier = palierDe(id)!;
   const [tranche, setTranche] = useState<Tranche | null>(null);
-  const [fin, setFin] = useState<{ etoiles: number; note?: [number, number] } | null>(null);
+  const [fin, setFin] = useState<{ etoiles: number; note?: [number, number]; badges: string[] } | null>(null);
   const [partie, setPartie] = useState(0);
   useEffect(() => setTranche(lireReglagesEnfant(enfant).tranche ?? "9-11"), [enfant]);
   useEffect(() => () => void arreter(), []);
   const hub = `/g/${enfant}/`;
   const suivante = useMemo(() => { const memes = palier.etapes.filter((e) => e.section === etape.section); return memes[memes.findIndex((e) => e.id === id) + 1]; }, [palier, etape, id]);
   const reserve = useMemo(() => palier.etapes.flatMap((e) => e.mots ?? []), [palier]);
+  /** Note les badges que les progrès viennent de faire gagner, et rend ceux qui sont nouveaux (pour les montrer). */
+  function nouveauxBadges(): string[] {
+    const p = lireProgres(enfant);
+    const nouveaux = badgesMerites(p.lecons, p.jours).filter((b) => !p.lecons[`badge-${b}`]);
+    enregistrerBadges(enfant, nouveaux);
+    return nouveaux;
+  }
   function terminer({ resultats, erreurs }: Resultat) {
     const etoiles = etoilesPour(erreurs);
     enregistrerPartie(enfant, resultats, { id, etoiles });
-    setFin({ etoiles });
+    setFin({ etoiles, badges: nouveauxBadges() });
   }
   function terminerBilan(note: number, total: number) {
     const etoiles = note >= total ? 3 : note >= SEUIL_BILAN + 1 ? 2 : note >= SEUIL_BILAN ? 1 : 0;
     if (etoiles > 0) enregistrerPartie(enfant, [], { id, etoiles }); // un bilan raté n'est pas enregistré : le palier suivant reste fermé
-    setFin({ etoiles, note: [note, total] });
+    setFin({ etoiles, note: [note, total], badges: etoiles > 0 ? nouveauxBadges() : [] });
   }
   return (
     <main className={FOND} data-etape-grands={etape.section}>
@@ -229,6 +254,10 @@ export function EcranEtape({ enfant, id }: { enfant: string; id: string }) {
           <p className="titre text-[30px] leading-tight">{fin.etoiles === 3 ? "Excellent!" : fin.etoiles > 0 ? "Well done!" : "Try again!"}</p>
           {fin.note && <p className="text-[18px] font-bold text-[#9FB4E8]">{fin.note[0]} / {fin.note[1]} · {fin.etoiles > 0 ? tr("Bilan réussi ! Le palier suivant est ouvert.") : tr("Il faut {0} bonnes réponses. Revois les leçons et recommence.", SEUIL_BILAN)}</p>}
           {fin.etoiles > 0 && <p className="titre text-[26px] text-[#FFC53D]" aria-label={`${fin.etoiles} étoiles`}>{"★".repeat(fin.etoiles)}<span className="text-white/20">{"★".repeat(3 - fin.etoiles)}</span> <span className="text-[18px] text-white">+{fin.etoiles * 10} pts</span></p>}
+          {fin.badges.map((b) => {
+            const badge = BADGES.find((x) => x.id === b)!;
+            return <p key={b} data-nouveau-badge={b} className="titre text-[17px] bg-[#22346A] rounded-[16px] px-4 py-2">{badge.emoji} {tr("Nouveau badge :")} {badge[tr.langue]}</p>;
+          })}
           <div className="flex gap-3 w-full">
             <button type="button" data-rejouer onClick={() => { setFin(null); setPartie(partie + 1); }} className="titre flex-1 h-[56px] rounded-[18px] bg-[#22346A] text-white text-[18px]">↺ Again</button>
             <Link href={suivante && fin.etoiles > 0 ? `/g/${enfant}/${suivante.id}/` : hub} data-continuer className="titre flex-1 h-[56px] rounded-[18px] bg-[#19B88A] text-white text-[18px] flex items-center justify-center">{suivante && fin.etoiles > 0 ? "Next →" : "Menu"}</Link>
@@ -245,6 +274,7 @@ export function ReglagesGrands() {
   const famille = useFamille() ?? [];
   const [, rafraichir] = useState(0);
   const [aRetirer, setARetirer] = useState<string | null>(null);
+  const [effacer, setEffacer] = useState(false);
   useEffect(() => surChangement(() => rafraichir((n) => n + 1)), []);
   return (
     <main className={FOND} data-reglages-grands>
@@ -268,6 +298,15 @@ export function ReglagesGrands() {
         );
       })}
       <div className="w-full text-[#123A63]"><SectionSauvegarde /></div>
+      <section className={`${CARTE} flex flex-col gap-3 text-[15px]`} data-effacer>
+        <h2 className="titre text-[20px]">{tr("Effacer toutes les données")}</h2>
+        <p>{tr("Efface les joueurs, les progrès et les réglages de cet appareil. C'est définitif.")}</p>
+        {/* Après l'effacement, on RECHARGE la page d'accueil (window.location, pas le routeur) : tous les écrans
+            gardent en mémoire la famille et les réglages lus au démarrage, il faut repartir de zéro. */}
+        {effacer
+          ? <div className="flex gap-2"><button type="button" data-effacer-oui onClick={() => { effacerTout(); window.location.href = `${process.env.NEXT_PUBLIC_BASE ?? ""}/`; }} className="titre flex-1 h-12 rounded-[14px] bg-[#FF5E7E] text-[15px]">{tr("Oui, tout effacer")}</button><button type="button" onClick={() => setEffacer(false)} className="titre flex-1 h-12 rounded-[14px] bg-[#22346A] text-[15px]">{tr("Annuler")}</button></div>
+          : <button type="button" data-effacer-demande onClick={() => setEffacer(true)} className="self-start text-[15px] font-bold text-[#FF8FA6] underline">{tr("Effacer toutes les données…")}</button>}
+      </section>
       <section className={`${CARTE} flex flex-col gap-2 text-[15px]`}>
         <p>{tr("Aucune donnée ne quitte cet appareil : pas de compte, pas de publicité, pas de traceur.")}</p>
         <p>{tr("Le micro ne sert qu'à se réécouter : l'enregistrement n'est ni gardé ni envoyé.")}</p>

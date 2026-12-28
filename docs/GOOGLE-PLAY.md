@@ -66,3 +66,12 @@ Règles « Familles » respectées : contenu adapté aux enfants, pas de publici
 - **Textes de la fiche** (`store/fiche-google-play.md`) : mis à jour (4 niveaux, 396 mots et phrases, 10 jeux, 15 histoires, espagnol).
 - **Captures d'écran** (`store/captures/`) : refaites le 27/12/2026 (10 images ; Google Play en accepte 8 par type d'appareil : choisis-en 8).
 - **Public visé** : l'appli couvre maintenant 3 à 8 ans (lire et écrire) : coche les tranches « 5 ans et moins » et « 6-8 ans ».
+
+## My English World (9-15 ans) : la deuxième appli à publier (28/12/2026, ADR-039)
+
+Pour Google, c'est une appli à part : une deuxième fiche dans la même Play Console, avec son propre identifiant.
+- **Fichier `.aab`** : Actions → « Google Play (AAB) — My English World » → Run workflow (`play-grands.yml`). Identifiant `com.mariosouvily.myenglishworld`. Mêmes secrets de signature que l'appli des petits.
+- **Fiche** : `store/my-english-world/fiche-google-play.md` (français et anglais), `icone-512.png`, `banniere-1024x500.png`, 8 captures dans `captures/` (refaites par `node scripts/store/captures-grands.mjs`).
+- **Politique de confidentialité** : `store/my-english-world/politique-de-confidentialite.html`, à héberger à une adresse publique ; remplace `ADRESSE_DE_CONTACT` par ton adresse de contact, comme pour l'appli des petits.
+- **Public cible** : 9-12 ans et 13-15 ans. **Sécurité des données** : rien de collecté, rien de partagé ; micro traité sur l'appareil.
+- **[Mario] À faire toi-même** : vérifier que le nom est libre (base des marques de l'INPI, recherche dans Google Play), créer l'appli dans la Play Console, y déposer le `.aab` signé, puis le test fermé (12 testeurs pendant 14 jours), comme pour l'appli des petits.

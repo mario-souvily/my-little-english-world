@@ -6,7 +6,7 @@
  */
 import { useTr } from "@/donnees/useTr";
 import { useState } from "react";
-import { NOM_APPLI } from "@/metier/appli";
+import { APPLI_GRANDS, NOM_APPLI } from "@/metier/appli";
 import { creerCode, restaurerCode } from "@/metier/sauvegarde";
 
 export function SectionSauvegarde() {
@@ -48,7 +48,7 @@ export function SectionSauvegarde() {
       <textarea id="code-recu" value={colle} data-code-recu onChange={(e) => setColle(e.target.value)} placeholder="MLEW1.…" className="w-full h-24 p-3 rounded-2xl border-2 border-[#9ACFE3] text-[12px] font-mono break-all" />
       <button type="button" data-restaurer disabled={colle.trim() === ""} onClick={restaurer} className="self-start h-11 px-5 rounded-full border-2 border-[#9ACFE3] font-bold disabled:opacity-40">{tr("Restaurer sur cet appareil")}</button>
       {message && <p className="text-[15px] font-bold text-[#1F4E6B]" role="status" data-message-sauvegarde>{message}</p>}
-      <p className="text-[13px] text-[#3D5A78]">{tr("Le code contient les prénoms et les progrès, pas les photos des « mots de la famille ». Restaurer ne supprime rien : pour chaque leçon, le meilleur résultat est gardé.")}</p>
+      <p className="text-[13px] text-[#3D5A78]">{APPLI_GRANDS /* My English World n'a pas de « mots de la famille » */ ? tr("Le code contient les prénoms, les progrès et les badges. Restaurer ne supprime rien : pour chaque leçon, le meilleur résultat est gardé.") : tr("Le code contient les prénoms et les progrès, pas les photos des « mots de la famille ». Restaurer ne supprime rien : pour chaque leçon, le meilleur résultat est gardé.")}</p>
     </section>
   );
 }

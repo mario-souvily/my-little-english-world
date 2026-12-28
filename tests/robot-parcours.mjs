@@ -8,6 +8,7 @@
  * histoires d'aujourd'hui, karaoké, micro refusé sans erreur, tutoriel, sauvegarde et transfert, fiches à imprimer,
  * espagnol, tous les écrans sans débordement sur 7 tailles d'appareil, et aucune erreur JavaScript.
  */
+import { readFileSync } from "node:fs";
 import { FAUSSE_VOIX, NOMBRE_DE_VOIX, VOIX } from "./outils-robot.mjs";
 const { chromium } = await import(process.env.PLAYWRIGHT ?? "playwright-core");
 const BASE = process.env.BASE ?? "http://localhost:4173";
@@ -45,7 +46,13 @@ ok(NOMBRE_DE_VOIX > 800, `${NOMBRE_DE_VOIX} enregistrements dans la table`);
 const DEBUT = ["politesse-1", "politesse-2", "couleurs-1", "couleurs-2", "couleurs-3", "chiffres-1", "chiffres-2", "chiffres-3"];
 const graine = { "mlew.progres.alessia": { lecons: Object.fromEntries(DEBUT.map((l) => [l, 3])), mots: {}, jours: [] }, "mlew.reglages.alessia": { niveau: "petit" } };
 let p = await ouvrir(graine);
-for (const nom of Object.keys(VOIX).slice(0, 40)) ok((await p.request.head(`${BASE}/voix/${nom}.mp3`)).status() === 200, `fichier voix ${nom}`);
+// Depuis l'ADR-039, l'appli des petits n'embarque plus les voix qui ne servent qu'à My English World
+// (scripts/alleger-petits.mjs) : on vérifie que les siennes sont là, et que celles des grands n'y sont plus.
+const DES_GRANDS = new Set(JSON.parse(readFileSync(new URL("../scripts/voix/voix-des-grands.json", import.meta.url), "utf8")));
+const DES_PETITS = Object.keys(VOIX).filter((nom) => !DES_GRANDS.has(nom));
+ok(DES_PETITS.length > 800 && DES_GRANDS.size > 1500, `${DES_PETITS.length} voix pour les petits, ${DES_GRANDS.size} réservées aux grands`);
+for (const nom of DES_PETITS.filter((_, i) => i % 20 === 0)) ok((await p.request.head(`${BASE}/voix/${nom}.mp3`)).status() === 200, `fichier voix ${nom}`);
+for (const nom of [...DES_GRANDS].slice(0, 5)) ok((await p.request.head(`${BASE}/voix/${nom}.mp3`)).status() === 404, `la voix ${nom} (My English World) ne doit pas être dans l'appli des petits`);
 
 // ---------- B. Carte à niveaux ----------
 await p.goto(`${BASE}/carte/alessia/`);

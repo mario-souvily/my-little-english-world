@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 500">
+  <!-- Bannière Google Play de My English World : fond bleu nuit, nom, promesse. L'icône est posée par scripts/grands/icones.py. -->
+  <rect width="1024" height="500" fill="#0E1730"/>
+  <circle cx="930" cy="70" r="150" fill="#17254A"/>
+  <circle cx="120" cy="470" r="110" fill="#17254A"/>
+  <text x="420" y="215" font-family="DejaVu Sans" font-weight="bold" font-size="54" fill="#FFFFFF">My English World</text>
+  <text x="422" y="278" font-family="DejaVu Sans" font-weight="bold" font-size="30" fill="#FFC53D">9-15 · A1 → B1</text>
+  <text x="422" y="330" font-family="DejaVu Sans" font-size="26" fill="#9FB4E8">Vocabulary · Grammar · Listening</text>
+  <text x="422" y="368" font-family="DejaVu Sans" font-size="26" fill="#9FB4E8">Reading · Speaking</text>
+</svg>

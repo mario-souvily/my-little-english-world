@@ -3,7 +3,8 @@
  * Lancer : `npm run build:grands && npx serve@14 out -l 4173 &` puis `node tests/robot-grands.mjs`.
  * Vérifie : inscription (prénom, tranche d'âge), aucune trace de l'appli des petits ni de la famille de Mario,
  * tableau des paliers et cadenas, une leçon de chaque section (vocabulaire, grammaire, écoute, lecture, parler),
- * voix enregistrées, bilan raté puis réussi qui ouvre le palier 2, points, réglages du parent, espagnol,
+ * voix enregistrées, bilan raté puis réussi qui ouvre le palier 2, points, badges, réglages du parent, espagnol,
+ * effacement de toutes les données,
  * sauvegarde, aucun débordement sur 7 tailles d'écran, aucune erreur JavaScript, aucune requête vers l'extérieur.
  */
 import { FAUSSE_VOIX, VOIX } from "./outils-robot.mjs";
@@ -77,6 +78,7 @@ await p.waitForSelector("[data-fin]");
 ok((await etoiles(premiere)) === 2, "vocabulaire : 2 étoiles avec une erreur : " + (await etoiles(premiere)));
 await photo("fin");
 ok((await p.locator("[data-continuer]").getAttribute("href")).includes("/g/enfant1/p1-v-"), "le bouton Next mène à la leçon suivante de la section");
+ok((await p.locator('[data-nouveau-badge="premier-pas"]').count()) === 1, "premier badge annoncé à la fin de la première leçon");
 
 // --- Grammaire (palier 1) ---
 await p.goto(`${BASE}/g/enfant1/p1-g-pluriel/`);
@@ -137,6 +139,18 @@ await pause(500);
 ok((await dit()).includes("went"), "palier 3 : verbe irrégulier dit avec la voix enregistrée");
 await photo("verbes");
 
+// --- Une leçon ajoutée le 28/12 au soir : le « 's » (trou avec apostrophe) ---
+await p.goto(`${BASE}/g/enfant1/p3-g-a-qui/`);
+await p.waitForSelector('[data-grammaire-g="regle"]');
+await p.locator("[data-suite]").click();
+for (let i = 0; i < 20 && !(await p.locator("[data-fin]").count()); i++) {
+  await p.waitForSelector("[data-choix-bonne]");
+  if (i === 0) await photo("apostrophe");
+  await repondre(await p.locator("[data-choix-bonne]").getAttribute("data-choix-bonne"), true);
+  await pause(2600);
+}
+ok((await etoiles("p3-g-a-qui")) === 3, "palier 3 : leçon « Tom's bike » terminée");
+
 // --- Lecture ---
 await p.goto(`${BASE}/g/enfant1/p2-l-journee/`);
 await p.waitForSelector('[data-lecture="texte"]');
@@ -190,10 +204,16 @@ for (let i = 0; i < 12; i++) {
 }
 await p.waitForSelector("[data-fin]");
 ok((await etoiles("p1-bilan")) === 3, "bilan réussi sans faute : 3 étoiles");
+ok((await p.locator('[data-nouveau-badge="palier-1"]').count()) === 1 && (await p.locator('[data-nouveau-badge="sans-faute"]').count()) === 1, "badges du bilan annoncés (palier réussi, sans faute)");
 await photo("bilan-reussi");
 await p.goto(`${BASE}/g/enfant1/`);
 await p.waitForSelector('[data-palier="2"][data-ouvert="1"]');
-ok(Number(await p.locator("[data-points]").getAttribute("data-points")) === (2 + 3 + 3 + 3 + 3 + 3 + 3) * 10, "points : 10 par étoile : " + (await p.locator("[data-points]").getAttribute("data-points")));
+ok(Number(await p.locator("[data-points]").getAttribute("data-points")) === (2 + 3 + 3 + 3 + 3 + 3 + 3 + 3) * 10, "points : 10 par étoile : " + (await p.locator("[data-points]").getAttribute("data-points")));
+ok(Number(await p.locator("[data-badges]").getAttribute("data-badges")) === 3, "trois badges gagnés : " + (await p.locator("[data-badges]").getAttribute("data-badges")));
+await p.locator("[data-badges] summary").click();
+ok((await p.locator('[data-badge="palier-1"][data-gagne="1"]').count()) === 1 && (await p.locator('[data-badge="mots-1000"][data-gagne="0"]').count()) === 1, "liste des badges : gagnés et à gagner");
+await photo("badges");
+await p.locator("[data-badges] summary").click();
 await photo("hub-palier2");
 
 // --- Espagnol ---
@@ -236,7 +256,7 @@ for (const adresse of ["/carte/enfant1/", "/lecon/enfant1/animaux-1/", "/parents
 
 // --- Aucun débordement, sur 7 tailles d'écran ---
 const TAILLES = [[320, 568], [360, 740], [390, 844], [600, 960], [800, 1280], [1280, 800], [1024, 600]];
-const ECRANS = ["/", "/g/enfant1/", "/g/enfant1/p3-g-irreguliers/", "/g/enfant1/p3-l-camping/", "/g/enfant1/p4-e-chemin/", "/g/enfant1/p4-v-comparer/", "/g/enfant1/p4-g-have-to/", "/g/enfant1/p5-g-to-ou-ing/", "/g/enfant1/p6-l-benevole/", "/g/enfant1/p6-e-bruit/", "/g/enfant1/p6-v-verbes-a-particule/", "/g/enfant1/p1-e-bonjour/", "/g/enfant1/p1-v-corps-1/", "/g/enfant1/p2-g-possessifs/", "/g/enfant1/p2-l-ville/", "/g/enfant1/p2-s-questions/", "/g/enfant1/p2-e-ville/", "/g/enfant1/p2-bilan/", "/g/reglages/"];
+const ECRANS = ["/", "/g/enfant1/", "/g/enfant1/p3-g-irreguliers/", "/g/enfant1/p3-l-camping/", "/g/enfant1/p4-e-chemin/", "/g/enfant1/p4-v-comparer/", "/g/enfant1/p4-g-have-to/", "/g/enfant1/p5-g-to-ou-ing/", "/g/enfant1/p2-v-heure/", "/g/enfant1/p4-g-frequence/", "/g/enfant1/p6-l-panne/", "/g/enfant1/p6-l-benevole/", "/g/enfant1/p6-e-bruit/", "/g/enfant1/p6-v-verbes-a-particule/", "/g/enfant1/p1-e-bonjour/", "/g/enfant1/p1-v-corps-1/", "/g/enfant1/p2-g-possessifs/", "/g/enfant1/p2-l-ville/", "/g/enfant1/p2-s-questions/", "/g/enfant1/p2-e-ville/", "/g/enfant1/p2-bilan/", "/g/reglages/"];
 for (const [l, h] of TAILLES) {
   await p.setViewportSize({ width: l, height: h });
   for (const e of ECRANS) {
@@ -249,6 +269,15 @@ for (const [l, h] of TAILLES) {
     if (CAPTURES && e === "/g/enfant1/" && (l === 320 || l === 800)) await p.screenshot({ path: `${CAPTURES}/g-hub-${l}.png` });
   }
 }
+// --- Effacer toutes les données (droit à l'effacement) ---
+await p.setViewportSize({ width: 390, height: 800 });
+await p.goto(`${BASE}/g/reglages/`);
+await p.locator("[data-effacer-demande]").click();
+await photo("effacer");
+await p.locator("[data-effacer-oui]").click();
+await p.waitForSelector("[data-inscription]");
+ok((await p.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("mlew.")).length)) === 0, "toutes les données sont effacées, retour à l'inscription");
+
 ok(erreurs.length === 0, "erreurs JavaScript : " + erreurs.join(" | "));
 ok(dehors.length === 0, "requêtes vers l'extérieur : " + dehors.join(" | "));
 await b.close();

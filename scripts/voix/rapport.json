@@ -26,5 +26,9 @@
  "tea": {
   "entendu": "See.",
   "score": 0.67
+ },
+ "the hall": {
+  "entendu": "The hole.",
+  "score": 0.75
  }
 }

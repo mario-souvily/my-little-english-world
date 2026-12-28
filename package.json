@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "build:clara": "NEXT_PUBLIC_BASE=/anglais next build",
+    "build": "next build && node scripts/alleger-petits.mjs",
+    "build:clara": "NEXT_PUBLIC_BASE=/anglais next build && node scripts/alleger-petits.mjs",
     "build:grands": "NEXT_PUBLIC_APPLI=grands NEXT_PUBLIC_EDITION=play next build && node scripts/grands/alleger.mjs",
     "start": "next start",
     "lint": "eslint"

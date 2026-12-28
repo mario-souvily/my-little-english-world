@@ -188,6 +188,17 @@ export function enregistrerPartie(enfant: string, resultats: { mot: string; ok: 
 }
 
 /**
+ * My English World (src/grands) : note des badges gagnés. Ils sont rangés dans `lecons` sous la clé « badge-<id> »
+ * pour voyager avec la sauvegarde par code et la fusion (ADR-039). Ne compte pas comme une partie jouée.
+ */
+export function enregistrerBadges(enfant: string, ids: string[]): void {
+  if (!ids.length) return;
+  const p = lireProgres(enfant);
+  for (const id of ids) p.lecons[`badge-${id}`] = 1;
+  ecrire(`mlew.progres.${enfant}`, p);
+}
+
+/**
  * Efface TOUTES les données de l'appli sur cet appareil (famille, progrès, réglages, mots de la famille, code de
  * partage) : droit à l'effacement (RGPD), bouton « Effacer toutes les données » de l'espace parent (ADR-028).
  * Passe directement par localStorage (pas par `ecrire`) : on ne veut PAS déclencher un envoi au partage.

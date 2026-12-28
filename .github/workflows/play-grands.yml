@@ -1,0 +1,85 @@
+# Construit le fichier .aab de MY ENGLISH WORLD (9-15 ans) pour Google Play (ADR-039, docs/GOOGLE-PLAY.md).
+# C'est le jumeau de play.yml (appli des petits) : mêmes étapes, autre appli. Se lance À LA MAIN :
+# onglet Actions → « Google Play (AAB) — My English World » → Run workflow. Le fichier est en bas de la page du
+# lancement (« Artifacts »), à déposer dans la Play Console, sur la fiche de My English World (une AUTRE fiche que
+# celle de My Little English World : ce sont deux applis pour Google).
+#
+# My English World est toujours construite en édition publique (npm run build:grands) : aucun prénom, aucun serveur,
+# aucune clé ; scripts/grands/alleger.mjs arrête le build sinon.
+#
+# SIGNATURE : les quatre mêmes secrets que play.yml (MLEW_KEYSTORE_BASE64, MLEW_KEYSTORE_PASSWORD, MLEW_KEY_ALIAS,
+# MLEW_KEY_PASSWORD), créés par Mario. Une même clé d'envoi peut signer les deux applis.
+# Sans eux, le .aab est construit NON SIGNÉ : utile pour vérifier que tout compile, refusé par Google Play.
+# CONTACT : variable du dépôt MLEW_CONTACT, affichée dans la politique de confidentialité.
+name: Google Play (AAB) — My English World
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MLEW_APP_ID: com.mariosouvily.myenglishworld # identifiant public DÉFINITIF de My English World sur Google Play : ne le change jamais
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Dépendances
+        run: npm ci
+      - name: Tests du contenu (sans navigateur)
+        run: npx tsx tests/grands.test.ts && npx tsx tests/fusion.test.ts
+      - name: Export statique de My English World (allégé et vérifié par alleger.mjs)
+        env:
+          NEXT_PUBLIC_BUILD: ${{ github.run_number }}
+          NEXT_PUBLIC_CONTACT: ${{ vars.MLEW_CONTACT }}
+        run: npm run build:grands
+      - name: Numéro de version Android
+        # Google Play exige un numéro qui augmente à chaque envoi : 1000 + numéro du lancement.
+        run: |
+          code=$((1000 + ${{ github.run_number }}))
+          sed -i -E "s/versionCode 1$/versionCode $code/; s/versionName \"1.0\"/versionName \"1.0.$code\"/" android/app/build.gradle
+          grep -n "versionCode $code" android/app/build.gradle
+      - name: Projet Android de My English World (nom, icône, widget retiré), puis copie du site
+        run: |
+          node scripts/grands/preparer-android.mjs
+          npx cap sync android
+      - name: Clé de signature (si les secrets existent)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.MLEW_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/play.keystore"
+            echo "MLEW_KEYSTORE_FILE=$RUNNER_TEMP/play.keystore" >> "$GITHUB_ENV"
+            echo "SIGNE=oui" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Secrets de signature absents : le fichier .aab ne sera PAS signé (Google Play le refusera)."
+            echo "SIGNE=non" >> "$GITHUB_ENV"
+          fi
+      - name: Fichier .aab
+        working-directory: android
+        env:
+          MLEW_KEYSTORE_PASSWORD: ${{ secrets.MLEW_KEYSTORE_PASSWORD }}
+          MLEW_KEY_ALIAS: ${{ secrets.MLEW_KEY_ALIAS }}
+          MLEW_KEY_PASSWORD: ${{ secrets.MLEW_KEY_PASSWORD }}
+        run: ./gradlew bundleRelease --no-daemon
+      - name: Nom du fichier
+        run: |
+          suffixe=""; [ "$SIGNE" = "non" ] && suffixe="-NON-SIGNE"
+          cp android/app/build/outputs/bundle/release/app-release.aab "my-english-world-play-$((1000 + ${{ github.run_number }}))$suffixe.aab"
+          ls -la *.aab
+      - uses: actions/upload-artifact@v7
+        with:
+          name: google-play-aab-my-english-world
+          path: "*.aab"
+          retention-days: 30

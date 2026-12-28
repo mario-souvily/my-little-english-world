@@ -45,12 +45,19 @@ PRISES = 5
 
 NOMBRES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split()
 # Dizaines : la reconnaissance vocale écrit « 50 » pour « fifty » et « £20 » pour « twenty pounds » (ajout du 28/12/2026).
-DIZAINES = {30: "thirty", 40: "forty", 50: "fifty", 60: "sixty", 70: "seventy", 80: "eighty", 90: "ninety", 100: "a hundred"}
+DIZAINES = {21: "twenty one", 30: "thirty", 40: "forty", 50: "fifty", 60: "sixty", 70: "seventy", 80: "eighty", 90: "ninety", 100: "a hundred", 1000: "a thousand"}
+RANGS = {"1st": "first", "2nd": "second", "3rd": "third", "4th": "fourth", "5th": "fifth", "6th": "sixth", "7th": "seventh", "8th": "eighth", "9th": "ninth"}
 # Ce que la reconnaissance vocale peut écrire pour un mot juste (homophones, orthographe américaine, lettres).
 EQUIVALENTS = {
     "mommy": "mummy", "son": "sun", "be": "bee", "read": "red", "nos": "nose", "knows": "nose", "ate": "eight", "won": "one", "years": "ears",
     "bred": "bread", "icecream": "ice cream", "color": "colour", "colors": "colours", "gray": "grey", "tshirt": "t shirt", "yoyo": "yo yo", "pyjamas": "pajamas",
     "to": "two", "too": "two", "for": "four", "pair": "pear", "meet": "meat", "i": "eye", "no": "no", "know": "no", "see": "sea", "flour": "flower",
+    # Ajouts du 28/12/2026 pour My English World : homophones des verbes au passé et orthographe américaine.
+    "knew": "new", "wore": "war", "flew": "flu", "heard": "herd", "sent": "cent", "scent": "cent", "wood": "would", "piece": "peas", "weight": "wait",
+    "week": "weak", "hour": "our", "steak": "stake", "brake": "break", "rode": "road", "sale": "sail", "write": "right", "buy": "by", "bye": "by",
+    "theater": "theatre", "harbor": "harbour", "yogurt": "yoghurt", "liter": "litre", "practice": "practise", "apologize": "apologise", "organized": "organised",
+    "rumor": "rumour", "neighbor": "neighbour", "neighborhood": "neighbourhood", "center": "centre", "favorite": "favourite", "omelet": "omelette", "jewelry": "jewellery",
+    "o": "owe", "oh": "owe", "alita": "a litre",
     "byebye": "bye bye", "goodbye": "good bye", "ok": "okay", "mum": "mum", "hi": "high", "plain": "plane", "bare": "bear", "hare": "hair", "tee": "tea", "ant": "aunt", "peace": "peas", "aww": "are", "ah": "are", "r": "are", "sisses": "scissors", "scissor": "scissors",
 }
 LETTRES = {"a": "a ay eh hey", "b": "b bee be", "c": "c see sea", "d": "d dee", "e": "e ee he", "f": "f eff ef", "g": "g gee jee", "h": "h aitch age hch", "i": "i eye aye",
@@ -60,6 +67,8 @@ LETTRES = {"a": "a ay eh hey", "b": "b bee be", "c": "c see sea", "d": "d dee", 
 
 def normaliser(t: str) -> str:
     t = t.lower().replace("’", "'").replace("-", " ")
+    t = re.sub(r"(?<=\d),(?=\d)", "", t)  # « 1,000 » → « 1000 »
+    t = re.sub(r"\b(\d)(st|nd|rd|th)\b", lambda m: RANGS.get(m.group(), m.group()), t)  # « the 1st » → « the first »
     t = re.sub(r"£(\d+)", r"\1 pounds", t)
     t = re.sub(r"\d+", lambda m: NOMBRES[int(m.group())] if int(m.group()) < len(NOMBRES) else DIZAINES.get(int(m.group()), m.group()), t)
     t = re.sub(r"[^a-z0-9 ]", "", t)

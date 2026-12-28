@@ -226,5 +226,10 @@ export const ES: Record<string, string> = {
   "Voir le texte": "Ver el texto",
   "Écoute. Touche une bulle pour la réentendre.": "Escucha. Toca un mensaje para volver a oírlo.",
   "Réécouter la conversation": "Volver a escuchar la conversación",
-  "{0} autres leçons ensuite": "{0} lecciones más después"
+  "{0} autres leçons ensuite": "{0} lecciones más después",
+  "Nouveau badge :": "Nueva insignia:",
+  "Effacer toutes les données": "Borrar todos los datos",
+  "Efface les joueurs, les progrès et les réglages de cet appareil. C'est définitif.": "Borra los jugadores, el progreso y los ajustes de este dispositivo. Es definitivo.",
+  "Effacer toutes les données…": "Borrar todos los datos…",
+  "Le code contient les prénoms, les progrès et les badges. Restaurer ne supprime rien : pour chaque leçon, le meilleur résultat est gardé.": "El código contiene los nombres, el progreso y las insignias. Restaurar no borra nada: de cada lección se guarda el mejor resultado."
 };

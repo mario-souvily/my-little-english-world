@@ -59,8 +59,15 @@ def main() -> None:
         im.alpha_composite(dessin(t), ((l - t) // 2, (h - t) // 2))
         os.makedirs(os.path.join(RES, dossier), exist_ok=True)
         im.convert("RGB").save(os.path.join(RES, dossier, "splash.png"))
-    carre(512, 0.74).convert("RGB").save(os.path.join(RACINE, "store", "icone-my-english-world-512.png"))
-    print("android-grands/res et store/icone-my-english-world-512.png écrits")
+    fiche = os.path.join(RACINE, "store", "my-english-world")
+    os.makedirs(fiche, exist_ok=True)
+    carre(512, 0.74).convert("RGB").save(os.path.join(fiche, "icone-512.png"))
+    # Bannière de la fiche Google Play (1024 × 500) : l'icône à gauche, le nom et la promesse à droite.
+    banniere = subprocess.run(["rsvg-convert", "-w", "1024", "-h", "500", os.path.join(RACINE, "store", "sources", "my-english-world-banniere.svg")], check=True, capture_output=True).stdout
+    b = Image.open(io.BytesIO(banniere)).convert("RGBA")
+    b.alpha_composite(dessin(300), (70, 100))
+    b.convert("RGB").save(os.path.join(fiche, "banniere-1024x500.png"))
+    print("android-grands/res et store/my-english-world (icône, bannière) écrits")
 
 
 if __name__ == "__main__":

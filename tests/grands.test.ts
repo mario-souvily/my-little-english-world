@@ -7,7 +7,8 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { aUneImage } from "../src/contenus/images";
-import { PALIERS, SECTIONS, TOUTES_LES_ETAPES, etapeDe, etapeOuverte, palierDe, palierOuvert, points, serie } from "../src/grands/contenu";
+import { BADGES, PALIERS, SECTIONS, TOUTES_LES_ETAPES, badgesGagnes, badgesMerites, etapeDe, etapeOuverte, meilleureSerie, palierDe, palierOuvert, points, serie } from "../src/grands/contenu";
+import { voixDesGrands } from "../scripts/voix/liste-grands";
 import { QUESTIONS_BILAN, SEUIL_BILAN, questionsBilan } from "../src/grands/Activites";
 import { ES } from "../src/contenus/traductions-es";
 import { fichierVoix } from "../src/metier/voix";
@@ -15,6 +16,7 @@ import { parentDe } from "../src/composants/Navigation";
 import { readFileSync } from "node:fs";
 
 let n = 0;
+const jour = (d: number) => `2026-12-${String(d).padStart(2, "0")}`;
 const ok = (c: unknown, m = "") => { assert.ok(c, m); n++; };
 const voix = (texte: string, max = false) => { const f = fichierVoix(texte, "en", max ? "m" : undefined); ok(f && existsSync(new URL(`../public/voix/${f}.mp3`, import.meta.url)), `voix manquante : ${texte}`); };
 const plein = (...t: (string | undefined)[]) => t.every((x) => typeof x === "string" && x.trim().length > 0);
@@ -78,6 +80,23 @@ for (const p of PALIERS.slice(1)) {
   for (const m of p.etapes.flatMap((e) => e.mots ?? [])) { ok(!vus.has(m.en) || vus.get(m.en) === m.fr, `palier ${p.n} : « ${m.en} » a deux traductions`); vus.set(m.en, m.fr); }
 }
 
+// Volume annoncé à Mario : environ 1 000 mots nouveaux, 60 leçons de grammaire, 30 textes (paliers 2 à 6), sans doublon.
+{
+  const ecrits = PALIERS.slice(1);
+  const tous = ecrits.flatMap((p) => p.etapes.flatMap((e) => e.mots ?? []).map((m) => m.en));
+  ok(new Set(tous).size === tous.length, `mot en double entre les paliers 2 à 6 : ${tous.filter((m, i) => tous.indexOf(m) !== i).join(", ")}`);
+  ok(tous.length >= 1000, `au moins 1 000 mots dans les paliers 2 à 6 (${tous.length})`);
+  ok(ecrits.flatMap((p) => p.etapes).filter((e) => e.section === "g").length >= 60, "au moins 60 leçons de grammaire");
+  ok(ecrits.flatMap((p) => p.etapes).filter((e) => e.section === "l").length >= 30, "au moins 30 textes");
+  // Un mot déjà appris au palier 1 (même mot, article mis à part) ne compte pas comme nouveau : aucun n'est accepté,
+  // sauf les faux jumeaux ci-dessous (même forme, autre sens : « to book » réserver, « a square » une place…).
+  const nu = (x: string) => x.toLowerCase().replace(/^(a|an|the|to) /, "");
+  const palier1 = new Set(PALIERS[0].etapes.flatMap((e) => e.mots ?? []).map((m) => nu(m.en)));
+  const FAUX_JUMEAUX = ["to book", "to cook", "a square", "a cold", "to cross", "to train", "a play"];
+  const repris = tous.filter((m) => palier1.has(nu(m)) && !FAUX_JUMEAUX.includes(m));
+  ok(repris.length === 0, `mots des paliers 2 à 6 déjà vus au palier 1 : ${repris.join(", ")}`);
+}
+
 // --- Ouverture ---
 ok(palierOuvert(1, {}) && !palierOuvert(2, {}) && palierOuvert(2, { "p1-bilan": 1 }) && palierOuvert(3, {}, true), "un palier s'ouvre avec le bilan du précédent");
 const v1 = PALIERS[0].etapes.filter((e) => e.section === "v");
@@ -89,7 +108,6 @@ ok(!etapeOuverte("inconnue", {}), "étape inconnue : fermée");
 
 // --- Points et série ---
 ok(points({}) === 0 && points({ [v1[0].id]: 3, "p1-bilan": 2, "animaux-1": 3 }) === 50, "10 points par étoile, sans compter les leçons de l'autre appli");
-const jour = (d: number) => `2026-12-${String(d).padStart(2, "0")}`;
 const le28 = new Date(2026, 11, 28);
 ok(serie([], le28) === 0 && serie([jour(28)], le28) === 1 && serie([jour(26), jour(27), jour(28)], le28) === 3, "série de jours");
 ok(serie([jour(26), jour(27)], le28) === 2 && serie([jour(24), jour(25)], le28) === 0 && serie([jour(24), jour(26), jour(27)], le28) === 2, "la série tient jusqu'au lendemain, puis retombe à zéro");
@@ -99,6 +117,26 @@ for (const f of ["Ecrans.tsx", "Activites.tsx"]) {
   const s = readFileSync(new URL("../src/grands/" + f, import.meta.url), "utf8");
   for (const m of s.matchAll(/\btr\("((?:[^"\\]|\\.)+)"/g)) ok(typeof ES[m[1]] === "string", `traduction espagnole manquante : ${m[1]}`);
 }
+// --- Badges ---
+{
+  ok(new Set(BADGES.map((b) => b.id)).size === BADGES.length && BADGES.every((b) => plein(b.id, b.emoji, b.fr, b.es)), "badges : identifiants uniques, deux langues");
+  ok(badgesMerites({}, []).length === 0, "aucun badge au départ");
+  ok(meilleureSerie([]) === 0 && meilleureSerie([jour(1), jour(2), jour(3), jour(10), jour(11)]) === 3 && meilleureSerie(["2026-12-31", "2027-01-01"]) === 2, "plus longue série, même à cheval sur deux années");
+  const dixVocab = Object.fromEntries(PALIERS[1].etapes.filter((e) => e.section === "v").slice(0, 10).map((e) => [e.id, 1]));
+  const m = badgesMerites({ ...dixVocab, "p1-bilan": 3 }, [jour(5), jour(6), jour(7)]);
+  ok(["premier-pas", "serie-3", "mots-100", "sans-faute", "palier-1"].every((b) => m.includes(b)) && !m.includes("serie-7") && !m.includes("mots-500") && !m.includes("palier-2"), "badges mérités : " + m.join(", "));
+  const tout = Object.fromEntries(TOUTES_LES_ETAPES.map((e) => [e.id, 3]));
+  ok(badgesMerites(tout, Array.from({ length: 30 }, (_, i) => jour(i + 1))).length === BADGES.length, "tous les badges peuvent être gagnés");
+  ok(badgesGagnes({ "badge-serie-7": 1, "badge-inconnu": 1 }).join() === "serie-7" && points({ "badge-serie-7": 1 }) === 0, "un badge noté est retrouvé et ne donne pas de points");
+}
+// --- La liste des voix à retirer de l'appli des petits est à jour, et ne contient aucune voix des petits ---
+{
+  const liste = JSON.parse(readFileSync(new URL("../scripts/voix/voix-des-grands.json", import.meta.url), "utf8")) as string[];
+  ok(JSON.stringify(liste) === JSON.stringify(voixDesGrands()), "scripts/voix/voix-des-grands.json n'est plus à jour : npx tsx scripts/voix/liste-grands.ts");
+  for (const texte of ["cat", "Hello!", "red", "The cat is black."]) ok(!liste.includes(fichierVoix(texte, "en") ?? "?"), `la voix de « ${texte} » doit rester dans l'appli des petits`);
+  ok(liste.length > 1500, "plus de 1 500 voix ne servent qu'aux grands");
+}
+
 // --- Bouton retour d'Android ---
 ok(parentDe("/g/enfant1/") === "/" && parentDe("/g/reglages/") === "/" && parentDe("/g/enfant1/p2-g-negation/") === "/g/enfant1/", "retour : étape → tableau du joueur → accueil");
 console.log("OK", n);

@@ -3,28 +3,31 @@
  * UNE SEULE SOURCE pour l'appli (pages /confidentialite/ et /credits/). La page publique exigée par Google Play
  * (store/politique-de-confidentialite.html) est une COPIE de ce texte : si tu changes l'un, change l'autre et
  * la date DATE_POLITIQUE (edition.ts).
- * Le même texte sert aux DEUX applis du dépôt (appli.ts, ADR-039) : seuls le nom et deux lignes changent.
+ * My English World, l'autre appli du dépôt, a son propre texte : src/grands/Politique.tsx (ADR-039).
  * Ce texte décrit l'édition PUBLIQUE (aucun envoi de données). Si un jour des données sortent du téléphone
  * (partage, statistiques, comptes), ce texte devient faux : réécris-le AVANT de publier.
  */
-import { APPLI_GRANDS, NOM_APPLI } from "@/metier/appli";
+import { TextePolitiqueGrands } from "@/grands/Politique";
+import { APPLI_GRANDS } from "@/metier/appli";
 import { CONTACT, DATE_POLITIQUE, EDITEUR } from "@/metier/edition";
 
 export function TextePolitique() {
+  // My English World (9-15 ans) a sa propre politique, plus courte : elle n'a ni compagnon, ni photos, ni espace parent fermé.
+  if (APPLI_GRANDS) return <TextePolitiqueGrands />;
   const contact = CONTACT || "l'adresse indiquée sur la fiche de l'appli dans Google Play";
   return (
     <>
       <p className="text-[14px] text-[#3D5A78]">Dernière mise à jour : {DATE_POLITIQUE}. Éditeur : {EDITEUR}.</p>
       <h2>En bref</h2>
       <p>
-        {NOM_APPLI} est une appli pour apprendre l’anglais {APPLI_GRANDS ? "aux enfants et aux adolescents de 9 à 15 ans" : "aux jeunes enfants"}. <b>Elle ne collecte aucune donnée, ne contient aucune publicité et aucun traceur.</b> Tout ce que vous y
+        My Little English World est une appli pour apprendre l’anglais aux jeunes enfants. <b>Elle ne collecte aucune donnée, ne contient aucune publicité et aucun traceur.</b> Tout ce que vous y
         saisissez reste sur votre appareil.
       </p>
       <h2>Ce qui est enregistré, et où</h2>
       <p>Pour fonctionner, l’appli enregistre sur votre appareil, et nulle part ailleurs :</p>
       <ul>
         <li>le prénom ou le surnom que vous donnez à chaque enfant (4 au plus) ;</li>
-        <li>{APPLI_GRANDS ? "la tranche d’âge choisie (9-11 ans ou 12-15 ans) et les réglages ;" : "le compagnon choisi, le niveau de jeu et les réglages ;"}</li>
+        <li>le compagnon choisi, le niveau de jeu et les réglages ;</li>
         <li>les progrès : leçons terminées, mots réussis ou à revoir, étoiles, jours de jeu, cadeaux du compagnon ;</li>
         <li>les « mots de la famille » que vous ajoutez, avec leurs photos.</li>
       </ul>
@@ -57,7 +60,7 @@ export function TextePolitique() {
       <p>Une question sur cette politique : {contact}.</p>
       <h2 lang="en">Summary in English</h2>
       <p lang="en">
-        {NOM_APPLI} collects no data, shows no ads and contains no trackers. Children’s first names, progress, settings and the family photos a parent may add are stored on the device
+        My Little English World collects no data, shows no ads and contains no trackers. Children’s first names, progress, settings and the family photos a parent may add are stored on the device
         only and are never sent to the publisher or to anyone else. There is no account. A parent can erase everything from the parent area or by uninstalling the app. Contact: {contact}.
       </p>
     </>

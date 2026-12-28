@@ -73,6 +73,10 @@ jobs:
         run: |
           rm -rf out .next
           npm run build:grands
+      - name: "My English World : version PC (site statique + lanceur Windows, port 3334)"
+        run: |
+          mkdir -p pc-grands-zip/site && cp -r out/. pc-grands-zip/site/ && cp pc-grands/* pc-grands-zip/
+          (cd pc-grands-zip && zip -qr "../my-english-world-pc-${{ github.run_number }}.zip" .)
       - name: "My English World : APK de test"
         env:
           MLEW_APP_ID: com.mariosouvily.englishworld # identifiant de l'APK de test des grands : s'installe À CÔTÉ de l'appli des petits
@@ -89,7 +93,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "test-${{ github.run_number }}" "my-little-english-world-test-${{ github.run_number }}.apk" "my-english-world-test-${{ github.run_number }}.apk" "my-little-english-world-pc-${{ github.run_number }}.zip" "my-little-english-world-clara-${{ github.run_number }}.zip" \
+          gh release create "test-${{ github.run_number }}" "my-little-english-world-test-${{ github.run_number }}.apk" "my-english-world-test-${{ github.run_number }}.apk" "my-english-world-pc-${{ github.run_number }}.zip" "my-little-english-world-pc-${{ github.run_number }}.zip" "my-little-english-world-clara-${{ github.run_number }}.zip" \
             --title "Version de test ${{ github.run_number }}" \
             --notes "Deux applis : my-little-english-world (3-8 ans) et my-english-world (9-15 ans). APK de test (clé de test). Installe-le par-dessus la version précédente. Version PC : dézippe le .zip et lance Lancer-My-Little-English-World.cmd. Commit ${{ github.sha }}." \
             --prerelease
