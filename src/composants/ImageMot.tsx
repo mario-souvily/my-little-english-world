@@ -92,7 +92,7 @@ function DessinSimple({ img, taille, cat }: { img: Image; taille: number; cat?: 
         </span>
       </span>
     );
-  if (img.type === "fichier" && img.scene) return <Scene image={img.valeur} taille={taille} />;
+  if (img.type === "fichier" && img.scene) return <Scene image={img.valeur} taille={taille} tableau={img.tableau} />;
   if (img.type === "fichier") {
     // Pastille (ADR-029, choix « 2C ») : l'image dans un rond blanc cerclé de la couleur de son île.
     const teinte = ILES.find((i) => i.cle === cat)?.couleur ?? "#5BA8F0";

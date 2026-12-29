@@ -230,3 +230,20 @@
 - **Badges** : rangés dans `Progres.lecons` sous `badge-<id>`. Tout code qui parcourt `lecons` doit ignorer ces clés (`points` ne compte que les étapes connues). Ne renomme pas un badge.
 - **Deux politiques de confidentialité à tenir identiques** pour les grands : `src/grands/Politique.tsx` (dans l'appli) et `store/my-english-world/politique-de-confidentialite.html` (page publique).
 - **Mots des paliers 2 à 6** : aucun doublon entre paliers, et aucun mot déjà appris au palier 1 (le test le refuse, sauf les faux jumeaux listés : « to book », « a square »…). Les verbes au passé d'un seul mot (`won`, `knew`, `wore`) sont entendus comme leurs homophones par le contrôle des voix : la table `EQUIVALENTS` de `generer_voix.py` les connaît.
+
+## Maison agrandie et tableaux de politesse (ADR-040)
+- **Hello, Bye-bye, Goodbye** : trois tableaux dans `Scene.tsx`. Garde-les DISTINCTS : le soleil et la rencontre seulement dans Hello, le bus seulement dans Bye-bye, la porte et la nuit seulement dans Goodbye. Ne remets pas une main qui salue seule, ni une porte dans Bye-bye.
+- **Ne change pas la traduction de Bye-bye** (« Au revoir ! ») sans demander à Mario : la proposition « Salut, à bientôt ! » lui a été montrée, il n'a pas répondu.
+- **Préfixes des identifiants** (`recompenses.ts`) : `a-` accessoire, `m-` objet, `r-` cadeau rare, `p-` pièce, `c-` pelage, `o-1`…`o-8` œuf, `f-` ami, `h-` maison. Ne change JAMAIS un identifiant ni un préfixe : les achats et la tenue enregistrés les référencent, et `estOeuf`, `horsAccessoires`, `pelagePorte` trient par ces listes.
+- **`tenue.liste` mélange trois choses** (accessoires, un pelage, un ami). Toute fonction qui la réécrit doit GARDER ce qu'elle ne gère pas : voir `horsAccessoires` dans `acheterCadeau` et `basculerAccessoire`, `sansPelage` dans `basculerPelage`. L'oublier fait disparaître le pelage quand l'enfant met un chapeau (testé).
+- **Le carré du compagnon ne prend pas les touchers** (`pointer-events-none` dans `Maison.tsx`) : il recouvre l'œuf, l'ami et des objets. Sans cela, l'œuf prêt ne peut pas être touché (le robot l'a montré).
+- **Le milieu de chaque pièce reste vide** (x 31 à 76 %, y > 35 %) : le compagnon y est, et l'arc-en-ciel d'une légende monte haut. Un objet posé là est caché. Le test le refuse.
+- **Décors et objets vont ensemble** : l'étagère et le plan de travail de la cuisine, la petite table de la chambre, le meuble de la salle de bains (`Piece.tsx`) portent des objets (`MEUBLES_PIECES`). Déplacer l'un sans l'autre fait flotter les objets. Regarde la pièce ENTIÈRE, tout acheté.
+- **Nouvel objet = nouveau dessin** : `npx tsx scripts/images/lister-maison.ts > /tmp/maison-emoji.json` puis `python3 scripts/images/generer_maison.py <dossier fluentui-emoji> /tmp/maison-emoji.json`. Le test échoue tant que `public/images/maison/<id>.webp` manque. Et nouvelle voix : `scripts/voix` (le mot est pris tout seul par `textes.ts`).
+- **Nouvel accessoire ou nouvel animal** : refais la planche de contrôle (page temporaire : tous les animaux × toutes les tenues, pelages, signes) et regarde-la en entier ; les repères sont dans `REPERES` et `CAPES`. Le casque (`oreilles`) est dessiné, pas une image : ses quatre nombres sont le centre de la tête, sa demi-largeur et sa demi-hauteur.
+- **Pelage** : `Compagnon.tsx` remplace la couleur par `url(#motif)`. Ne calcule jamais une teinte à partir de `couleur` dans ce fichier. L'identifiant du motif vient de `useId` : deux compagnons sur le même écran ne doivent pas partager un motif.
+- **L'œuf avance dans `enregistrerPartie`** (`stockage.ts`), seulement quand une leçon est passée en paramètre. Un mini-jeu n'en passe pas : c'est voulu.
+- **Un œuf acheté sans champ `oeuf`** (vieille sauvegarde, fusion) est compté comme éclos : ne « répare » pas cela en le remettant à couver.
+- **L'ordre des amis dépend de la clé de l'enfant** (`ordreAmis`) : ne change ni la formule ni la liste `AMIS` (ordre compris), sinon les amis déjà nés deviennent d'autres animaux.
+- **Les signes de l'âge dépassent du carré du compagnon** (arc-en-ciel, étoiles) : ne le mets pas dans un cadre serré qui coupe ce qui dépasse.
+

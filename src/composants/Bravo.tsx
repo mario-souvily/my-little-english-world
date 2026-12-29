@@ -6,13 +6,18 @@
  *  - 2 étoiles : feu d'artifice (plus court), « C'est bien ! Continue, tu progresses ! » ;
  *  - 1 étoile : PAS de feu d'artifice, un message doux (« Ne te décourage pas… ») et des petits cœurs qui montent.
  * RÈGLE : jamais de message qui culpabilise ou déprime, même à 1 étoile. Textes dans MESSAGES juste en dessous.
+ * À CÔTÉ DU COMPAGNON (ADR-040) : l'ami qui le suit, et l'œuf en cours avec ses fêlures (« 3 / 5 », puis « Ready! »
+ * quand il peut éclore dans la maison). C'est ce qui donne envie de revenir : chaque leçon finie fendille l'œuf.
+ * `enfant` : la clé de l'enfant ; sans elle (aperçu), le compagnon est montré sans tenue ni ami.
  */
 import { langueFamille } from "@/metier/langue";
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Celebration } from "@/composants/Celebration";
 import { CompagnonHabille } from "@/composants/CompagnonHabille";
-import type { Accessoire } from "@/metier/recompenses";
+import { Oeuf } from "@/composants/Oeuf";
+import { lireProgres, surChangement } from "@/donnees/stockage";
+import { LECONS_POUR_ECLORE, allureDe, amiActif, imageMaison, oeufEnCours, type Allure, type Ami } from "@/metier/recompenses";
 import { hexDe, type ChoixCompagnon } from "@/metier/compagnons";
 import { sonFin } from "@/metier/sons";
 import { morceauxConsigne, type ModeConsigne } from "@/metier/consignes";
@@ -25,9 +30,20 @@ const MESSAGES: Record<1 | 2 | 3, { titre: string; fr: string; voixFr: string; v
   1: { titre: "Keep going!", fr: "Ne te décourage pas ! À chaque essai, tu apprends. Tu vas y arriver !", voixFr: "Ne te décourage pas ! À chaque essai, tu apprends. Tu vas y arriver !", voixEn: "Don't give up! You can do it!", es: "¡No te desanimes! Con cada intento aprendes. ¡Lo vas a conseguir!" },
 };
 
-export function Bravo({ etoiles, compagnon, suite, carte, rejouer, message, mode = "fr", pause = false, retour = "Map", accessoires }: { pause?: boolean; /** texte du bouton bleu (« Map » par défaut, « Games » depuis un mini-jeu) */ retour?: string; /** accessoires portés par le compagnon (recompenses.ts) */ accessoires?: Accessoire[]; etoiles: number; compagnon: ChoixCompagnon; suite?: string; carte: string; rejouer: () => void; message?: string; mode?: ModeConsigne }) {
+export function Bravo({ etoiles, compagnon, suite, carte, rejouer, message, mode = "fr", pause = false, retour = "Map", enfant }: { pause?: boolean; /** texte du bouton bleu (« Map » par défaut, « Games » depuis un mini-jeu) */ retour?: string; /** clé de l'enfant : pour montrer sa tenue, son ami et son œuf (recompenses.ts) */ enfant?: string; etoiles: number; compagnon: ChoixCompagnon; suite?: string; carte: string; rejouer: () => void; message?: string; mode?: ModeConsigne }) {
   const niveau = (etoiles >= 3 ? 3 : etoiles === 2 ? 2 : 1) as 1 | 2 | 3;
   const m = MESSAGES[niveau];
+  // Lu APRÈS l'affichage et l'enregistrement de la partie : l'œuf compte déjà la leçon qui vient de finir.
+  const [autour, setAutour] = useState<{ allure: Allure; ami?: Ami; oeuf: ReturnType<typeof oeufEnCours> } | null>(null);
+  useEffect(() => {
+    if (!enfant) return;
+    const lire = () => {
+      const p = lireProgres(enfant);
+      setAutour({ allure: allureDe(p), ami: amiActif(p, enfant), oeuf: oeufEnCours(p) });
+    };
+    lire();
+    return surChangement(lire);
+  }, [enfant]);
   useEffect(() => {
     sonFin();
     const langue = langueFamille();
@@ -48,7 +64,17 @@ export function Bravo({ etoiles, compagnon, suite, carte, rejouer, message, mode
         ))}
       </div>
       <div className="saute relative">
-        <CompagnonHabille animal={compagnon.animal} couleur={hexDe(compagnon.couleur)} taille={170} accessoires={accessoires} />
+        <CompagnonHabille animal={compagnon.animal} couleur={hexDe(compagnon.couleur)} taille={170} {...autour?.allure} />
+        {autour?.ami && (
+          // eslint-disable-next-line @next/next/no-img-element -- export statique : dessin déjà à la bonne taille
+          <img src={imageMaison(autour.ami.id)} alt="" draggable={false} data-ami-bravo={autour.ami.id} className="absolute -right-[58px] bottom-0 w-[62px] h-[62px] select-none" />
+        )}
+        {autour?.oeuf && (
+          <span className="absolute -left-[58px] bottom-0 w-[50px] flex flex-col items-center" data-oeuf-bravo={autour.oeuf.fait}>
+            <span className={`block w-full ${autour.oeuf.pret ? "remue" : ""}`}><Oeuf fait={autour.oeuf.fait} /></span>
+            <span className="titre text-[14px] leading-none text-[#8A6A00] whitespace-nowrap">{autour.oeuf.pret ? "Ready!" : `${autour.oeuf.fait} / ${LECONS_POUR_ECLORE}`}</span>
+          </span>
+        )}
         {niveau === 1 &&
           [0, 1, 2, 3].map((i) => (
             <span key={i} aria-hidden="true" className="coeur-flotte absolute text-[26px]" style={{ left: `${15 + i * 22}%`, top: "40%", animationDelay: `${i * 0.7}s` }}>

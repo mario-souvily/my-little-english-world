@@ -4,7 +4,6 @@ import { useTr } from "@/donnees/useTr";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BoutonRetour } from "@/composants/BoutonRetour";
-import { accessoiresPortes } from "@/metier/recompenses";
 import { Bravo } from "@/composants/Bravo";
 import { JeuEcoute } from "@/composants/JeuEcoute";
 import { LECONS } from "@/contenus/vocabulaire";
@@ -54,7 +53,7 @@ export function Revision({ enfant }: { enfant: string }) {
           }}
         />
       )}
-      {fin !== null && compagnon && <Bravo etoiles={fin} mode={mode} compagnon={compagnon} accessoires={accessoiresPortes(lireProgres(enfant))} carte={`/jeux/${enfant}/`} retour="Games" rejouer={() => setPartie(partie + 1)} />}
+      {fin !== null && compagnon && <Bravo etoiles={fin} mode={mode} compagnon={compagnon} enfant={enfant} carte={`/jeux/${enfant}/`} retour="Games" rejouer={() => setPartie(partie + 1)} />}
     </main>
   );
 }

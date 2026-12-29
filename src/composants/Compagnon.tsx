@@ -9,8 +9,16 @@
  * des joues roses et un sourire (avant : une simple tête). Repère 0..100, sujet centré, pieds vers y = 96.
  * Si tu déplaces une tête, un cou ou une patte, revois REPERES dans recompenses.ts (place des accessoires)
  * et regarde la planche de contrôle ENTIÈRE (tous les animaux × tous les accessoires).
+ *
+ * PELAGE (ADR-040, 29/12/2026) : `pelage` pose un motif (pois, rayures, arc-en-ciel, galaxie) à la place de la couleur
+ * unie. COMMENT : le dessin remplit tout avec `c` ; avec un pelage, `c` devient « url(#motif) », un motif SVG défini
+ * dans CE dessin (identifiant unique par exemplaire, useId). Le motif est en repère du dessin (userSpaceOnUse) :
+ * il continue d'une forme à l'autre (tête, corps, queue) au lieu de recommencer dans chacune.
+ * PIÈGE : ne calcule jamais une teinte à partir de `c` (éclaircir, assombrir) : ce n'est plus forcément une couleur.
  */
+import { useId } from "react";
 import type { CleAnimal } from "@/metier/compagnons";
+import type { ClePelage } from "@/metier/recompenses";
 
 const NOIR = "#2D2A26";
 const ROSE = "#FF6F91";
@@ -27,10 +35,46 @@ const joue = (x: number, y: number, r = 4.2) => <circle cx={x} cy={y} r={r} fill
 const sourire = (x: number, y: number, l = 5) => <path d={`M${x - l} ${y}q${l} ${l * 1.1} ${l * 2} 0`} stroke={NOIR} strokeWidth="2.2" fill="none" strokeLinecap="round" />;
 const ombre = <ellipse cx="50" cy="96" rx="27" ry="3.5" fill="#123A63" opacity="0.12" />;
 
-export function Compagnon({ animal, couleur, taille = 82, etiquette }: { animal: CleAnimal; couleur: string; taille?: number; etiquette?: string }) {
-  const c = couleur;
+/** Le motif d'un pelage, à mettre dans les <defs> du dessin. Pois et rayures gardent la couleur choisie par l'enfant. */
+function Motif({ id, pelage, couleur }: { id: string; pelage: ClePelage; couleur: string }) {
+  switch (pelage) {
+    case "spots":
+      return (
+        <pattern id={id} width="15" height="15" patternUnits="userSpaceOnUse">
+          <rect width="15" height="15" fill={couleur} />
+          <circle cx="4" cy="4" r="2.7" fill="#fff" opacity="0.85" /><circle cx="11.5" cy="11.5" r="2.1" fill="#fff" opacity="0.85" />
+        </pattern>
+      );
+    case "stripes":
+      return (
+        <pattern id={id} width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+          <rect width="13" height="13" fill={couleur} />
+          <rect width="5.5" height="13" fill="#fff" opacity="0.55" />
+        </pattern>
+      );
+    case "rainbow":
+      return (
+        <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="10" y1="5" x2="95" y2="105">
+          <stop offset="0" stopColor="#FF8FA3" /><stop offset="0.25" stopColor="#FFC56B" /><stop offset="0.5" stopColor="#F7E26B" /><stop offset="0.75" stopColor="#8FD98F" /><stop offset="1" stopColor="#7FB8F5" />
+        </linearGradient>
+      );
+    case "galaxy":
+      return (
+        <pattern id={id} width="18" height="18" patternUnits="userSpaceOnUse">
+          <rect width="18" height="18" fill="#4A3A9A" />
+          <circle cx="4" cy="5" r="1.2" fill="#FFF3B0" /><circle cx="13" cy="12" r="1.6" fill="#fff" /><circle cx="9" cy="2" r="0.8" fill="#fff" />
+        </pattern>
+      );
+  }
+}
+
+export function Compagnon({ animal, couleur, taille = 82, etiquette, pelage }: { animal: CleAnimal; couleur: string; taille?: number; etiquette?: string; /** motif posé à la place de la couleur unie (M3) */ pelage?: ClePelage }) {
+  // Identifiant du motif : unique par exemplaire (plusieurs compagnons sur le même écran), sans caractère spécial.
+  const idMotif = `pelage${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  const c = pelage ? `url(#${idMotif})` : couleur;
   const svg = (contenu: React.ReactNode) => (
     <svg width={taille} height={taille} viewBox="0 0 100 100" role={etiquette ? "img" : undefined} aria-label={etiquette} aria-hidden={etiquette ? undefined : true}>
+      {pelage && <defs><Motif id={idMotif} pelage={pelage} couleur={couleur} /></defs>}
       {contenu}
     </svg>
   );

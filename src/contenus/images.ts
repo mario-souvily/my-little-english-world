@@ -18,7 +18,7 @@ import niveau2 from "../../contenus/niveau-2-phrases.json";
 import saisons from "../../contenus/iles-de-saison.json";
 
 export type Image =
-  | { type: "fichier"; valeur: string; /** phrase : montrée comme une scène jouée par le compagnon (Scene.tsx, ADR-029) */ scene?: boolean }
+  | { type: "fichier"; valeur: string; /** phrase : montrée comme une scène jouée par le compagnon (Scene.tsx, ADR-029) */ scene?: boolean; /** scène entièrement dessinée (Scene.tsx, ADR-040) : Hello!, Bye-bye!, Goodbye! */ tableau?: "hello" | "byebye" | "goodbye" }
   | { type: "emoji"; valeur: string }
   | { type: "couleur"; valeur: string }
   | { type: "chiffre"; valeur: number }
@@ -55,7 +55,7 @@ const ANIMAUX_DESSINES: Record<string, [CleAnimal, string]> = {
   wolf: ["wolf", "#8C96A6"], fish: ["fish", "#F5892A"], bee: ["bee", "#F5C842"], butterfly: ["butterfly", "#A77BE0"], turtle: ["turtle", "#5CC08A"],
 };
 const EMOJIS: Record<string, string> = {
-  "Hello!": "😀👋", "Goodbye!": "👋🚪", "Bye-bye!": "👋🚪", Please: "🤲🍪", "Thank you!": "🎁😊", "You're welcome!": "😊👍", Yes: "👍", No: "👎",
+  "Hello!": "😀👋", "Goodbye!": "🚪🌙", "Bye-bye!": "🚌👋", Please: "🤲🍪", "Thank you!": "🎁😊", "You're welcome!": "😊👍", Yes: "👍", No: "👎",
   Sorry: "😔", "Good morning!": "🌅🥱", "Good night!": "🛌💤",
   "My name is…": "🙋", "What's your name?": "❓🙂", "I am four.": "🎂4️⃣", "How old are you?": "🎂❓", "How are you?": "🙂❓", "I'm fine!": "😄",
   bird: "🐦", horse: "🐎", cow: "🐄", duck: "🦆", mouse: "🐁", hamster: "🐹", parrot: "🦜",
@@ -100,6 +100,11 @@ const PAR_CATEGORIE: Record<string, Record<string, string>> = {
  * par le compagnon de l'enfant, qui « dit » le pictogramme dans une bulle (choix « 5B », ADR-029).
  */
 const CATEGORIES_PHRASES = ["politesse", "politesse2", "presentation"];
+/**
+ * Les trois saluts ont chacun leur TABLEAU dessiné (Scene.tsx, ADR-040) : leurs pictogrammes se ressemblaient trop.
+ * Le pictogramme (EMOJIS) reste l'image de secours, et il est différent pour chacun : visage et main, bus, porte et lune.
+ */
+const TABLEAUX: Record<string, "hello" | "byebye" | "goodbye"> = { "Hello!": "hello", "Bye-bye!": "byebye", "Goodbye!": "goodbye" };
 const estPhrase = (en: string, categorie?: string) => (!!categorie && CATEGORIES_PHRASES.includes(categorie)) || en === "Good morning!" || en === "Good night!";
 
 /** La spécification d'image écrite dans le JSON (champ `image`), ou undefined : pour scripts/images/lister-emojis.ts. */
@@ -126,7 +131,7 @@ export function imageDe(en: string, categorie?: string, avec3d = true): Image {
   if (cle in CHIFFRES) return { type: "chiffre", valeur: CHIFFRES[cle] };
   // Image 3D réaliste fabriquée par scripts/images/generer_images.py (ADR-009), si elle existe.
   const fichier = categorie && avec3d ? IMAGES_3D[`${categorie}|${cle}`] : undefined;
-  if (fichier) return { type: "fichier", valeur: `${process.env.NEXT_PUBLIC_BASE ?? ""}/images/mots/${fichier}`, ...(estPhrase(cle, categorie) ? { scene: true } : {}) };
+  if (fichier) return { type: "fichier", valeur: `${process.env.NEXT_PUBLIC_BASE ?? ""}/images/mots/${fichier}`, ...(estPhrase(cle, categorie) ? { scene: true, ...(TABLEAUX[cle] ? { tableau: TABLEAUX[cle] } : {}) } : {}) };
   const special = categorie ? PAR_CATEGORIE[categorie]?.[cle] : undefined;
   if (special) return { type: "emoji", valeur: special };
   if (cle in ANIMAUX_DESSINES) return { type: "animal", valeur: ANIMAUX_DESSINES[cle][0], couleur: ANIMAUX_DESSINES[cle][1] };

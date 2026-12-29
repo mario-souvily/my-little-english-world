@@ -23,7 +23,6 @@ import { enregistrerPartie, leconsAujourdhui, lireCompagnon, lireProgres, lireRe
 import { hexDe, type ChoixCompagnon } from "@/metier/compagnons";
 import { etoilesPour, questionsLecon, type Question } from "@/metier/jeu";
 import { modeConsigne, morceauxConsigne, type ModeConsigne, sousTitre } from "@/metier/consignes";
-import { accessoiresPortes } from "@/metier/recompenses";
 import { direSuite, type Langue } from "@/metier/voix";
 import { etapeSuivante, lienEtape } from "@/contenus/parcours";
 import { morceauTraduit, t } from "@/metier/langue";
@@ -158,7 +157,7 @@ export function EcranLecon({ enfant, leconId }: { enfant: string; leconId: strin
         <Bravo
           etoiles={etape.etoiles}
           compagnon={compagnon}
-          accessoires={accessoiresPortes(lireProgres(enfant))}
+          enfant={enfant}
           mode={mode}
           carte={carte}
           suite={suivante ? lienEtape(enfant, suivante) : undefined}

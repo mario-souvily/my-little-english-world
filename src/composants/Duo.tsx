@@ -24,7 +24,7 @@ import { hexDe, type ChoixCompagnon } from "@/metier/compagnons";
 import { morceauxConsigne } from "@/metier/consignes";
 import { melanger, questionPour, type Question } from "@/metier/jeu";
 import { distincts, motsPourDuo } from "@/metier/jeux";
-import { accessoiresPortes, type Accessoire } from "@/metier/recompenses";
+import { allureDe, type Allure } from "@/metier/recompenses";
 import { sonFin } from "@/metier/sons";
 import { direSuite, type Langue } from "@/metier/voix";
 
@@ -33,7 +33,7 @@ export const TOURS = 5; // questions par joueur
 interface Joueur {
   profil: Profil;
   compagnon: ChoixCompagnon;
-  accessoires: Accessoire[];
+  allure: Allure;
   questions: Question[];
   points: number;
   resultats: { mot: string; ok: boolean }[];
@@ -47,7 +47,7 @@ function preparer(profil: Profil): Joueur {
   return {
     profil,
     compagnon: lireCompagnon(profil.cle),
-    accessoires: accessoiresPortes(p),
+    allure: allureDe(p),
     questions: distincts(melanger(motsPourDuo(p)), TOURS).map((m) => questionPour(m, n, null)),
     points: 0,
     resultats: [],
@@ -105,7 +105,7 @@ export function Duo() {
                 const pris = choisis.includes(e.cle);
                 return (
                   <button key={e.cle} type="button" aria-pressed={pris} data-joueur={e.cle} onClick={() => basculer(e.cle)} className={`w-[140px] flex flex-col items-center gap-2 bg-white rounded-[30px] px-3 py-4 border-[5px] ${pris ? "border-feuille shadow-[0_7px_0_#1C6646]" : "border-transparent shadow-[0_7px_0_#CFE3F5] opacity-70"}`}>
-                    <CompagnonHabille animal={c.animal} couleur={hexDe(c.couleur)} taille={90} accessoires={accessoiresPortes(lireProgres(e.cle))} />
+                    <CompagnonHabille animal={c.animal} couleur={hexDe(c.couleur)} taille={90} {...allureDe(lireProgres(e.cle))} />
                     <span className="titre text-[22px] text-encre">{e.prenom}</span>
                   </button>
                 );
@@ -144,7 +144,7 @@ export function Duo() {
           {joueurs.map((j) => (
             <div key={j.profil.cle} data-points={j.points} className="flex-1 max-w-[220px] bg-white rounded-[30px] py-4 px-2 flex flex-col items-center gap-2 shadow-[0_7px_0_#CFE3F5]">
               <span className="saute">
-                <CompagnonHabille animal={j.compagnon.animal} couleur={hexDe(j.compagnon.couleur)} taille={110} accessoires={j.accessoires} />
+                <CompagnonHabille animal={j.compagnon.animal} couleur={hexDe(j.compagnon.couleur)} taille={110} {...j.allure} />
               </span>
               <span className="titre text-[22px] text-encre">{j.profil.prenom}</span>
               <span className="text-[20px] leading-none" aria-label={`${j.points} mots trouvés du premier coup`}>
@@ -175,7 +175,7 @@ export function Duo() {
       <div className="flex gap-3 w-full">
         {joueurs.map((x, i) => (
           <div key={x.profil.cle} data-actif={i === qui} className={`flex-1 rounded-[26px] py-2 px-3 flex items-center gap-2 border-4 ${i === qui ? "bg-white border-[#F5C842] shadow-[0_6px_0_#F1DFA0]" : "bg-white/50 border-transparent opacity-60"}`}>
-            <CompagnonHabille animal={x.compagnon.animal} couleur={hexDe(x.compagnon.couleur)} taille={i === qui ? 62 : 46} accessoires={x.accessoires} />
+            <CompagnonHabille animal={x.compagnon.animal} couleur={hexDe(x.compagnon.couleur)} taille={i === qui ? 62 : 46} {...x.allure} />
             <span className="flex flex-col min-w-0">
               <span className="titre text-[19px] leading-tight text-encre truncate">{x.profil.prenom}</span>
               <span className="text-[14px] leading-none">{"⭐".repeat(x.points) || " "}</span>

@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const out = join(dirname(fileURLToPath(import.meta.url)), "../../out");
 if (!existsSync(join(out, "g"))) throw new Error("out/g absent : lance d'abord le build avec NEXT_PUBLIC_APPLI=grands");
-const A_RETIRER = ["activite", "album", "carte", "chasse", "compagnon", "defis", "diplome", "duo", "enfant", "histoires", "imprimer", "jeux", "lecon", "maison", "mesmots", "parents", "revision", "tutoriel", "voiture", "audio", "mot-du-jour.json"];
+const A_RETIRER = ["activite", "album", "carte", "chasse", "compagnon", "defis", "diplome", "duo", "enfant", "histoires", "imprimer", "jeux", "lecon", "maison", "mesmots", "parents", "revision", "tutoriel", "voiture", "audio", "mot-du-jour.json", "images/maison"]; // images/maison : les dessins de la maison du compagnon (ADR-040), que seule l'appli des petits montre
 for (const nom of A_RETIRER) rmSync(join(out, nom), { recursive: true, force: true });
 // Tout dossier d'écran inconnu = un nouvel écran des petits oublié dans la liste ci-dessus : on s'arrête.
 const GARDES = new Set(["g", "confidentialite", "credits", "_next", "_not-found", "404", "images", "voix"]);

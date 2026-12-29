@@ -16,7 +16,7 @@ import { ILES, type Ile } from "@/contenus/vocabulaire";
 import { lireCompagnon, lireProgres, type Progres } from "@/donnees/stockage";
 import { useProfil } from "@/donnees/useFamille";
 import { hexDe, type ChoixCompagnon } from "@/metier/compagnons";
-import { accessoiresPortes } from "@/metier/recompenses";
+import { allureDe } from "@/metier/recompenses";
 import { direSuite, estNatif } from "@/metier/voix";
 
 /** Les îles dont toutes les leçons ont au moins une étoile. */
@@ -62,7 +62,7 @@ export function Diplome({ enfant }: { enfant: string }) {
             <h2 className="titre text-[44px] leading-none text-encre">Diploma</h2>
             <p className="text-[16px] font-bold text-[#3D5A78]">{tr("Ce diplôme est décerné à")}</p>
             <p className="titre text-[46px] leading-none" style={{ color: ile.couleur }}>{profil.prenom}</p>
-            <CompagnonHabille animal={compagnon.animal} couleur={hexDe(compagnon.couleur)} taille={120} accessoires={accessoiresPortes(progres)} />
+            <CompagnonHabille animal={compagnon.animal} couleur={hexDe(compagnon.couleur)} taille={120} {...allureDe(progres)} />
             <p className="text-[17px] font-bold text-encre">
               {tr("pour avoir terminé l'île")} <span className="titre text-[22px]">{ile.emoji} {ile.titreEn}</span>
             </p>

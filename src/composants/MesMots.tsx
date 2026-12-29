@@ -19,7 +19,6 @@ import { useProfil } from "@/donnees/useFamille";
 import type { ChoixCompagnon } from "@/metier/compagnons";
 import { modeConsigne, morceauxConsigne, type ModeConsigne } from "@/metier/consignes";
 import { etoilesPour, melanger, type Question } from "@/metier/jeu";
-import { accessoiresPortes, type Accessoire } from "@/metier/recompenses";
 import { direSuite, type Langue } from "@/metier/voix";
 
 type Etape = { nom: "decouverte"; i: number } | { nom: "jeu"; questions: Question[] } | { nom: "bravo"; etoiles: number };
@@ -30,7 +29,6 @@ export function MesMots({ enfant }: { enfant: string }) {
   const [mots, setMots] = useState<Mot[] | null>(null);
   const [etape, setEtape] = useState<Etape>({ nom: "decouverte", i: 0 });
   const [compagnon, setCompagnon] = useState<ChoixCompagnon | null>(null);
-  const [accessoires, setAccessoires] = useState<Accessoire[]>([]);
   const [mode, setMode] = useState<ModeConsigne>("fr");
   const [direFr, setDireFr] = useState(true);
   const [partie, setPartie] = useState(0);
@@ -38,7 +36,6 @@ export function MesMots({ enfant }: { enfant: string }) {
     const p = lireProgres(enfant);
     setMots(lireMesMots().map((m) => ({ en: m.en, fr: m.fr, cat: "", photo: m.photo })));
     setCompagnon(lireCompagnon(enfant));
-    setAccessoires(accessoiresPortes(p));
     setMode(modeConsigne(p));
     setDireFr(lireReglagesCommuns().direFrancais);
   }, [enfant, partie]);
@@ -120,7 +117,7 @@ export function MesMots({ enfant }: { enfant: string }) {
           etoiles={etape.etoiles}
           mode={mode}
           compagnon={compagnon}
-          accessoires={accessoires}
+          enfant={enfant}
           carte={menu}
           retour="Games"
           message={tr("+ {0} ⭐ pour la maison de ton ami !", etape.etoiles)}

@@ -25,7 +25,7 @@ import type { ChoixCompagnon } from "@/metier/compagnons";
 import { modeConsigne, morceauxConsigne, type ModeConsigne } from "@/metier/consignes";
 import { etoilesPour } from "@/metier/jeu";
 import { FICHES, JEUX, MIN_MOTS, etoilesMemory, motsAppris, partieGlisser, partieIntrus, partieMemory, partieVraiFaux, type CleJeu, type QuestionIntrus, type QuestionVraiFaux, JEUX_LIBRES, partieBingo, partiePuzzle, partieSimon } from "@/metier/jeux";
-import { accessoiresPortes, solde, type Accessoire } from "@/metier/recompenses";
+import { solde } from "@/metier/recompenses";
 import { direSuite } from "@/metier/voix";
 import { JeuBingo, JeuColoriages, JeuPuzzle, JeuSimon, type MancheSimon } from "@/composants/JeuxPlus";
 import { COLORIAGES, ORDRES, type Coloriage } from "@/contenus/jeux-plus";
@@ -58,14 +58,12 @@ export function EcranJeu({ enfant, jeu }: { enfant: string; jeu: CleJeu }) {
   const [numero, setNumero] = useState(0); // change à chaque « Again! »
   const [fin, setFin] = useState<number | null>(null);
   const [compagnon, setCompagnon] = useState<ChoixCompagnon | null>(null);
-  const [accessoires, setAccessoires] = useState<Accessoire[]>([]);
   const [mode, setMode] = useState<ModeConsigne>("fr");
   useEffect(() => {
     const p = lireProgres(enfant);
     const pool = motsAppris(p);
     setPartie(pool.length >= MIN_MOTS || JEUX_LIBRES.includes(jeu) ? preparer(jeu, pool, lireReglagesEnfant(enfant).niveau) : "ferme");
     setCompagnon(lireCompagnon(enfant));
-    setAccessoires(accessoiresPortes(p));
     setMode(modeConsigne(p));
     setFin(null);
   }, [enfant, jeu, numero]);
@@ -114,7 +112,7 @@ export function EcranJeu({ enfant, jeu }: { enfant: string; jeu: CleJeu }) {
           etoiles={fin}
           mode={mode}
           compagnon={compagnon}
-          accessoires={accessoires}
+          enfant={enfant}
           carte={menu}
           retour="Games"
           message={tr("+ {0} ⭐ pour la maison de ton ami !", fin)}

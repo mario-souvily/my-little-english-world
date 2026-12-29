@@ -16,7 +16,8 @@ import { ILES, LECONS, MOTS_NIVEAU_1, TOUS_LES_MOTS } from "../src/contenus/voca
 import { CONSIGNES } from "../src/metier/consignes";
 import { FICHES, partieBingo, partiePuzzle, partieSimon } from "../src/metier/jeux";
 import { traduire } from "../src/metier/langue";
-import { ACCESSOIRES, AGES, TOUS_LES_MEUBLES } from "../src/metier/recompenses";
+import { ACCESSOIRES, AGES, AMIS, MAISONS, MEUBLES_PIECES, PELAGES, PIECES, TOUS_LES_MEUBLES } from "../src/metier/recompenses";
+import { COULEURS } from "../src/metier/compagnons";
 import { ES } from "../src/contenus/traductions-es";
 import { signature } from "../src/metier/jeu";
 import { adapterAuxPlaces } from "../src/metier/sauvegarde";
@@ -143,7 +144,7 @@ for (const f of sources(new URL("../src", import.meta.url).pathname)) {
   for (const m of readFileSync(f, "utf8").matchAll(/\btr\("((?:[^"\\]|\\.)+)"/g)) { const cle = JSON.parse(`"${m[1]}"`) as string; ok(ES[cle], `pas de traduction espagnole pour « ${cle} » (${f.split("/src/")[1]})`); cles++; }
 }
 ok(cles > 120, `${cles} textes traduits dans les écrans`);
-for (const x of [...ACCESSOIRES, ...TOUS_LES_MEUBLES, ...AGES, ...Object.values(FICHES)]) ok(ES[x.fr], `pas de traduction espagnole pour « ${x.fr} »`);
+for (const x of [...ACCESSOIRES, ...TOUS_LES_MEUBLES, ...MEUBLES_PIECES, ...PIECES, ...PELAGES, ...AMIS, ...MAISONS, ...AGES, ...COULEURS, { fr: "un œuf" }, ...Object.values(FICHES)]) ok(ES[x.fr], `pas de traduction espagnole pour « ${x.fr} »`);
 ok(traduire("Il te manque {0} étoiles. Joue pour en gagner !", "es", 3) === "Te faltan 3 estrellas. ¡Juega para ganar más!" && traduire("Texte inconnu", "es") === "Texte inconnu" && traduire("Annuler", "fr") === "Annuler", "traduire : valeurs insérées, repli sur le français");
 
 // --- Sauvegarde : un code de l'édition famille se range dans les places de l'édition publique ---

@@ -16,7 +16,7 @@ import { BoutonSon } from "@/composants/BoutonSon";
 import { CompagnonHabille } from "@/composants/CompagnonHabille";
 import { ecrireReglagesCommuns, lireCompagnon, lireProgres, lireReglagesCommuns, surChangement } from "@/donnees/stockage";
 import { Tutoriel } from "@/composants/Tutoriel";
-import { accessoiresPortes, type Accessoire } from "@/metier/recompenses";
+import { allureDe, type Allure } from "@/metier/recompenses";
 import { useFamille } from "@/donnees/useFamille";
 import { hexDe, type ChoixCompagnon } from "@/metier/compagnons";
 import { morceauxConsigne } from "@/metier/consignes";
@@ -26,12 +26,12 @@ function AccueilPetits() {
   const famille = useFamille(); // liste des enfants choisie par le parent (ADR-010)
   const langue = useLangue();
   const [choix, setChoix] = useState<Record<string, ChoixCompagnon>>({});
-  const [tenues, setTenues] = useState<Record<string, Accessoire[]>>({}); // accessoires gagnés (recompenses.ts)
+  const [tenues, setTenues] = useState<Record<string, Allure>>({}); // accessoires, pelage et signes gagnés (recompenses.ts)
   useEffect(() => {
     if (!famille) return;
     const lire = () => {
       setChoix(Object.fromEntries(famille.map((e) => [e.cle, lireCompagnon(e.cle)])));
-      setTenues(Object.fromEntries(famille.map((e) => [e.cle, accessoiresPortes(lireProgres(e.cle))])));
+      setTenues(Object.fromEntries(famille.map((e) => [e.cle, allureDe(lireProgres(e.cle))])));
     };
     lire();
     return surChangement(lire);
@@ -58,7 +58,7 @@ function AccueilPetits() {
           return (
             <Link key={e.cle} href={`/enfant/${e.cle}/`} className="w-[150px] flex flex-col items-center gap-2.5 bg-white rounded-[32px] px-3 py-5 shadow-[0_8px_0_#CFE3F5] active:translate-y-1">
               <span className="w-[104px] h-[104px] flex items-center justify-center">
-                {c && <CompagnonHabille animal={c.animal} couleur={hexDe(c.couleur)} taille={104} accessoires={tenues[e.cle]} etiquette={`Compagnon de ${e.prenom}`} />}
+                {c && <CompagnonHabille animal={c.animal} couleur={hexDe(c.couleur)} taille={104} {...tenues[e.cle]} etiquette={`Compagnon de ${e.prenom}`} />}
               </span>
               <span className="titre text-[24px] text-encre">{e.prenom}</span>
             </Link>

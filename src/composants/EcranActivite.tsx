@@ -22,7 +22,6 @@ import { enregistrerPartie, leconsAujourdhui, lireCompagnon, lireProgres, lireRe
 import { hexDe, type ChoixCompagnon } from "@/metier/compagnons";
 import { modeConsigne, type ModeConsigne } from "@/metier/consignes";
 import { etoilesPour } from "@/metier/jeu";
-import { accessoiresPortes } from "@/metier/recompenses";
 
 export function EcranActivite({ enfant, id }: { enfant: string; id: string }) {
   const tr = useTr(); // textes dans la langue de la famille (useTr.ts)
@@ -71,7 +70,7 @@ export function EcranActivite({ enfant, id }: { enfant: string; id: string }) {
         <Bravo
           etoiles={etoiles}
           compagnon={compagnon}
-          accessoires={accessoiresPortes(lireProgres(enfant))}
+          enfant={enfant}
           mode={mode}
           carte={carte}
           suite={suivante ? lienEtape(enfant, suivante) : undefined}

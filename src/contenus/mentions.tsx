@@ -72,7 +72,7 @@ export const CREDITS: { quoi: string; source: string; licence: string }[] = [
   { quoi: "Voix anglaise des mots, des phrases, des dialogues et des histoires", source: "Voix de synthèse Piper « en_GB-aru-medium » (projet Rhasspy / Open Home Foundation), entraînée sur le corpus de parole ARU de l’université de Liverpool (Acoustics Research Unit)", licence: "Logiciel : licence MIT · voix : Creative Commons Attribution 4.0 (CC BY 4.0)" },
   { quoi: "Histoires, dialogues et consignes", source: `${EDITEUR}, écrits pour cette appli`, licence: "Tous droits réservés" },
   { quoi: "Comptines et chansons", source: "LibriVox : « The Baby’s Songbook » (Carol Stripling), « The Baby’s Opera » (Jenn Broda), « Christmas Carol Collection » 2009 et 2010", licence: "Domaine public" },
-  { quoi: "Images dessinées des mots", source: "Fluent Emoji, Microsoft", licence: "Licence MIT" },
+  { quoi: "Images dessinées des mots et de la maison", source: "Fluent Emoji, Microsoft", licence: "Licence MIT" },
   { quoi: "Polices d’écriture", source: "Baloo 2 (Ek Type) et Nunito (Vernon Adams et contributeurs)", licence: "SIL Open Font License 1.1" },
   { quoi: "Compagnons, décors, jeux et textes des leçons", source: `${EDITEUR}, créés pour cette appli`, licence: "Tous droits réservés" },
   { quoi: "Programme", source: "Next.js, React, Tailwind CSS, Capacitor", licence: "Licence MIT" },

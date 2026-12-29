@@ -3,7 +3,8 @@
  * Lancer : `npx next build && npx serve@14 out -l 4173 &` puis `node tests/robot-nouveautes.mjs`
  * (variable PLAYWRIGHT = chemin de playwright-core si elle n'est pas dans node_modules ; CAPTURES = dossier d'images).
  * Vérifie : carte, 4 mini-jeux (bonne et mauvaise réponse), maison (achat, refus, tenue), album, mots de la famille
- * (ajout avec photo, jeu), bilan du parent, jeu à deux, profil sans progrès, et qu'aucune erreur JavaScript n'apparaît.
+ * (ajout avec photo, jeu), bilan du parent, jeu à deux, profil sans progrès, la maison agrandie et les images de
+ * politesse (ADR-040, bloc H), et qu'aucune erreur JavaScript n'apparaît.
  * La voix est remplacée par un faux qui note les phrases (pas de son dans le robot).
  */
 import { FAUSSE_VOIX, VOIX } from "./outils-robot.mjs";
@@ -433,6 +434,80 @@ await p.goto(`${BASE}/enfant3/`).catch(() => {});
 await p.goto(`${BASE}/maison/enfant3/`); await p.getByRole("link", { name: "OK" }).waitFor();
 ok(true, "enfant inconnu géré");
 await p.context().close();
+
+// ---------- H. ADR-040 : maison agrandie (pièces, âges, pelages, œuf, maison) et images de politesse ----------
+{
+  const q = await ouvrir({ "mlew.progres.eleanor": { lecons: { "politesse-1": 3 }, mots: {}, jours: [], bonus: 157 } }); // 160 étoiles gagnées
+  const at = (sel, nom) => q.getAttribute(sel, nom);
+  const soldeH = () => at("[data-solde]", "data-solde");
+  await q.goto(`${BASE}/maison/eleanor/`); await q.waitForSelector("[data-solde]");
+  ok((await at("[data-age]", "data-age")) === "6" && (await at("[data-signes]", "data-signes")) === "1" && (await at("[data-maison]", "data-maison")) === "2", "160 étoiles : Hero avec sa cape, maison avec jardin");
+  ok((await q.locator('img[src*="/images/maison/"]').evaluateAll((l) => l.every((i) => i.complete && i.naturalWidth > 0))), "tous les dessins de la maison sont chargés");
+  // Une pièce fermée : rien à y acheter, deux gestes pour l'ouvrir
+  await q.locator('[data-piece="p-garden"]').click();
+  ok((await at('[data-piece="p-garden"]', "data-ouverte")) === "false" && (await soldeH()) === "160", "toucher une pièce fermée ne dépense rien");
+  await q.getByRole("button", { name: "🛋️ Home" }).click();
+  ok((await q.locator("[data-cadeau]").count()) === 0, "pièce fermée : aucun objet en vente");
+  await q.locator('[data-ouvrir="p-garden"]').click();
+  ok((await at('[data-piece="p-garden"]', "data-ouverte")) === "true" && (await soldeH()) === "145" && (await q.locator("[data-ouvrir]").count()) === 0, "jardin ouvert pour 15 étoiles");
+  await q.waitForFunction(() => window.__dit.includes("the garden"), null, { timeout: 5000 }); // le français d'abord, puis l'anglais enregistré
+  ok((await q.evaluate(() => window.__joue.some((f) => f.includes("/voix/")))), "le nom de la pièce est dit par la voix enregistrée");
+  await q.locator('[data-cadeau="m-tree"]').click();
+  ok((await q.locator('[data-pose="m-tree"]').count()) === 1 && (await soldeH()) === "137", "l'arbre est posé dans le jardin");
+  await q.locator('[data-piece="salon"]').click();
+  ok((await q.locator('[data-pose="m-tree"]').count()) === 0 && (await at("[data-piece-montree]", "data-piece-montree")) === "salon", "l'arbre reste au jardin");
+  await q.locator('[data-piece="p-kitchen"]').click(); await q.locator('[data-ouvrir="p-kitchen"]').click(); await q.locator('[data-ouvrir="p-kitchen"]').waitFor({ state: "detached" });
+  // Couleur gratuite et pelage
+  await q.getByRole("button", { name: "🎨 Colours" }).click();
+  await q.locator('[data-couleur="green"]').click();
+  ok((await q.evaluate(() => JSON.parse(localStorage.getItem("mlew.compagnon.eleanor")).couleur)) === "green" && (await soldeH()) === "117", "changer de couleur est gratuit (117 après la cuisine)");
+  await q.locator('[data-pelage="c-spots"]').click();
+  ok((await at('[data-pelage="c-spots"]', "data-etat")) === "porte" && (await soldeH()) === "97" && (await q.locator("[data-age] pattern").count()) === 1, "pelage à pois acheté et porté");
+  await q.locator('[data-pelage="c-spots"]').click();
+  ok((await at('[data-pelage="c-spots"]', "data-etat")) === "achete" && (await q.locator("[data-age] pattern").count()) === 0, "pelage enlevé");
+  await q.locator('[data-pelage="c-spots"]').click();
+  // Nouveaux accessoires : lunettes (yeux) et casque (oreilles) en même temps
+  await q.getByRole("button", { name: "🎀 Clothes" }).click();
+  await q.locator('[data-cadeau="a-glasses"]').click(); await q.locator('[data-cadeau="a-headphones"]').click();
+  ok((await at('[data-cadeau="a-glasses"]', "data-etat")) === "porte" && (await at('[data-cadeau="a-headphones"]', "data-etat")) === "porte" && (await soldeH()) === "84", "lunettes et casque portés ensemble");
+  ok((await q.locator("[data-age] pattern").count()) === 1, "mettre un accessoire ne retire pas le pelage");
+  // L'œuf : acheté, il attend cinq leçons ; prêt, on le touche et l'ami naît
+  await q.getByRole("button", { name: "🥚 Friends" }).click();
+  ok((await at("[data-oeuf]", "data-oeuf")) === "payable" && (await q.locator("[data-ami-inconnu]").count()) === 7, "un œuf à vendre, sept amis inconnus");
+  await q.locator("[data-oeuf]").click();
+  ok((await at("[data-oeuf]", "data-oeuf")) === "couve" && (await soldeH()) === "59" && (await q.locator('[data-oeuf-pose="couve"]').count()) === 1, "œuf acheté, posé dans la pièce");
+  await q.locator("[data-oeuf]").click();
+  await q.waitForFunction(() => window.__dit.some((t) => t.includes("Encore 5 leçons")), null, { timeout: 5000 });
+  ok((await at("[data-oeuf]", "data-oeuf")) === "couve", "il n'éclot pas avant cinq leçons");
+  await q.evaluate(() => { const c = "mlew.progres.eleanor"; const x = JSON.parse(localStorage.getItem(c)); x.oeuf.fait = 5; localStorage.setItem(c, JSON.stringify(x)); });
+  await q.reload(); await q.waitForSelector("[data-solde]");
+  ok((await q.locator('[data-oeuf-pose="pret"]').count()) === 1 && (await q.locator("[data-ami-pose]").count()) === 0, "cinq leçons : l'œuf est prêt");
+  await q.locator('[data-oeuf-pose="pret"]').click();
+  await q.locator("[data-ami-pose]").waitFor();
+  await q.getByRole("button", { name: "🥚 Friends" }).click();
+  ok((await q.locator('[data-ami][data-etat="porte"]').count()) === 1 && (await at("[data-oeuf]", "data-oeuf")) === "payable" && (await q.locator("[data-ami-inconnu]").count()) === 6 && (await soldeH()) === "59", "l'ami est né et suit le compagnon ; un nouvel œuf est proposé");
+  await q.reload(); await q.waitForSelector("[data-solde]");
+  ok((await q.locator("[data-ami-pose]").count()) === 1 && (await q.locator("[data-age] pattern").count()) === 1 && (await at('[data-piece="p-kitchen"]', "data-ouverte")) === "true", "tout est conservé après rechargement");
+  await photo(q, "maison-040");
+  await q.locator('[data-piece="p-garden"]').click(); await q.getByRole("button", { name: "🛋️ Home" }).click(); await photo(q, "maison-040-jardin");
+  // La carte montre la maison qui a grandi ; l'accueil montre le pelage
+  await q.goto(`${BASE}/carte/eleanor/`); await q.waitForSelector("[data-etoiles]");
+  ok((await at("a [data-maison]", "data-maison")) === "2" && (await q.locator("pattern").count()) >= 1, "carte : maison avec jardin, compagnon à pois");
+  // Fin de leçon : l'ami et le nouvel œuf sont à côté du compagnon
+  await q.evaluate(() => { const c = "mlew.progres.eleanor"; const x = JSON.parse(localStorage.getItem(c)); x.achats.push("o-2"); x.oeuf = { id: "o-2", fait: 2 }; localStorage.setItem(c, JSON.stringify(x)); });
+  // Les trois saluts : trois tableaux différents
+  await q.goto(`${BASE}/lecon/eleanor/politesse-1/`);
+  await q.locator('[data-scene="hello"]').first().waitFor();
+  await q.getByRole("button", { name: /Next/ }).click();
+  await q.locator('[data-scene="byebye"]').first().waitFor();
+  await photo(q, "scene-byebye");
+  await q.goto(`${BASE}/lecon/eleanor/politesse2-1/`);
+  for (let i = 0; i < 3; i++) { await q.getByRole("button", { name: /Next/ }).click(); await q.waitForTimeout(350); }
+  await q.locator('[data-scene="goodbye"]').first().waitFor();
+  await photo(q, "scene-goodbye");
+  ok((await q.locator('[data-scene="hello"], [data-scene="byebye"]').count()) === 0, "Goodbye a son propre tableau");
+  await q.context().close();
+}
 
 await b.close();
 if (erreurs.length) { console.log(erreurs.join("\n")); throw new Error(`${erreurs.length} erreur(s) JavaScript`); }

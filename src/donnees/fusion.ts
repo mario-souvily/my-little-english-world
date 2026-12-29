@@ -11,6 +11,8 @@
  *     tenue du compagnon = la plus récente ; journal = par jour, union des mots (un mot réussi d'un côté l'emporte) ;
  *     chasse au trésor (ADR-030) = celle du jour le plus récent, union des missions si même jour ; médailles = l'union ;
  *     leçons du jour (pause après 3) = le compteur du jour le plus récent, le plus grand si même jour ;
+ *     œuf de la maison (ADR-040) = celui au numéro le plus grand (o-2 après o-1) ; même œuf : le plus avancé, et
+ *     éclos s'il l'est d'un côté (un œuf éclos ne se referme jamais) ;
  * - remise à zéro : le côté qui a la remise à zéro la plus récente gagne seul (les progrès de l'autre côté
  *   datent d'avant et ne doivent pas revenir).
  * Fonctions pures : testées sans navigateur.
@@ -56,6 +58,10 @@ export function fusionnerProgres(a: Progres | null, b: Progres | null): Progres 
   const ca = a.chasse;
   const cb = b.chasse;
   const chasse = !ca ? cb : !cb ? ca : ca.date === cb.date ? { date: ca.date, faits: [...new Set([...ca.faits, ...cb.faits])].slice(0, 3) } : ca.date > cb.date ? ca : cb;
+  const oa = a.oeuf;
+  const ob = b.oeuf;
+  const numero = (o: NonNullable<Progres["oeuf"]>) => Number(o.id.slice(2)) || 0;
+  const oeuf = !oa ? ob : !ob ? oa : oa.id === ob.id ? { id: oa.id, fait: Math.max(oa.fait || 0, ob.fait || 0), ...(oa.eclos || ob.eclos ? { eclos: true } : {}) } : numero(oa) > numero(ob) ? oa : ob;
   const trophees = [...new Set([...(a.trophees ?? []), ...(b.trophees ?? [])])].sort();
   return {
     lecons,
@@ -67,6 +73,7 @@ export function fusionnerProgres(a: Progres | null, b: Progres | null): Progres 
     ...(bonus ? { bonus } : {}),
     ...(achats.length ? { achats } : {}),
     ...(tenue ? { tenue } : {}),
+    ...(oeuf ? { oeuf } : {}),
     ...(Object.keys(journal).length ? { journal: Object.fromEntries(Object.entries(journal).sort().slice(-21)) } : {}),
     ...(jourLecons ? { jourLecons } : {}),
     ...(ra ? { remiseAZero: ra } : {}),

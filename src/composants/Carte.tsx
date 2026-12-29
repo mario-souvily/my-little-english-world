@@ -16,7 +16,7 @@ import { LECONS } from "@/contenus/vocabulaire";
 import { lireCompagnon, lireProgres, lireReglagesEnfant, surChangement, type Progres } from "@/donnees/stockage";
 import { hexDe, type ChoixCompagnon } from "@/metier/compagnons";
 import { modeConsigne, morceauxConsigne, sousTitre } from "@/metier/consignes";
-import { accessoiresPortes, solde } from "@/metier/recompenses";
+import { allureDe, imageMaison, maisonDe, solde, totalEtoiles } from "@/metier/recompenses";
 import { dire, direSuite } from "@/metier/voix";
 
 export function Carte({ enfant }: { enfant: string }) {
@@ -62,7 +62,7 @@ export function Carte({ enfant }: { enfant: string }) {
         <BoutonRetour vers={`/enfant/${enfant}/`} />
         <h1 className="titre text-[32px] text-encre">Where to?</h1>
         <Link href={`/compagnon/${enfant}/`} aria-label="Changer de compagnon" className="w-[56px] h-[56px] rounded-full bg-white flex items-center justify-center shadow-[0_4px_0_#9ACFE3]">
-          {compagnon && <CompagnonHabille animal={compagnon.animal} couleur={hexDe(compagnon.couleur)} taille={46} accessoires={accessoiresPortes(progres)} />}
+          {compagnon && <CompagnonHabille animal={compagnon.animal} couleur={hexDe(compagnon.couleur)} taille={46} {...allureDe(progres)} />}
         </Link>
       </div>
 
@@ -80,7 +80,13 @@ export function Carte({ enfant }: { enfant: string }) {
           ] as const
         ).map(([vers, emoji, nom, fond, ombre]) => (
           <Link key={vers} href={vers} className="titre h-[80px] rounded-[24px] text-white flex flex-col items-center justify-center gap-0.5 active:translate-y-1" style={{ background: fond, boxShadow: `0 6px 0 ${ombre}` }}>
-            <span className="text-[28px] leading-none">{emoji}</span>
+            {nom === "My house" ? (
+              // La maison vue de dehors grandit avec les étoiles gagnées (ADR-040, M5) : cabane, maison, maison avec jardin, château.
+              // eslint-disable-next-line @next/next/no-img-element -- export statique : dessin déjà à la bonne taille
+              <img src={imageMaison(maisonDe(totalEtoiles(progres)).maison.id)} alt="" draggable={false} className="w-[36px] h-[36px] -my-1 select-none" data-maison={maisonDe(totalEtoiles(progres)).rang} />
+            ) : (
+              <span className="text-[28px] leading-none">{emoji}</span>
+            )}
             <span className="text-[14px] leading-none">{nom}</span>
           </Link>
         ))}

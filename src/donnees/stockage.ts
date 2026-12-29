@@ -139,8 +139,16 @@ export interface Progres {
   bonus?: number;
   /** identifiants des cadeaux achetés pour le compagnon (recompenses.ts) */
   achats?: string[];
-  /** accessoires portés en ce moment ; `maj` : le plus récent gagne entre deux appareils */
+  /**
+   * ce qui est porté ou choisi en ce moment : accessoires « a- », un pelage « c- », l'ami qui suit « f- »
+   * (recompenses.ts) ; `maj` : le plus récent gagne entre deux appareils
+   */
   tenue?: { liste: string[]; maj: number };
+  /**
+   * l'œuf acheté (ADR-040) : son identifiant d'achat (« o-1 »… « o-8 »), le nombre de leçons finies depuis l'achat
+   * (il est prêt à éclore à 5), et `eclos` quand l'enfant l'a fait éclore. Un seul œuf à la fois.
+   */
+  oeuf?: { id: string; fait: number; eclos?: boolean };
   /** journal des 21 derniers jours (pour le bilan du parent) : leçons finies, mots réussis / ratés ce jour-là */
   journal?: Record<string, { lecons: number; ok: string[]; ko: string[] }>;
   /** chasse au trésor du jour (ADR-030) : date AAAA-MM-JJ et mots anglais des missions validées */
@@ -174,6 +182,8 @@ export function enregistrerPartie(enfant: string, resultats: { mot: string; ok: 
   if (lecon) p.lecons[lecon.id] = Math.max(p.lecons[lecon.id] ?? 0, lecon.etoiles);
   const j = aujourdhui();
   if (lecon) p.jourLecons = { date: j, n: (p.jourLecons?.date === j ? p.jourLecons.n : 0) + 1 };
+  // L'œuf de la maison (ADR-040) : chaque leçon ou activité FINIE le fait avancer, même rejouée (pas les mini-jeux).
+  if (lecon && p.oeuf && !p.oeuf.eclos) p.oeuf = { ...p.oeuf, fait: Math.min(5, (p.oeuf.fait || 0) + 1) };
   if (!p.jours.includes(j)) p.jours = [...p.jours, j].slice(-60);
   // Journal du jour (bilan du parent) : un mot réussi sort de la liste « ratés » du jour, et inversement.
   const jour = p.journal?.[j] ?? { lecons: 0, ok: [], ko: [] };
@@ -230,7 +240,14 @@ export function enregistrerAchat(enfant: string, id: string, portes?: string[]):
   ecrire(`mlew.progres.${enfant}`, p);
 }
 
-/** Change les accessoires portés par le compagnon. */
+/** Note l'état de l'œuf (acheté, éclos) : le contrôle est fait par recompenses.ts (acheterOeuf, eclore). */
+export function ecrireOeuf(enfant: string, oeuf: NonNullable<Progres["oeuf"]>): void {
+  const p = lireProgres(enfant);
+  p.oeuf = oeuf;
+  ecrire(`mlew.progres.${enfant}`, p);
+}
+
+/** Change ce que le compagnon porte (accessoires, pelage) et l'ami qui le suit. */
 export function ecrireTenue(enfant: string, liste: string[]): void {
   const p = lireProgres(enfant);
   p.tenue = { liste, maj: Date.now() };

@@ -2,7 +2,8 @@
 //   npx tsx scripts/voix/textes.ts > /tmp/textes-voix.json
 // Sortie : [{ texte, voix: "f" | "m", sorte: "mot" | "phrase" | "histoire" }] ; « m » = voix de Max (dialogues).
 // SOURCES : le vocabulaire (niveaux 1 et 2, saisons), les titres, les consignes, les dialogues, les lettres et
-// chiffres, les histoires, les jeux (Simon, coloriage), les phrases écrites en dur dans les composants,
+// chiffres, les histoires, les jeux (Simon, coloriage), la maison du compagnon (recompenses.ts), les phrases écrites
+// en dur dans les composants,
 // et tout le contenu de My English World (src/grands/contenu.ts).
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -14,6 +15,7 @@ import { GROUPES, NIVEAUX } from "../../src/contenus/parcours";
 import { ILES } from "../../src/contenus/vocabulaire";
 import { PALIERS } from "../../src/grands/contenu";
 import { CONSIGNES } from "../../src/metier/consignes";
+import { AGES, AMIS, CADEAUX, MAISONS, PELAGES, PIECES } from "../../src/metier/recompenses";
 
 /** `grands` : le texte ne sert qu'à My English World (scripts/alleger-petits.mjs retire sa voix de l'appli des petits). */
 export type Entree = { texte: string; voix: "f" | "m"; sorte: "mot" | "phrase" | "histoire"; grands?: true };
@@ -59,6 +61,10 @@ for (const g of ILES_GRAMMAIRE) for (const l of g.lecons) for (const e of l) { a
 for (const o of ORDRES) { ajouter(o.en); ajouter(simonDit(o)); }
 for (const c of COLORIAGES) { ajouter(c.titreEn); for (const z of c.zones) ajouter(consigneZone(z)); }
 for (const p of PHRASES_APPLI) ajouter(p);
+// La maison du compagnon (ADR-040) : chaque objet, pièce, pelage, ami, âge et maison dit son nom quand on le touche.
+// Avant le 29/12/2026 ces mots n'étaient pas enregistrés : ils étaient lus par la voix de synthèse du téléphone.
+for (const x of [...CADEAUX, ...PIECES, ...PELAGES, ...AMIS, ...AGES, ...MAISONS]) ajouter(x.en);
+ajouter("an egg");
 // My English World (9-15 ans, src/grands) : mots, phrases à trou, textes, phrases à répéter, dialogues.
 pourLesGrands = true;
 for (const palier of PALIERS) for (const e of palier.etapes) {

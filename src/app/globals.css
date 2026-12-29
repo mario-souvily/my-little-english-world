@@ -63,6 +63,24 @@ main { animation: apparait 0.18s ease-out; }
   .coeur-flotte { animation: none; opacity: 0; }
 }
 
+/* Âge « Star » du compagnon (CompagnonHabille.tsx, ADR-040) : les étoiles autour de lui scintillent doucement. */
+@keyframes scintille {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.55); opacity: 0.55; }
+}
+.scintille { animation: scintille 1.8s ease-in-out infinite; }
+/* L'œuf de la maison (Maison.tsx) : il remue quand il est prêt à éclore. */
+@keyframes remue {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  70% { transform: rotate(-9deg); }
+  80% { transform: rotate(8deg); }
+  90% { transform: rotate(-5deg); }
+}
+.remue { animation: remue 1.4s ease-in-out infinite; transform-origin: 50% 90%; }
+@media (prefers-reduced-motion: reduce) {
+  .scintille, .remue { animation: none; }
+}
+
 /* Pages légales (confidentialité, crédits) : texte courant lisible, sélectionnable. */
 .mentions { font-size: 16px; line-height: 1.55; -webkit-user-select: text; user-select: text; }
 .mentions h2 { font-family: var(--font-titre), sans-serif; font-size: 20px; line-height: 1.2; margin-top: 6px; }
