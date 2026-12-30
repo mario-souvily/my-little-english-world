@@ -6,7 +6,7 @@
  *   Grammaire : la règle en une phrase, deux exemples dits, puis des phrases à trou (un appui = une réponse) ;
  *   Lecture   : le texte (une phrase touchée est dite, traduction à la demande), puis des questions ;
  *   Parler    : écouter, répéter au micro, se réécouter (rien n'est gardé) ;
- *   Bilan     : 25 questions du palier, une seule réponse par question ; 19 bonnes réponses pour réussir ;
+ *   Bilan     : 25 questions du palier, une seule réponse par question ; 20 bonnes réponses pour réussir ;
  *   Quiz      : le même écran sert à l'entraînement libre (Entrainement.tsx, ADR-041) : 10 questions déjà vues.
  * Tranche « 9-11 ans » : 3 réponses au choix ; « 12-15 ans » : 4.
  *   Ecoute    : une conversation en bulles (voix de femme et voix d'homme), puis des questions ;
@@ -316,10 +316,13 @@ export function Parler({ phrases, onFin }: { phrases: Phrase[]; onFin: Fin }) {
 }
 
 /* ---------- Quiz à une seule réponse : bilan du palier et entraînement libre (ADR-041) ---------- */
-/** Bilan du palier : 25 questions depuis le 30/12/2026 (12 avant ; demande de Mario), 19 bonnes réponses pour réussir (76 %). */
+/**
+ * Bilan du palier : 25 questions depuis le 30/12/2026 (12 avant), et 20 bonnes réponses pour réussir (80 %).
+ * Les deux nombres ont été fixés par Mario le 30/12/2026 (un premier réglage à 19 a tenu une heure) : ne les change pas sans lui.
+ */
 export const QUESTIONS_BILAN = 25;
-export const SEUIL_BILAN = 19;
-/** Étoiles d'un bilan : 3 sans faute, 2 avec trois fautes au plus, 1 au seuil, 0 en dessous (rien n'est enregistré). */
+export const SEUIL_BILAN = 20;
+/** Étoiles d'un bilan : 3 sans faute (25), 2 avec trois fautes au plus (22 à 24), 1 au seuil (20 ou 21), 0 en dessous (rien n'est enregistré). */
 export const etoilesBilan = (note: number, total = QUESTIONS_BILAN) => (note >= total ? 3 : note >= total - 3 && note >= SEUIL_BILAN ? 2 : note >= SEUIL_BILAN ? 1 : 0);
 /** Questions d'une partie d'entraînement. */
 export const QUESTIONS_ENTRAINEMENT = 10;

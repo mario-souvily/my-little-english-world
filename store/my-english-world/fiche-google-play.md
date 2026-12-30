@@ -29,7 +29,7 @@ CE QUE CONTIENT L'APPLI
 • aucun clavier : tout se fait en touchant, on ne peut pas se tromper sur une faute de frappe
 • un entraînement libre : 10 questions sur ce qui est déjà fait, ce qui a été raté d'abord, sans refaire les leçons
 • un mémo : les règles et les conjugaisons déjà vues (dont 40 verbes irréguliers), les mots appris, et une recherche
-• un bilan de 25 questions à la fin de chaque palier : 19 bonnes réponses ouvrent le suivant
+• un bilan de 25 questions à la fin de chaque palier : 20 bonnes réponses ouvrent le suivant
 • des points, 19 badges et une série de jours pour garder le rythme
 • deux tranches d'âge, 9-11 ans et 12-15 ans : les plus grands ont plus de réponses au choix et écoutent avant de lire
 • toute l'appli en français ou en espagnol
@@ -68,7 +68,7 @@ WHAT'S INSIDE
 • no keyboard: everything is done by tapping
 • free training: 10 questions on what you have already done, missed items first, without redoing lessons
 • a memo: the rules and verb tables you have seen (including 40 irregular verbs), the words you have learnt, and a search box
-• a 25-question test at the end of each level: 19 correct answers open the next one
+• a 25-question test at the end of each level: 20 correct answers open the next one
 • points, 19 badges and a daily streak
 • two age ranges, 9-11 and 12-15
 • up to 4 players on one device

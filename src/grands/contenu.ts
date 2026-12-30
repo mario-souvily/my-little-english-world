@@ -11,7 +11,7 @@
  *   - Listening  : dialogues à deux voix, puis questions (même moteur que le niveau 3 des petits) ;
  *   - Reading    : un texte court (chaque phrase peut être écoutée), puis des questions de compréhension ;
  *   - Speaking   : des phrases à répéter au micro et à réécouter (rien n'est gardé ni envoyé) ;
- *   - Bilan      : 25 questions tirées du palier ; 19 bonnes réponses ouvrent le palier suivant (12 et 9 avant le
+ *   - Bilan      : 25 questions tirées du palier ; 20 bonnes réponses ouvrent le palier suivant (12 et 9 avant le
  *                  30/12/2026, ADR-041) ;
  *   - hors parcours : « Training » (entraînement libre sur ce qui est déjà fait) et « Memo » (règles, conjugaisons
  *                  et mots déjà vus, avec recherche) : Entrainement.tsx, Memo.tsx.

@@ -34,7 +34,7 @@ for (const p of PALIERS) {
   ok(p.etapes.flatMap((e) => e.mots ?? []).length >= 20 && p.etapes.flatMap((e) => e.trous ?? []).length >= 20, `palier ${p.n} : assez de matière pour le bilan`);
   const q = questionsBilan(p, "fr");
   ok(q.length === QUESTIONS_BILAN && SEUIL_BILAN < QUESTIONS_BILAN, `palier ${p.n} : ${QUESTIONS_BILAN} questions au bilan`);
-  ok(QUESTIONS_BILAN === 25 && SEUIL_BILAN === 19 && new Set(q.map((x) => x.cle)).size === 25, `palier ${p.n} : 25 questions différentes, 19 pour réussir (ADR-041)`);
+  ok(QUESTIONS_BILAN === 25 && SEUIL_BILAN === 20 && new Set(q.map((x) => x.cle)).size === 25, `palier ${p.n} : 25 questions différentes, 20 pour réussir (ADR-041, seuil fixé par Mario)`);
   for (const x of q) ok(x.choix.includes(x.bonne) && new Set(x.choix).size === x.choix.length && x.choix.length >= 2, `bilan : choix de « ${x.enonce} »`);
 }
 
@@ -142,7 +142,7 @@ for (const f of ["Ecrans.tsx", "Activites.tsx"]) {
 ok(parentDe("/g/enfant1/") === "/" && parentDe("/g/reglages/") === "/" && parentDe("/g/enfant1/p2-g-negation/") === "/g/enfant1/", "retour : étape → tableau du joueur → accueil");
 // --- ADR-041 : entraînement libre (questions prises dans les étapes faites) et étoiles du bilan à 25 questions ---
 {
-  ok([18, 19, 21, 22, 24, 25].map((x) => etoilesBilan(x)).join() === "0,1,1,2,2,3", "bilan : 19 pour réussir, 22 pour deux étoiles, 25 pour trois");
+  ok([18, 19, 20, 21, 22, 24, 25].map((x) => etoilesBilan(x)).join() === "0,0,1,1,2,2,3", "bilan : 20 pour réussir, 22 pour deux étoiles, 25 pour trois");
   const faites = TOUTES_LES_ETAPES.filter((e) => ["p1-v-couleurs-1", "p1-v-animaux-1", "p1-g-etre", "p2-g-present"].includes(e.id));
   ok(faites.length === 4, "étapes de l'essai trouvées");
   const motsFaits = new Set(faites.flatMap((e) => (e.mots ?? []).map((m) => m.en)));
