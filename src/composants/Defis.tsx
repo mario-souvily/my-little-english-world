@@ -15,7 +15,7 @@ import { ETOILES_MEDAILLE, lireProgres, reclamerMedaille, surChangement } from "
 import { useProfil } from "@/donnees/useFamille";
 import { modeConsigne, type ModeConsigne } from "@/metier/consignes";
 import { semaineDe, type Semaine } from "@/metier/defis";
-import { RARES } from "@/metier/recompenses";
+import { RARES, imageMaison } from "@/metier/recompenses";
 import { sonFin } from "@/metier/sons";
 import { direSuite } from "@/metier/voix";
 
@@ -93,7 +93,9 @@ export function Defis({ enfant }: { enfant: string }) {
             const ouvert = semaine.medailles >= (r.medailles ?? 0);
             return (
               <div key={r.id} data-rare={r.id} data-ouvert={ouvert} className={`h-[104px] rounded-[22px] flex flex-col items-center justify-center gap-0.5 border-4 ${ouvert ? "border-[#F5C842] bg-[#FFF9E0]" : "border-transparent bg-[#EEF3F8]"}`}>
-                <span className={`text-[38px] leading-none ${ouvert ? "" : "opacity-30 grayscale"}`}>{r.emoji}</span>
+                {/* le même dessin que dans la maison (ADR-040), pas l'emoji du téléphone */}
+                {/* eslint-disable-next-line @next/next/no-img-element -- export statique : dessin déjà à la bonne taille */}
+                <img src={imageMaison(r.id)} alt="" draggable={false} className={`w-[42px] h-[42px] select-none ${ouvert ? "" : "opacity-30 grayscale"}`} />
                 <span className="text-[13px] font-extrabold text-encre">{r.en}</span>
                 <span className="titre text-[14px] text-[#8A6A00]">{ouvert ? "✓" : `🏅 ${r.medailles}`}</span>
               </div>

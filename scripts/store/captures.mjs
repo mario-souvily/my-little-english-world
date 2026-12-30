@@ -17,7 +17,7 @@ const graine = {
   "mlew.reglages.enfant2": { niveau: "grand", maj: 1 },
   "mlew.reglages": { tutorielVu: true }, // sinon le tutoriel du parent couvre l'accueil
   "mlew.reglages.enfant1": { niveau: "petit", toutOuvert: true, maj: 1 }, // tous les niveaux ouverts, pour montrer les dialogues et l'écriture
-  "mlew.progres.enfant1": { lecons: Object.fromEntries(LECONS.map((l) => [l, 3])), mots: { red: { ok: 4, ko: 0 }, cat: { ok: 3, ko: 0 } }, jours: [], bonus: 14, achats: ["a-bow", "m-window", "m-plant", "m-teddy", "m-sofa"], tenue: { liste: ["a-bow"], maj: 1 } },
+  "mlew.progres.enfant1": { lecons: Object.fromEntries(LECONS.map((l) => [l, 3])), mots: { red: { ok: 4, ko: 0 }, cat: { ok: 3, ko: 0 } }, jours: [], bonus: 150, achats: ["a-bow", "a-glasses", "m-window", "m-plant", "m-teddy", "m-sofa", "p-garden", "m-tulip", "m-sunflower", "m-bird", "m-tree", "m-slide", "m-fountain", "o-1", "o-2"], tenue: { liste: ["a-bow", "a-glasses"], maj: 1 }, oeuf: { id: "o-2", fait: 3 } }, // maison agrandie (ADR-040) : âge « Hero », jardin meublé, un ami né, un œuf en cours
 };
 const b = await chromium.launch({ executablePath: process.env.CHROME ?? "/usr/bin/google-chrome", args: ["--no-sandbox"] });
 const p = await (await b.newContext({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true })).newPage();
@@ -32,7 +32,7 @@ const ecrans = [
   ["6-jeux", "/jeux/enfant1/", null],
   ["7-coloriage", "/jeux/enfant1/coloriage/", null],
   ["8-histoires", "/histoires/enfant1/", null],
-  ["9-maison", "/maison/enfant1/", null],
+  ["9-maison", "/maison/enfant1/", async () => { await p.locator('[data-piece="p-garden"]').click(); await p.getByRole("button", { name: "🛋️ Home" }).click(); }],
   ["10-album", "/album/enfant1/", null],
 ];
 for (const [nom, chemin, action] of ecrans) {
