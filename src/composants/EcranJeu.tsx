@@ -165,9 +165,9 @@ export function MenuJeux({ enfant }: { enfant: string }) {
           </Link>
         ))}
         <Link href={`/revision/${enfant}/`} tabIndex={etat.ouvert ? 0 : -1} className={tuile} style={{ background: "#F08A3C", boxShadow: "0 7px 0 #B85F1C" }}>
-          <span className="text-[40px] leading-none">👂</span>
-          <span className="text-[21px] leading-tight">Listen and find</span>
-          {etat.mode !== "en" && <span className="text-[13px] font-bold opacity-90 leading-tight" style={{ fontFamily: "var(--font-texte)" }}>{tr("Écoute et trouve")}</span>}
+          <span className="text-[40px] leading-none">💪</span>
+          <span className="text-[21px] leading-tight">Training</span>
+          {etat.mode !== "en" && <span className="text-[13px] font-bold opacity-90 leading-tight" style={{ fontFamily: "var(--font-texte)" }}>{tr("Entraîne-toi sans refaire les leçons")}</span>}
         </Link>
       </div>
       {etat.mesMots > 0 && (

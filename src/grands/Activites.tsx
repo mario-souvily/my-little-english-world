@@ -6,7 +6,8 @@
  *   Grammaire : la règle en une phrase, deux exemples dits, puis des phrases à trou (un appui = une réponse) ;
  *   Lecture   : le texte (une phrase touchée est dite, traduction à la demande), puis des questions ;
  *   Parler    : écouter, répéter au micro, se réécouter (rien n'est gardé) ;
- *   Bilan     : 12 questions du palier, une seule réponse par question ; 9 bonnes réponses pour réussir.
+ *   Bilan     : 25 questions du palier, une seule réponse par question ; 19 bonnes réponses pour réussir ;
+ *   Quiz      : le même écran sert à l'entraînement libre (Entrainement.tsx, ADR-041) : 10 questions déjà vues.
  * Tranche « 9-11 ans » : 3 réponses au choix ; « 12-15 ans » : 4.
  *   Ecoute    : une conversation en bulles (voix de femme et voix d'homme), puis des questions ;
  */
@@ -314,24 +315,51 @@ export function Parler({ phrases, onFin }: { phrases: Phrase[]; onFin: Fin }) {
   );
 }
 
-/* ---------- Bilan du palier ---------- */
-export const QUESTIONS_BILAN = 12;
-export const SEUIL_BILAN = 9;
-type QuestionBilan = { enonce: string; aide?: string; choix: string[]; bonne: string; dit?: string };
-/** 12 questions : moitié vocabulaire (traduction → mot anglais), moitié grammaire (phrase à trou). */
-export function questionsBilan(palier: Palier, langue: "fr" | "es"): QuestionBilan[] {
-  const tousMots = palier.etapes.flatMap((e) => e.mots ?? []);
-  const tousTrous = palier.etapes.flatMap((e) => e.trous ?? []);
-  const v = melanger(tousMots).slice(0, QUESTIONS_BILAN / 2).map((m): QuestionBilan => ({ enonce: m[langue], bonne: m.en, dit: m.en, choix: melanger([m.en, ...melanger(tousMots.filter((x) => x.en !== m.en && x[langue] !== m[langue])).slice(0, 3).map((x) => x.en)]) }));
-  const g = melanger(tousTrous).slice(0, QUESTIONS_BILAN - v.length).map((t): QuestionBilan => ({ enonce: `${couper(t)[0]}…${couper(t)[1]}`, aide: t[langue], bonne: t.trou, dit: t.phrase, choix: melanger([t.trou, ...t.faux]) }));
+/* ---------- Quiz à une seule réponse : bilan du palier et entraînement libre (ADR-041) ---------- */
+/** Bilan du palier : 25 questions depuis le 30/12/2026 (12 avant ; demande de Mario), 19 bonnes réponses pour réussir (76 %). */
+export const QUESTIONS_BILAN = 25;
+export const SEUIL_BILAN = 19;
+/** Étoiles d'un bilan : 3 sans faute, 2 avec trois fautes au plus, 1 au seuil, 0 en dessous (rien n'est enregistré). */
+export const etoilesBilan = (note: number, total = QUESTIONS_BILAN) => (note >= total ? 3 : note >= total - 3 && note >= SEUIL_BILAN ? 2 : note >= SEUIL_BILAN ? 1 : 0);
+/** Questions d'une partie d'entraînement. */
+export const QUESTIONS_ENTRAINEMENT = 10;
+/** `cle` : ce qui est noté dans les statistiques par mot (le mot anglais, ou la phrase entière pour la grammaire). */
+export type QuestionQuiz = { cle: string; enonce: string; aide?: string; choix: string[]; bonne: string; dit?: string };
+const questionMot = (m: MotG, tous: MotG[], langue: "fr" | "es", n: number, versAnglais: boolean): QuestionQuiz => {
+  const autres = melanger(tous.filter((x) => x.en !== m.en && x[langue] !== m[langue])).slice(0, n - 1);
+  return versAnglais ? { cle: m.en, enonce: m[langue], bonne: m.en, dit: m.en, choix: melanger([m.en, ...autres.map((x) => x.en)]) } : { cle: m.en, enonce: m.en, bonne: m[langue], dit: m.en, choix: melanger([m[langue], ...autres.map((x) => x[langue])]) };
+};
+const questionTrou = (t: Trou, langue: "fr" | "es"): QuestionQuiz => ({ cle: t.phrase, enonce: `${couper(t)[0]}…${couper(t)[1]}`, aide: t[langue], bonne: t.trou, dit: t.phrase, choix: melanger([t.trou, ...t.faux]) });
+/** Bilan : moitié vocabulaire (traduction → mot anglais), moitié grammaire (phrase à trou), tirés dans tout le palier. */
+export function questionsBilan(palier: Palier, langue: "fr" | "es"): QuestionQuiz[] {
+  // Sans doublon : au palier 1, un mot (orange) et deux phrases reviennent dans deux leçons ; jamais deux fois la même question.
+  const tousMots = palier.etapes.flatMap((e) => e.mots ?? []).filter((m, i, l) => l.findIndex((x) => x.en === m.en) === i);
+  const tousTrous = palier.etapes.flatMap((e) => e.trous ?? []).filter((t, i, l) => l.findIndex((x) => x.phrase === t.phrase) === i);
+  const v = melanger(tousMots).slice(0, Math.floor(QUESTIONS_BILAN / 2)).map((m) => questionMot(m, tousMots, langue, 4, true));
+  const g = melanger(tousTrous).slice(0, QUESTIONS_BILAN - v.length).map((t) => questionTrou(t, langue));
   return melanger([...v, ...g]);
 }
-export function Bilan({ palier, onFin }: { palier: Palier; onFin: (note: number, total: number) => void }) {
-  const tr = useTr();
-  const questions = useMemo(() => questionsBilan(palier, tr.langue), [palier, tr.langue]);
+/**
+ * Entraînement libre : 10 questions prises dans les étapes DÉJÀ FAITES (tous paliers confondus), ce qui a été le plus
+ * raté d'abord (`erreurs` = Progres.mots). `quoi` : "v" vocabulaire (dans les deux sens), "g" grammaire, "mix" les deux.
+ */
+export function questionsEntrainement(quoi: "v" | "g" | "mix", etapesFaites: Etape[], erreurs: Record<string, { ok: number; ko: number }>, langue: "fr" | "es", tranche: Tranche, combien = QUESTIONS_ENTRAINEMENT): QuestionQuiz[] {
+  const mots = etapesFaites.flatMap((e) => e.mots ?? []).filter((m, i, l) => l.findIndex((x) => x.en === m.en) === i);
+  const trous = etapesFaites.flatMap((e) => e.trous ?? []).filter((t, i, l) => l.findIndex((x) => x.phrase === t.phrase) === i);
+  const score = (cle: string) => { const x = erreurs[cle] ?? { ok: 0, ko: 0 }; return x.ko - x.ok * 0.5; };
+  const tri = <T,>(l: T[], cle: (x: T) => string, n: number) => melanger(l).sort((a, b) => score(cle(b)) - score(cle(a))).slice(0, n);
+  const nV = quoi === "v" ? combien : quoi === "g" ? 0 : Math.min(Math.ceil(combien / 2), mots.length);
+  const nG = quoi === "g" ? combien : quoi === "v" ? 0 : combien - nV;
+  const v = mots.length >= 4 ? tri(mots, (m) => m.en, nV).map((m, i) => questionMot(m, mots, langue, nChoix(tranche), i % 2 === 0)) : [];
+  const g = tri(trous, (t) => t.phrase, nG).map((t) => questionTrou(t, langue));
+  return melanger([...v, ...g]);
+}
+/** Une suite de questions à UNE seule réponse : la bonne s'allume, la phrase ou le mot est dit, puis question suivante. */
+export function Quiz({ questions, pied, onFin }: { questions: QuestionQuiz[]; pied?: string; onFin: (note: number, total: number, resultats: { mot: string; ok: boolean }[]) => void }) {
   const [i, setI] = useState(0);
   const [reponse, setReponse] = useState<string | null>(null);
   const note = useRef(0);
+  const resultats = useRef<{ mot: string; ok: boolean }[]>([]);
   const plusTard = useMinuteries();
   const q = questions[i];
   if (!q) return null;
@@ -347,15 +375,21 @@ export function Bilan({ palier, onFin }: { palier: Palier; onFin: (note: number,
           <button key={c} type="button" data-reponse={c} disabled={reponse !== null} onClick={() => {
             setReponse(c);
             if (c === q.bonne) { note.current += 1; sonBravo(); } else sonEssaieEncore();
+            resultats.current.push({ mot: q.cle, ok: c === q.bonne });
             if (q.dit) void dire(q.dit);
-            plusTard(() => { setReponse(null); if (i + 1 < questions.length) setI(i + 1); else onFin(note.current, questions.length); }, 1500);
+            plusTard(() => { setReponse(null); if (i + 1 < questions.length) setI(i + 1); else onFin(note.current, questions.length, resultats.current); }, 1500);
           }} className={choixClasse(reponse === null ? "libre" : c === q.bonne ? "bon" : "faux")}>
             {c}
           </button>
         ))}
       </div>
-      <p className="text-[14px] text-[#9FB4E8] text-center">{tr("Une seule réponse par question. Il faut {0} bonnes réponses sur {1}.", SEUIL_BILAN, QUESTIONS_BILAN)}</p>
+      {pied && <p className="text-[14px] text-[#9FB4E8] text-center">{pied}</p>}
     </div>
   );
+}
+export function Bilan({ palier, onFin }: { palier: Palier; onFin: (note: number, total: number) => void }) {
+  const tr = useTr();
+  const questions = useMemo(() => questionsBilan(palier, tr.langue), [palier, tr.langue]);
+  return <Quiz questions={questions} onFin={onFin} pied={tr("Une seule réponse par question. Il faut {0} bonnes réponses sur {1}.", SEUIL_BILAN, QUESTIONS_BILAN)} />;
 }
 export type { Etape };

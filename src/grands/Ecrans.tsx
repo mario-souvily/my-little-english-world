@@ -13,16 +13,16 @@ import { MAX_ENFANTS, PRENOM_MAX } from "@/donnees/enfants";
 import { ajouterEnfant, ecrireReglagesCommuns, ecrireReglagesEnfant, effacerTout, enregistrerBadges, enregistrerPartie, lireProgres, lireReglagesCommuns, lireReglagesEnfant, retirerEnfant, surChangement, type Progres } from "@/donnees/stockage";
 import { useFamille } from "@/donnees/useFamille";
 import { useTr } from "@/donnees/useTr";
-import { Bilan, Ecoute, Grammaire, Lecture, Parler, QUESTIONS_BILAN, SEUIL_BILAN, Vocab, type Resultat } from "@/grands/Activites";
+import { Bilan, Ecoute, Grammaire, Lecture, Parler, QUESTIONS_BILAN, SEUIL_BILAN, Vocab, etoilesBilan, type Resultat } from "@/grands/Activites";
 import { BADGES, PALIERS, SECTIONS, badgesGagnes, badgesMerites, etapeDe, etapeOuverte, palierDe, palierOuvert, points, serie, type Section, type Tranche } from "@/grands/contenu";
 import { etoilesPour } from "@/metier/jeu";
 import { arreter } from "@/metier/voix";
 
-const FOND = "min-h-screen bg-[#0E1730] text-white flex flex-col items-center px-5 pt-5 pb-10 gap-5 max-w-[520px] mx-auto w-full";
-const CARTE = "w-full rounded-[26px] bg-[#17254A] border border-white/10 p-5";
+export const FOND = "min-h-screen bg-[#0E1730] text-white flex flex-col items-center px-5 pt-5 pb-10 gap-5 max-w-[520px] mx-auto w-full";
+export const CARTE = "w-full rounded-[26px] bg-[#17254A] border border-white/10 p-5";
 const TEINTES = ["#4F8CFF", "#FF5E7E", "#19B88A", "#FF9F43"];
-const Retour = ({ vers }: { vers: string }) => <Link href={vers} aria-label="Retour" className="w-[48px] h-[48px] shrink-0 rounded-full bg-[#22346A] flex items-center justify-center text-[22px] titre">←</Link>;
-function useProgres(enfant: string): Progres | null {
+export const Retour = ({ vers }: { vers: string }) => <Link href={vers} aria-label="Retour" className="w-[48px] h-[48px] shrink-0 rounded-full bg-[#22346A] flex items-center justify-center text-[22px] titre">←</Link>;
+export function useProgres(enfant: string): Progres | null {
   const [p, setP] = useState<Progres | null>(null);
   useEffect(() => { const lire = () => setP(lireProgres(enfant)); lire(); return surChangement(lire); }, [enfant]);
   return p;
@@ -121,6 +121,11 @@ export function Hub({ enfant }: { enfant: string }) {
         <span className="titre text-[24px] flex-1 truncate">{prenom}</span>
         <span className="titre text-[16px] bg-[#17254A] rounded-full px-3 py-1.5" data-points={points(p.lecons)}>⭐ {points(p.lecons)}</span>
         <span className="titre text-[16px] bg-[#17254A] rounded-full px-3 py-1.5">🔥 {serie(p.jours)}</span>
+      </div>
+      {/* Hors parcours (ADR-041) : s'entraîner sur ce qui est déjà fait, et le mémo des règles, conjugaisons et mots vus. */}
+      <div className="grid grid-cols-2 gap-3 w-full">
+        <Link href={`/g/${enfant}/training/`} data-vers="training" className="titre h-[60px] rounded-[20px] bg-[#FF5E7E] text-white text-[19px] flex items-center justify-center gap-2 active:translate-y-0.5">💪 Training</Link>
+        <Link href={`/g/${enfant}/memo/`} data-vers="memo" className="titre h-[60px] rounded-[20px] bg-[#4F8CFF] text-white text-[19px] flex items-center justify-center gap-2 active:translate-y-0.5">📒 Memo</Link>
       </div>
       <details className={`${CARTE} !py-3`} data-badges={badgesGagnes(p.lecons).length}>
         <summary className="titre text-[17px] cursor-pointer list-none flex items-center gap-2">
@@ -228,7 +233,7 @@ export function EcranEtape({ enfant, id }: { enfant: string; id: string }) {
     setFin({ etoiles, badges: nouveauxBadges() });
   }
   function terminerBilan(note: number, total: number) {
-    const etoiles = note >= total ? 3 : note >= SEUIL_BILAN + 1 ? 2 : note >= SEUIL_BILAN ? 1 : 0;
+    const etoiles = etoilesBilan(note, total);
     if (etoiles > 0) enregistrerPartie(enfant, [], { id, etoiles }); // un bilan raté n'est pas enregistré : le palier suivant reste fermé
     setFin({ etoiles, note: [note, total], badges: etoiles > 0 ? nouveauxBadges() : [] });
   }

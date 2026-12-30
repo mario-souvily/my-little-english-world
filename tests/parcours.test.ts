@@ -11,7 +11,7 @@ import { HISTOIRES } from "../src/contenus/histoires";
 import { HISTOIRES_SIMPLES } from "../src/contenus/histoires-simples";
 import { COULEURS_MOTS, imageDe } from "../src/contenus/images";
 import { COLORIAGES, ORDRES, consigneZone } from "../src/contenus/jeux-plus";
-import { ACTIVITES, GROUPES, NIVEAUX, estOuverte, etapeSuivante, niveauOuvert, prochaineEtape } from "../src/contenus/parcours";
+import { ACTIVITES, GROUPES, NIVEAUX, QUESTIONS_BILAN, SEUIL_BILAN, avancementNiveau, bilanDisponible, bilanQuiOuvre, bilanReussi, estOuverte, etapeSuivante, idBilan, niveauOuvert, prochaineEtape, resteAvantBilan } from "../src/contenus/parcours";
 import { ILES, LECONS, MOTS_NIVEAU_1, TOUS_LES_MOTS } from "../src/contenus/vocabulaire";
 import { CONSIGNES } from "../src/metier/consignes";
 import { FICHES, partieBingo, partiePuzzle, partieSimon } from "../src/metier/jeux";
@@ -63,7 +63,17 @@ ok(estOuverte("animaux-1", ancien) && estOuverte("fruits-1", ancien), "leçons d
 ok(prochaineEtape(ancien)?.id === "formes-1", "une enfant qui a déjà joué est envoyée vers les nouvelles îles du début : " + prochaineEtape(ancien)?.id);
 const n1 = GROUPES.filter((g) => g.niveau === 1 && !g.bonus).flatMap((g) => g.etapes);
 const moitie = Object.fromEntries(n1.slice(0, Math.ceil(n1.length / 2)).map((e) => [e.id, 1]));
-ok(niveauOuvert(2, moitie) && !niveauOuvert(3, moitie), "le niveau 2 s'ouvre à la moitié du niveau 1");
+// Bilans de fin de niveau (ADR-041) : la moitié du niveau rend le bilan disponible ; c'est le bilan réussi qui ouvre la suite.
+ok(!bilanDisponible(1, vide) && resteAvantBilan(1, vide) === Math.ceil(n1.length / 2) && bilanDisponible(1, vide, true), "bilan fermé au début (sauf si le parent a tout ouvert)");
+ok(bilanDisponible(1, moitie) && resteAvantBilan(1, moitie) === 0 && !niveauOuvert(2, moitie), "moitié du niveau 1 : le bilan peut être passé, le niveau 2 reste fermé");
+const avecBilan1 = { ...moitie, [idBilan(1)]: 1 };
+ok(bilanReussi(1, avecBilan1) && niveauOuvert(2, avecBilan1) && !niveauOuvert(3, avecBilan1) && !niveauOuvert(5, avecBilan1), "bilan 1 réussi : le niveau 2 s'ouvre, pas les suivants");
+ok(estOuverte(GROUPES.find((g) => g.niveau === 2)!.etapes[0].id, avecBilan1), "la première leçon du niveau 2 est ouverte");
+const avecBilan2 = { ...avecBilan1, [idBilan(2)]: 2 };
+ok(niveauOuvert(3, avecBilan2) && niveauOuvert(5, avecBilan2), "bilan 2 réussi : les niveaux 3 (parler) et 5 (grammaire) s'ouvrent");
+ok([1, 2, 3, 4, 5].map(bilanQuiOuvre).join() === "0,1,2,0,2" && QUESTIONS_BILAN === 10 && SEUIL_BILAN === 7, "dix questions, sept pour réussir");
+ok(niveauOuvert(2, { "couleur-nom-1": 1 }) && niveauOuvert(3, { "dialogue-bonjour": 2 }), "un niveau déjà commencé ne se referme jamais (enfants d'avant le 30/12/2026)");
+ok(avancementNiveau(3, { "dialogue-bonjour": 2 }).faites === 1 && avancementNiveau(3, vide).total === DIALOGUES.length);
 ok(niveauOuvert(4, moitie) === GROUPES.find((g) => g.cle === "alphabet")!.etapes.every((e) => moitie[e.id]), "le niveau 4 dépend de l'île ABC");
 ok(niveauOuvert(4, Object.fromEntries(GROUPES.find((g) => g.cle === "alphabet")!.etapes.map((e) => [e.id, 1]))), "île ABC finie : le niveau 4 s'ouvre");
 const tout = Object.fromEntries(GROUPES.flatMap((g) => g.etapes).map((e) => [e.id, 3]));
@@ -109,7 +119,7 @@ for (const g of ILES_GRAMMAIRE) {
     }
   }
 }
-ok(!niveauOuvert(5, vide) && niveauOuvert(5, Object.fromEntries(GROUPES.filter((g) => g.niveau === 2).flatMap((g) => g.etapes).slice(0, 8).map((e) => [e.id, 1]))), "le niveau 5 s'ouvre à la moitié du niveau 2");
+ok(!niveauOuvert(5, vide) && !niveauOuvert(5, Object.fromEntries(GROUPES.filter((g) => g.niveau === 2).flatMap((g) => g.etapes).slice(0, 8).map((e) => [e.id, 1]))) && niveauOuvert(5, { [idBilan(2)]: 1 }), "le niveau 5 s'ouvre avec le bilan du niveau 2 (ADR-041)");
 ok(etapeSuivante("g-pluriel-1")?.id === "g-pluriel-2" && estOuverte("g-questions-2", vide, true));
 
 // --- Histoires : les contes de 1900 sont partis, 15 histoires d'aujourd'hui + 5 personnalisées + 23 chansons ---

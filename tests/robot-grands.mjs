@@ -186,7 +186,7 @@ await p.waitForSelector('[data-palier="2"][data-ouvert="0"]');
 await p.goto(`${BASE}/g/enfant1/p1-bilan/`);
 await p.waitForSelector("[data-bilan]");
 await photo("bilan");
-for (let i = 0; i < 12; i++) {
+for (let i = 0; i < 25; i++) { // 25 questions depuis ADR-041
   await p.waitForSelector(`[data-bilan="${i}"]`);
   const bonne = await p.locator("[data-bilan]").getAttribute("data-bonne");
   await repondre(bonne, false); // toujours faux
@@ -196,7 +196,7 @@ await p.waitForSelector('[data-fin="0"]');
 ok((await etoiles("p1-bilan")) === 0, "bilan raté : rien n'est enregistré");
 await photo("bilan-rate");
 await p.locator("[data-rejouer]").click();
-for (let i = 0; i < 12; i++) {
+for (let i = 0; i < 25; i++) { // 25 questions depuis ADR-041
   await p.waitForSelector(`[data-bilan="${i}"]`);
   const bonne = await p.locator("[data-bilan]").getAttribute("data-bonne");
   await repondre(bonne, true);
@@ -215,6 +215,62 @@ ok((await p.locator('[data-badge="palier-1"][data-gagne="1"]').count()) === 1 &&
 await photo("badges");
 await p.locator("[data-badges] summary").click();
 await photo("hub-palier2");
+
+// --- Entraînement libre (ADR-041) : des questions sur ce qui est déjà fait, sans toucher au parcours ---
+const lire1 = async () => JSON.parse(await p.evaluate(() => localStorage.getItem("mlew.progres.enfant1")));
+const avantEntrainement = await lire1();
+ok((await p.locator('[data-vers="training"]').count()) === 1 && (await p.locator('[data-vers="memo"]').count()) === 1, "tableau : boutons Training et Memo");
+await p.locator('[data-vers="training"]').click();
+await p.waitForSelector('[data-entrainement-grands="menu"]');
+ok(!(await p.locator('[data-quoi="v"]').isDisabled()) && !(await p.locator('[data-quoi="g"]').isDisabled()) && !(await p.locator('[data-quoi="mix"]').isDisabled()), "entraînement : vocabulaire, grammaire et mix ouverts");
+await photo("entrainement");
+await p.locator('[data-quoi="mix"]').click();
+const clesVues = [];
+for (let i = 0; i < 10; i++) {
+  await p.waitForSelector(`[data-bilan="${i}"]`);
+  const bonne = await p.locator("[data-bilan]").getAttribute("data-bonne");
+  ok((await p.locator("[data-reponse]").count()) >= 2, "des réponses au choix");
+  clesVues.push(bonne);
+  await repondre(bonne, i >= 2); // deux fautes, puis tout juste
+  if (i === 0) await photo("entrainement-question");
+  await pause(1650);
+}
+await p.waitForSelector('[data-fin-entrainement="8/10"]');
+const apresEntrainement = await lire1();
+ok(JSON.stringify(apresEntrainement.lecons) === JSON.stringify(avantEntrainement.lecons), "entraînement : aucune étoile, aucun point, aucune étape changée");
+ok(Object.values(apresEntrainement.mots).filter((m) => m.ko > 0).length >= Object.values(avantEntrainement.mots).filter((m) => m.ko > 0).length + 1, "entraînement : les fautes sont notées pour revenir en premier");
+await photo("entrainement-fin");
+await p.locator("[data-rejouer]").click();
+await p.waitForSelector('[data-bilan="0"]');
+await p.locator('button[aria-label="Retour"]').click();
+await p.waitForSelector('[data-entrainement-grands="menu"]');
+
+// --- Mémo (ADR-041) : règles, conjugaisons et mots déjà vus, recherche ---
+const reglesFaites = Object.keys(apresEntrainement.lecons).filter((k) => /^p\d-g-/.test(k)).length;
+await p.goto(`${BASE}/g/enfant1/memo/`);
+await p.waitForSelector("[data-memo-grands]");
+ok(Number(await p.locator("[data-memo-grands]").getAttribute("data-regles")) === reglesFaites && reglesFaites >= 1 && (await p.locator("[data-regle]").count()) === reglesFaites, `mémo : les ${reglesFaites} règles des leçons faites, pas les autres`);
+ok((await p.locator("[data-regle] [data-exemple]").count()) === reglesFaites * 2, "mémo : deux exemples par règle");
+await photo("memo-regles");
+ok((await p.locator('[data-tableau="irreguliers"]').count()) === 0, "les verbes irréguliers ne sont pas montrés avant leur leçon");
+await p.evaluate(() => { const c = "mlew.progres.enfant1"; const x = JSON.parse(localStorage.getItem(c)); x.lecons["p3-g-irreguliers"] = 1; x.lecons["p1-g-etre"] = x.lecons["p1-g-etre"] || 1; localStorage.setItem(c, JSON.stringify(x)); });
+await p.reload(); await p.waitForSelector("[data-memo-grands]");
+await p.locator('[data-onglet="conjugaisons"]').click();
+ok((await p.locator('[data-tableau="irreguliers"] [data-ligne]').count()) === 40 && (await p.locator('[data-tableau="be-present"] [data-ligne="she is"]').count()) === 1 && (await p.locator('[data-tableau="will"]').count()) === 0, "mémo : les tableaux dont la leçon est faite");
+await photo("memo-conjugaisons");
+await p.evaluate(() => { window.__joue.length = 0; });
+await p.locator('[data-ligne="go, went, gone"]').click();
+await p.waitForFunction(() => window.__joue.some((f) => f.includes("/voix/")), null, { timeout: 4000 });
+await p.locator('[data-onglet="mots"]').click();
+ok(Number(await p.locator("[data-liste-mots]").getAttribute("data-liste-mots")) === Number(await p.locator("[data-memo-grands]").getAttribute("data-mots")) && (await p.locator("[data-mot]").count()) > 3, "mémo : la liste des mots vus");
+await p.locator("[data-recherche]").fill("WENT");
+ok((await p.locator("[data-ligne]").count()) === 1 && (await p.locator('[data-ligne="go, went, gone"]').count()) === 1 && (await p.locator("[data-onglet]").count()) === 0, "recherche « WENT » : go, went, gone");
+await photo("memo-recherche");
+await p.locator("[data-recherche]").fill("bonjour");
+ok((await p.locator('[data-mot="Hello!"]').count()) === 1, "recherche dans la langue de la famille : « bonjour » trouve Hello!");
+await p.locator("[data-recherche]").fill("qwxz");
+ok((await p.locator("[data-rien]").count()) === 1, "recherche sans résultat : c'est dit");
+await p.evaluate(() => { const c = "mlew.progres.enfant1"; const x = JSON.parse(localStorage.getItem(c)); delete x.lecons["p3-g-irreguliers"]; localStorage.setItem(c, JSON.stringify(x)); });
 
 // --- Espagnol ---
 await p.goto(`${BASE}/`);

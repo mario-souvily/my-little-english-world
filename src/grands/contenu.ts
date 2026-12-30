@@ -11,7 +11,10 @@
  *   - Listening  : dialogues à deux voix, puis questions (même moteur que le niveau 3 des petits) ;
  *   - Reading    : un texte court (chaque phrase peut être écoutée), puis des questions de compréhension ;
  *   - Speaking   : des phrases à répéter au micro et à réécouter (rien n'est gardé ni envoyé) ;
- *   - Bilan      : 12 questions tirées du palier ; 9 bonnes réponses ouvrent le palier suivant.
+ *   - Bilan      : 25 questions tirées du palier ; 19 bonnes réponses ouvrent le palier suivant (12 et 9 avant le
+ *                  30/12/2026, ADR-041) ;
+ *   - hors parcours : « Training » (entraînement libre sur ce qui est déjà fait) et « Memo » (règles, conjugaisons
+ *                  et mots déjà vus, avec recherche) : Entrainement.tsx, Memo.tsx.
  * AUCUNE ÉCRITURE AU CLAVIER (refus de Mario, 28/12/2026) : tout se fait en touchant.
  * PALIER 1 = « les bases en accéléré » : il reprend les mots, la grammaire, les dialogues et les histoires de
  * l'appli des petits (leçons de 5 à 10 mots au lieu de 4). Les paliers suivants ont un contenu écrit pour les grands.
@@ -23,7 +26,7 @@
  * VOIX : tous les textes anglais d'ici sont enregistrés (scripts/voix/textes.ts lit ce fichier).
  */
 import { DIALOGUES } from "@/contenus/dialogues";
-import { ILES_GRAMMAIRE } from "@/contenus/grammaire";
+import { ILES_GRAMMAIRE, REGLES_GRAMMAIRE } from "@/contenus/grammaire";
 import { HISTOIRES_SIMPLES } from "@/contenus/histoires-simples";
 import { ILES } from "@/contenus/vocabulaire";
 import { ETAPES_2 } from "@/grands/palier2";
@@ -46,16 +49,8 @@ export const SECTIONS: Record<Section, { en: string; fr: string; es: string; emo
 const paquets = <T,>(l: T[], n: number): T[][] => { const k = Math.ceil(l.length / n); const t = Math.ceil(l.length / k); return Array.from({ length: k }, (_, i) => l.slice(i * t, i * t + t)); };
 
 /* ================= PALIER 1 : les bases en accéléré (contenu de l'appli des petits) ================= */
-const REGLES_1: Record<string, [string, string]> = {
-  "g-pluriel": ["Pour dire « plusieurs », on ajoute presque toujours un S à la fin du mot : one cat, two cats. Et ce S se prononce.", "Para decir «varios», casi siempre se añade una S al final: one cat, two cats. Y esa S se pronuncia."],
-  "g-a-an": ["« Un » ou « une » se dit A. Devant un mot qui commence par un son de voyelle (a, e, i, o, u), on dit AN : a banana, an apple.", "«Un» o «una» se dice A. Delante de una palabra que empieza por sonido de vocal se dice AN: a banana, an apple."],
-  "g-il-elle": ["HE pour un garçon ou un homme, SHE pour une fille ou une femme, IT pour un animal ou une chose.", "HE para un chico o un hombre, SHE para una chica o una mujer, IT para un animal o una cosa."],
-  "g-etre": ["Le verbe être : I AM, he / she / it IS, we / you / they ARE. Une seule chose : is. Plusieurs : are.", "El verbo ser o estar: I AM, he / she / it IS, we / you / they ARE. Una sola cosa: is. Varias: are."],
-  "g-aime": ["Au présent, le verbe prend un S avec he, she ou it : I like, mais Max likes.", "En presente, el verbo lleva una S con he, she o it: I like, pero Max likes."],
-  "g-peut": ["CAN veut dire « savoir faire » ou « pouvoir ». Le contraire est CAN'T. Le verbe qui suit ne change jamais : she can swim.", "CAN significa «saber hacer» o «poder». Lo contrario es CAN'T. El verbo que sigue no cambia nunca: she can swim."],
-  "g-ou": ["IN = dans, ON = sur, UNDER = sous. On les place avant le lieu : on the chair.", "IN = dentro de, ON = encima de, UNDER = debajo de. Van delante del lugar: on the chair."],
-  "g-questions": ["WHAT = quoi, WHO = qui, WHERE = où. Le mot de la question se met au début.", "WHAT = qué, WHO = quién, WHERE = dónde. La palabra de la pregunta va al principio."],
-};
+// Les règles du palier 1 sont celles du niveau 5 des petits : REGLES_GRAMMAIRE (grammaire.ts), aussi lues par leur mémo.
+const REGLES_1 = REGLES_GRAMMAIRE;
 /** Questions de compréhension des histoires reprises au palier 1 (la première réponse est la bonne). */
 const QUESTIONS_1: Record<string, [string, string[]][]> = {
   "couleurs-de-lily": [["What colour is Lily's ball?", ["Red", "Blue", "Green"]], ["What fruit is yellow?", ["The banana", "The apple", "The ball"]]],

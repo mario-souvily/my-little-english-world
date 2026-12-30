@@ -30,8 +30,8 @@ const MESSAGES: Record<1 | 2 | 3, { titre: string; fr: string; voixFr: string; v
   1: { titre: "Keep going!", fr: "Ne te décourage pas ! À chaque essai, tu apprends. Tu vas y arriver !", voixFr: "Ne te décourage pas ! À chaque essai, tu apprends. Tu vas y arriver !", voixEn: "Don't give up! You can do it!", es: "¡No te desanimes! Con cada intento aprendes. ¡Lo vas a conseguir!" },
 };
 
-export function Bravo({ etoiles, compagnon, suite, carte, rejouer, message, mode = "fr", pause = false, retour = "Map", enfant }: { pause?: boolean; /** texte du bouton bleu (« Map » par défaut, « Games » depuis un mini-jeu) */ retour?: string; /** clé de l'enfant : pour montrer sa tenue, son ami et son œuf (recompenses.ts) */ enfant?: string; etoiles: number; compagnon: ChoixCompagnon; suite?: string; carte: string; rejouer: () => void; message?: string; mode?: ModeConsigne }) {
-  const niveau = (etoiles >= 3 ? 3 : etoiles === 2 ? 2 : 1) as 1 | 2 | 3;
+export function Bravo({ etoiles, compagnon, suite, carte, rejouer, message, mode = "fr", pause = false, retour = "Map", enfant, fete = false }: { /** réussite à fêter quelle que soit la note (bilan de niveau réussi, ADR-041) : titre, message, voix et feu d'artifice des 3 étoiles, mais les étoiles affichées restent les vraies */ fete?: boolean; pause?: boolean; /** texte du bouton bleu (« Map » par défaut, « Games » depuis un mini-jeu) */ retour?: string; /** clé de l'enfant : pour montrer sa tenue, son ami et son œuf (recompenses.ts) */ enfant?: string; etoiles: number; compagnon: ChoixCompagnon; suite?: string; carte: string; rejouer: () => void; message?: string; mode?: ModeConsigne }) {
+  const niveau = (fete || etoiles >= 3 ? 3 : etoiles === 2 ? 2 : 1) as 1 | 2 | 3;
   const m = MESSAGES[niveau];
   // Lu APRÈS l'affichage et l'enregistrement de la partie : l'œuf compte déjà la leçon qui vient de finir.
   const [autour, setAutour] = useState<{ allure: Allure; ami?: Ami; oeuf: ReturnType<typeof oeufEnCours> } | null>(null);

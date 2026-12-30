@@ -4,7 +4,8 @@
  * (variable PLAYWRIGHT = chemin de playwright-core si elle n'est pas dans node_modules ; CAPTURES = dossier d'images).
  * Vérifie : carte, 4 mini-jeux (bonne et mauvaise réponse), maison (achat, refus, tenue), album, mots de la famille
  * (ajout avec photo, jeu), bilan du parent, jeu à deux, profil sans progrès, la maison agrandie et les images de
- * politesse (ADR-040, bloc H), et qu'aucune erreur JavaScript n'apparaît.
+ * politesse (ADR-040, bloc H), le bilan de fin de niveau, l'entraînement libre et le mémo (ADR-041, bloc I), et
+ * qu'aucune erreur JavaScript n'apparaît.
  * La voix est remplacée par un faux qui note les phrases (pas de son dans le robot).
  */
 import { FAUSSE_VOIX, VOIX } from "./outils-robot.mjs";
@@ -46,7 +47,7 @@ await photo(p, "carte");
 await p.getByRole("link", { name: "Games" }).click();
 await p.waitForURL("**/jeux/alessia/");
 await p.getByRole("link", { name: "Memory" }).waitFor();
-for (const t of ["Memory", "Drag and drop", "Odd one out", "Yes or no?", "Listen and find"]) ok(await p.getByRole("link", { name: t }).count(), `jeu ${t}`);
+for (const t of ["Memory", "Drag and drop", "Odd one out", "Yes or no?", "Training"]) ok(await p.getByRole("link", { name: t }).count(), `jeu ${t}`);
 await photo(p, "jeux");
 
 // Vrai ou faux : tout juste → 3 étoiles
@@ -506,6 +507,137 @@ await p.context().close();
   await q.locator('[data-scene="goodbye"]').first().waitFor();
   await photo(q, "scene-goodbye");
   ok((await q.locator('[data-scene="hello"], [data-scene="byebye"]').count()) === 0, "Goodbye a son propre tableau");
+  await q.context().close();
+}
+
+// ---------- I. ADR-041 : bilan de fin de niveau, entraînement libre, mémo ----------
+{
+  const { execSync } = await import("node:child_process");
+  const IDS = JSON.parse(execSync("npx tsx tests/ids-niveaux.ts", { cwd: new URL("..", import.meta.url).pathname, encoding: "utf8" }));
+  const moitie = Math.ceil(IDS[1].length / 2);
+  const faites = (n, plus = {}) => ({ lecons: { ...Object.fromEntries(IDS[1].slice(0, n).map((id) => [id, 2])), ...plus }, mots: {}, jours: [] });
+  const q = await ouvrir({ "mlew.progres.eleanor": faites(moitie - 1), "mlew.reglages.eleanor": { niveau: "grand", maj: 1 } });
+  const at = (sel, nom) => q.getAttribute(sel, nom);
+  const ecrire = (pr) => q.evaluate((x) => localStorage.setItem("mlew.progres.eleanor", JSON.stringify(x)), pr);
+  /** Joue toutes les manches à l'écran ; `fautes` = nombre de questions où l'on se trompe d'abord (une faute par question). */
+  async function jouerManches(fautes = 0) {
+    let reste = fautes;
+    for (let tour = 0; tour < 80 && (await q.locator("[data-manche]").count()); tour++) {
+      const sorte = await at("[data-manche]", "data-manche");
+      const rater = reste > 0;
+      if (sorte === "ecoute") {
+        const cible = await at("[data-cible]", "data-cible");
+        if (rater) { const faux = await q.locator("[data-en]").evaluateAll((l, c) => l.map((x) => x.dataset.en).find((x) => x !== c), cible); await q.locator(`[data-en="${faux}"]`).first().click(); await q.waitForTimeout(250); }
+        await q.locator(`[data-en="${cible}"]`).first().click(); await q.waitForTimeout(1750);
+      } else if (sorte === "dialogue" || sorte === "grammaire") {
+        const racine = sorte === "dialogue" ? "[data-question]" : '[data-grammaire="jeu"]';
+        const numero = await at(racine, sorte === "dialogue" ? "data-question" : "data-exercice"), bonne = await at(racine, "data-bonne");
+        if (rater) { const faux = await q.locator("[data-choix]").evaluateAll((l, c) => l.map((x) => x.dataset.choix).find((x) => x !== c), bonne); await q.locator(`[data-choix="${faux}"]`).click(); await q.locator("[data-valider]").click(); await q.waitForTimeout(350); }
+        await q.locator(`[data-choix="${bonne}"]`).click(); await q.locator("[data-valider]").click();
+        await q.waitForFunction(([r, a, nq]) => document.querySelector(r)?.getAttribute(a) !== nq, [racine, sorte === "dialogue" ? "data-question" : "data-exercice", numero], { timeout: 8000 });
+      } else {
+        const quoi = await at("[data-activite]", "data-activite"), mot = await at("[data-activite]", "data-mot");
+        if (quoi === "lire") await q.locator(`[data-en="${mot}"]`).click();
+        else for (const c of quoi === "sons" ? [mot[0].toUpperCase()] : mot.toUpperCase().replace(/[^A-Z]/g, "").split("")) await q.locator(`[data-touche="${c}"]:not([disabled])`).first().click();
+        // Le même mot peut ouvrir la manche suivante (« cat » en première lettre, puis en lecture) : on attend que le mot OU la manche change.
+        const manche = await at("[data-manche]", "data-manche-numero");
+        await q.waitForFunction(([m, k]) => document.querySelector("[data-activite]")?.getAttribute("data-mot") !== m || document.querySelector("[data-manche]")?.getAttribute("data-manche-numero") !== k, [mot, manche], { timeout: 8000 });
+      }
+      if (rater) reste--;
+    }
+  }
+  // Avant la moitié du niveau : pas de bilan, le niveau 2 est fermé
+  await q.goto(`${BASE}/carte/eleanor/`); await q.waitForSelector("[data-etoiles]");
+  ok((await q.locator("[data-coins] a").count()) === 8 && (await q.getByRole("link", { name: "Training" }).count()) === 1 && (await q.getByRole("link", { name: "Memo" }).count()) === 1, "carte : huit coins, dont Training et Memo");
+  ok((await at('[data-bilan-carte="1"]', "data-etat")) === "ferme", "bilan fermé tant que la moitié du niveau n'est pas faite");
+  await q.locator('[data-niveau="2"]').click();
+  ok((await q.locator("[data-niveau-ferme]").isVisible()) && (await q.locator("[data-vers-bilan]").count()) === 0, "niveau 2 fermé, sans raccourci vers le bilan");
+  await q.goto(`${BASE}/bilan/eleanor/1/`); await q.waitForSelector("[data-bilan-niveau]");
+  ok((await at("[data-reste]", "data-reste")) === "1" && (await q.locator("[data-commencer]").count()) === 0, "bilan ouvert trop tôt : il dit qu'il reste une leçon");
+  // La moitié est faite : le bilan peut être passé
+  await ecrire(faites(moitie));
+  await q.goto(`${BASE}/carte/eleanor/`); await q.waitForSelector("[data-etoiles]");
+  ok((await at('[data-bilan-carte="1"]', "data-etat")) === "pret", "moitié du niveau faite : bilan disponible");
+  await photo(q, "bilan-carte");
+  await q.locator('[data-niveau="2"]').click();
+  await q.locator('[data-vers-bilan="1"]').click();
+  await q.waitForSelector('[data-bilan-niveau="1"][data-etat="annonce"]');
+  await q.waitForFunction(() => window.__dit.some((t) => t.includes("bilan du niveau") || t.includes("Level test")), null, { timeout: 5000 });
+  await photo(q, "bilan-annonce");
+  // Quatre fautes : pas réussi, rien n'est enregistré, le niveau 2 reste fermé
+  await q.locator("[data-commencer]").click();
+  await q.waitForSelector('[data-manche="ecoute"]');
+  ok((await q.locator("[data-en]").count()) === 4, "enfant « grand » : quatre dessins au choix");
+  await photo(q, "bilan-question");
+  await jouerManches(4);
+  await q.waitForSelector('[data-bilan-niveau][data-etat="presque"]');
+  ok((await at("[data-note]", "data-note")) === "6/10" && !(await progres(q, "eleanor")).lecons["bilan-1"], "6 sur 10 : message doux, aucune étoile enregistrée");
+  ok(Object.values((await progres(q, "eleanor")).mots).filter((m) => m.ko > 0).length === 4, "les quatre mots ratés sont notés pour l'entraînement");
+  await q.waitForFunction(() => window.__dit.some((t) => t.includes("Tu y es presque") || t.includes("Almost")), null, { timeout: 5000 });
+  await photo(q, "bilan-presque");
+  // On recommence avec deux fautes : réussi, une étoile, le niveau 2 s'ouvre
+  await q.locator("[data-recommencer]").click();
+  await q.waitForSelector('[data-manche="ecoute"]');
+  await jouerManches(2);
+  await fin(q);
+  ok((await progres(q, "eleanor")).lecons["bilan-1"] === 1, "8 sur 10 : bilan réussi, une étoile");
+  await photo(q, "bilan-reussi");
+  await q.goto(`${BASE}/carte/eleanor/`); await q.waitForSelector("[data-etoiles]");
+  ok((await at('[data-bilan-carte="1"]', "data-etat")) === "reussi", "carte : bilan réussi");
+  await q.locator('[data-niveau="2"]').click();
+  ok((await q.locator("[data-niveau-ferme]").count()) === 0 && (await q.locator(`[data-etape="${IDS[2][0]}"]`).count()) === 1, "le niveau 2 est ouvert");
+  await q.locator('[data-niveau="3"]').click();
+  ok((await q.locator("[data-niveau-ferme]").isVisible()) && (await q.locator("[data-vers-bilan]").count()) === 0, "le niveau 3 attend le bilan du niveau 2, qui n'est pas encore disponible");
+  // Entraînement libre : seules les matières déjà vues sont ouvertes ; les mots ratés au bilan reviennent
+  const rates = Object.entries((await progres(q, "eleanor")).mots).filter(([, m]) => m.ko > m.ok).map(([k]) => k);
+  await q.getByRole("link", { name: "Training" }).click();
+  await q.waitForSelector('[data-entrainement="menu"]');
+  ok((await at('[data-matiere="1"]', "data-pret")) === "true" && [2, 3, 4, 5].every(async (n) => (await at(`[data-matiere="${n}"]`, "data-pret")) === "false") && (await q.locator('[data-matiere="5"]').isDisabled()), "entraînement : seuls les mots sont ouverts");
+  await photo(q, "entrainement-menu");
+  const avant = (await progres(q, "eleanor")).bonus ?? 0;
+  await q.locator('[data-matiere="1"]').click();
+  await q.waitForSelector('[data-manche="ecoute"]');
+  const vus = new Set();
+  for (let i = 0; i < 30 && (await q.locator("[data-manche]").count()); i++) { const c = await at("[data-cible]", "data-cible"); vus.add(c); await q.locator(`[data-en="${c}"]`).first().click(); await q.waitForTimeout(1750); }
+  await fin(q);
+  ok(vus.size === 8 && rates.length > 0 && rates.every((m) => vus.has(m)), "8 questions, et les mots ratés au bilan en font partie : " + rates.join(", "));
+  const apres = await progres(q, "eleanor");
+  ok(apres.bonus === avant + 3 && Object.keys(apres.lecons).length === moitie + 1, "entraînement : 3 étoiles bonus, aucune leçon notée");
+  // Avec un peu de dialogue, de lecture et de grammaire : les autres matières s'ouvrent
+  await ecrire({ ...apres, lecons: { ...apres.lecons, [IDS[2][0]]: 2, [IDS[2][1]]: 2, "dialogue-bonjour": 3, "dialogue-age": 2, "sons-1": 2, "lire-1": 2, "epeler-1": 1, "g-etre-1": 3, "g-peut-1": 2 } });
+  await q.goto(`${BASE}/revision/eleanor/`); await q.waitForSelector('[data-entrainement="menu"]');
+  for (const n of [2, 3, 4, 5]) ok((await at(`[data-matiere="${n}"]`, "data-pret")) === "true", `matière ${n} ouverte`);
+  for (const [n, sorte] of [[3, "dialogue"], [4, "lecture"], [5, "grammaire"]]) {
+    await q.goto(`${BASE}/revision/eleanor/`); await q.waitForSelector('[data-entrainement="menu"]');
+    await q.locator(`[data-matiere="${n}"]`).click();
+    await q.waitForSelector(`[data-manche="${sorte}"]`);
+    ok((await q.locator('[data-grammaire="modeles"], [data-dialogue]').count()) === 0, `entraînement ${sorte} : directement les questions`);
+    if (n === 5) await photo(q, "entrainement-grammaire");
+    await jouerManches(n === 3 ? 1 : 0);
+    await fin(q);
+  }
+  ok(!(await progres(q, "eleanor")).lecons["bilan-3"] && (await progres(q, "eleanor")).lecons["g-etre-1"] === 3, "l'entraînement ne change aucune étoile de leçon");
+  // Mémo : mots vus, règles et conjugaisons du niveau 5 commencé, recherche
+  await q.goto(`${BASE}/carte/eleanor/`); await q.waitForSelector("[data-etoiles]");
+  await q.getByRole("link", { name: "Memo" }).click();
+  await q.waitForSelector("[data-memo]");
+  ok(Number(await at("[data-memo]", "data-mots")) > 100 && (await at("[data-memo]", "data-fiches")) === "2" && (await q.locator('[data-groupe="politesse"] [data-mot="Hello!"]').count()) === 1, "mémo : les mots des leçons faites");
+  ok((await q.locator('[data-mot="Hello!"] [data-scene="hello"]').count()) === 1, "mémo : Hello garde son tableau");
+  await q.evaluate(() => { window.__joue.length = 0; });
+  await q.locator('[data-mot="Hello!"]').click();
+  await q.waitForFunction(() => window.__joue.some((f) => f.includes("/voix/")), null, { timeout: 4000 });
+  await photo(q, "memo-mots");
+  await q.locator('[data-onglet="grammaire"]').click();
+  ok((await q.locator('[data-fiche="g-etre"] [data-tableau="be-present"] [data-ligne="she is"]').count()) === 1 && (await q.locator('[data-fiche="g-peut"] [data-tableau="can"]').count()) === 1 && (await q.locator("[data-fiche]").count()) === 2, "mémo : règles et tableaux des deux îles commencées seulement");
+  ok(/AM.*IS.*ARE/.test(await q.locator('[data-fiche="g-etre"] [data-regle]').innerText()) && (await q.locator('[data-fiche="g-etre"] [data-exemple]').count()) === 2, "mémo : la règle et deux exemples");
+  await photo(q, "memo-grammaire");
+  await q.locator("[data-recherche]").fill("JAUNE");
+  ok((await q.locator('[data-mot="yellow"]').count()) === 1 && (await q.locator("[data-mot]").count()) < 6 && (await q.locator("[data-mot]").evaluateAll((l) => l.every((x) => /jaune/i.test(x.innerText)))) && (await q.locator("[data-fiche]").count()) === 0 && (await q.locator("[data-onglet]").count()) === 0, "recherche « JAUNE » : yellow et les phrases avec « jaune », sans majuscule ni onglet");
+  await q.locator("[data-recherche]").fill("swim");
+  ok((await q.locator('[data-ligne="she can swim"]').count()) === 1 && (await q.locator('[data-fiche="g-etre"]').count()) === 0 && (await q.locator('[data-ligne="I am"]').count()) === 0, "recherche « swim » : le tableau de CAN, pas celui de BE");
+  await photo(q, "memo-recherche");
+  await q.locator("[data-recherche]").fill("zzzz");
+  ok((await q.locator("[data-rien]").count()) === 1, "recherche sans résultat : c'est dit");
   await q.context().close();
 }
 

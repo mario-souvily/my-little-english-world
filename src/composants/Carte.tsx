@@ -4,6 +4,9 @@
  * Une leçon s'ouvre quand la précédente a au moins une étoile (vocabulaire.ts, estOuverte) :
  * l'enfant avance du plus facile au plus difficile. Les leçons faites peuvent être refaites.
  * La prochaine leçon à faire est mise en avant et la carte défile jusqu'à elle.
+ * EN HAUT : les huit « coins » de l'enfant, dont « Training » (entraînement libre) et « Memo » (ADR-041).
+ * EN BAS de chaque niveau : la carte du BILAN de fin de niveau (ADR-041) : cadenas tant que la moitié du niveau n'est
+ * pas faite, bouton jaune quand il peut être passé, coupe et étoiles quand il est réussi. Règles : parcours.ts.
  */
 import { useLangue } from "@/donnees/useLangue";
 import { t } from "@/metier/langue";
@@ -11,7 +14,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BoutonRetour } from "@/composants/BoutonRetour";
 import { CompagnonHabille } from "@/composants/CompagnonHabille";
-import { GROUPES, NIVEAUX, estDeSaison, estOuverte, lienEtape, niveauDe, niveauOuvert, prochaineEtape } from "@/contenus/parcours";
+import { GROUPES, NIVEAUX, QUESTIONS_BILAN, bilanDisponible, bilanQuiOuvre, bilanReussi, estDeSaison, estOuverte, idBilan, lienEtape, niveauDe, niveauOuvert, prochaineEtape, resteAvantBilan } from "@/contenus/parcours";
 import { LECONS } from "@/contenus/vocabulaire";
 import { lireCompagnon, lireProgres, lireReglagesEnfant, surChangement, type Progres } from "@/donnees/stockage";
 import { hexDe, type ChoixCompagnon } from "@/metier/compagnons";
@@ -67,19 +70,21 @@ export function Carte({ enfant }: { enfant: string }) {
       </div>
 
       {st && <p className="text-[16px] font-bold text-[#1F4E6B] -mt-2 text-center">{st}</p>}
-      {/* Les six « coins » de l'enfant (ADR-027, ADR-030) : histoires, jeux, chasse au trésor, maison, album, défis. */}
-      <div className="grid grid-cols-3 gap-2 self-stretch">
+      {/* Les huit « coins » de l'enfant (ADR-027, ADR-030, ADR-041) : histoires, jeux, entraînement, mémo, chasse au trésor, maison, album, défis. */}
+      <div className="grid grid-cols-4 gap-2 self-stretch" data-coins>
         {(
           [
             [`/histoires/${enfant}/`, "📖", "Stories", "#7E57C2", "#4E3496"],
             [`/jeux/${enfant}/`, "🎮", "Games", "#F08A3C", "#B85F1C"],
+            [`/revision/${enfant}/`, "💪", "Training", "#EF5350", "#B93A38"],
+            [`/memo/${enfant}/`, "📝", "Memo", "#0E9F9A", "#0A7672"],
             [`/chasse/${enfant}/`, "🔎", "Treasure hunt", "#E0A100", "#A87900"],
             [`/maison/${enfant}/`, "🏠", "My house", "#26875C", "#1C6646"],
             [`/album/${enfant}/`, "📒", "Stickers", "#EC407A", "#AD1457"],
             [`/defis/${enfant}/`, "🏅", "Challenges", "#3B82F6", "#2563C7"],
           ] as const
         ).map(([vers, emoji, nom, fond, ombre]) => (
-          <Link key={vers} href={vers} className="titre h-[80px] rounded-[24px] text-white flex flex-col items-center justify-center gap-0.5 active:translate-y-1" style={{ background: fond, boxShadow: `0 6px 0 ${ombre}` }}>
+          <Link key={vers} href={vers} className="titre h-[80px] rounded-[22px] px-0.5 text-white flex flex-col items-center justify-center gap-1 active:translate-y-1" style={{ background: fond, boxShadow: `0 6px 0 ${ombre}` }}>
             {nom === "My house" ? (
               // La maison vue de dehors grandit avec les étoiles gagnées (ADR-040, M5) : cabane, maison, maison avec jardin, château.
               // eslint-disable-next-line @next/next/no-img-element -- export statique : dessin déjà à la bonne taille
@@ -87,7 +92,7 @@ export function Carte({ enfant }: { enfant: string }) {
             ) : (
               <span className="text-[28px] leading-none">{emoji}</span>
             )}
-            <span className="text-[14px] leading-none">{nom}</span>
+            <span className="text-[clamp(11px,3.3vw,14px)] leading-[1.05] text-center">{nom}</span>
           </Link>
         ))}
       </div>
@@ -102,7 +107,7 @@ export function Carte({ enfant }: { enfant: string }) {
           return (
             <button key={n.n} type="button" role="tab" aria-selected={niveauVu === n.n} data-niveau={n.n} onClick={() => setOnglet(n.n)} className={`titre min-h-[64px] rounded-[18px] px-1 py-1.5 flex flex-col items-center justify-center gap-0.5 leading-none ${niveauVu === n.n ? "bg-[#123A63] text-white shadow-[0_4px_0_#0B2743]" : "bg-white text-encre shadow-[0_4px_0_#9ACFE3]"} ${n.n === 0 && saison.length ? "ring-2 ring-[#F5C842]" : ""}`}>
               <span className="text-[22px]">{ferme ? "🔒" : n.emoji}</span>
-              <span className="text-[11px] text-center">{n.n > 0 ? `${n.n}. ` : ""}{n.nom}</span>
+              <span className="text-[11px] text-center">{n.n > 0 ? `${n.n}. ` : ""}{n.nom}{n.n > 0 && bilanReussi(n.n, progres.lecons) ? " 🏆" : ""}</span>
             </button>
           );
         })}
@@ -111,9 +116,14 @@ export function Carte({ enfant }: { enfant: string }) {
         {niveauVu === 0 ? t("Les îles de saison : toujours ouvertes", "Las islas de temporada: siempre abiertas", langue) : langue === "es" ? NIVEAUX[niveauVu - 1].titreEs : NIVEAUX[niveauVu - 1].titreFr}
       </p>
       {niveauFerme && (
-        <p className="self-stretch rounded-[24px] bg-white/80 p-4 text-[16px] font-bold text-[#3D5A78] text-center" data-niveau-ferme>
-          🔒 {niveauVu === 4 ? t("Ce niveau s'ouvre quand l'île « ABC » est terminée.", "Este nivel se abre cuando la isla «ABC» está terminada.", langue) : t(`Ce niveau s'ouvre quand la moitié du niveau ${niveauVu === 5 ? 2 : niveauVu - 1} est faite.`, `Este nivel se abre cuando está hecha la mitad del nivel ${niveauVu === 5 ? 2 : niveauVu - 1}.`, langue)} {t("Un parent peut l'ouvrir tout de suite dans l'espace parent.", "Un adulto puede abrirlo ya en el espacio de padres.", langue)}
-        </p>
+        <div className="self-stretch rounded-[24px] bg-white/80 p-4 flex flex-col items-center gap-3 text-[16px] font-bold text-[#3D5A78] text-center" data-niveau-ferme>
+          <p>
+            🔒 {niveauVu === 4 ? t("Ce niveau s'ouvre quand l'île « ABC » est terminée.", "Este nivel se abre cuando la isla «ABC» está terminada.", langue) : t(`Ce niveau s'ouvre quand le bilan du niveau ${bilanQuiOuvre(niveauVu)} est réussi.`, `Este nivel se abre cuando se supera la prueba del nivel ${bilanQuiOuvre(niveauVu)}.`, langue)} {t("Un parent peut l'ouvrir tout de suite dans l'espace parent.", "Un adulto puede abrirlo ahora mismo en el espacio de padres.", langue)}
+          </p>
+          {bilanQuiOuvre(niveauVu) > 0 && bilanDisponible(bilanQuiOuvre(niveauVu), progres.lecons, toutOuvert) && (
+            <Link href={`/bilan/${enfant}/${bilanQuiOuvre(niveauVu)}/`} data-vers-bilan={bilanQuiOuvre(niveauVu)} className="titre h-[60px] px-6 rounded-full bg-[#F5C842] text-encre text-[20px] flex items-center shadow-[0_5px_0_#C99B14] active:translate-y-1">🏁 Level test · {bilanQuiOuvre(niveauVu)}</Link>
+          )}
+        </div>
       )}
       {groupes.map((ile) => {
         const ouverteIle = estOuverte(ile.etapes[0].id, progres.lecons, toutOuvert) || ile.etapes.some((l) => estOuverte(l.id, progres.lecons, toutOuvert));
@@ -161,6 +171,30 @@ export function Carte({ enfant }: { enfant: string }) {
           </section>
         );
       })}
+      {/* Le bilan de fin de niveau (ADR-041) : toujours la dernière carte du niveau. */}
+      {niveauVu > 0 && !niveauFerme && (() => {
+        const reussi = bilanReussi(niveauVu, progres.lecons);
+        const pret = bilanDisponible(niveauVu, progres.lecons, toutOuvert);
+        const reste = resteAvantBilan(niveauVu, progres.lecons);
+        const contenu = (
+          <>
+            <span className="w-[64px] h-[64px] rounded-full flex items-center justify-center text-[34px] shrink-0" style={{ background: pret ? "#F5C842" : "#D5DEE8" }}>{reussi ? "🏆" : pret ? "🏁" : "🔒"}</span>
+            <span className="flex flex-col flex-1">
+              <span className="titre text-[26px] leading-tight text-encre">Level test</span>
+              <span className="text-[15px] font-bold text-[#3D5A78]">
+                {reussi
+                  ? `${t("Bilan réussi", "Prueba superada", langue)} ${"★".repeat(progres.lecons[idBilan(niveauVu)] ?? 0)}`
+                  : pret
+                    ? t(`Le bilan du niveau : ${QUESTIONS_BILAN} questions`, `La prueba del nivel: ${QUESTIONS_BILAN} preguntas`, langue)
+                    : t(`Encore ${reste} leçons de ce niveau avant le bilan`, `Faltan ${reste} lecciones de este nivel para la prueba`, langue)}
+              </span>
+            </span>
+            {pret && <span className="titre text-[30px] text-encre" aria-hidden="true">›</span>}
+          </>
+        );
+        const classe = `self-stretch rounded-[34px] p-4 flex items-center gap-3 text-left ${pret ? "bg-white shadow-[0_8px_0_#9ACFE3] ring-4 ring-[#F5C842] active:translate-y-1" : "bg-white/55"}`;
+        return pret ? <Link href={`/bilan/${enfant}/${niveauVu}/`} data-bilan-carte={niveauVu} data-etat={reussi ? "reussi" : "pret"} className={classe}>{contenu}</Link> : <div data-bilan-carte={niveauVu} data-etat="ferme" className={classe}>{contenu}</div>;
+      })()}
       {!prochaine && <p className="titre text-[24px] text-encre text-center">You finished everything! 🎉</p>}
     </main>
   );

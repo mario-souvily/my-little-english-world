@@ -9,7 +9,11 @@ export interface ResultatActivite {
   /** mots réussis ou ratés (statistiques par mot, stockage.ts) ; vide pour un dialogue ou le tracé */
   resultats: { mot: string; ok: boolean }[];
   erreurs: number;
+  /** questions réussies DU PREMIER COUP, quand `resultats` ne le dit pas (dialogue) : sert aux bilans de niveau (ADR-041) */
+  bonnes?: number;
 }
+/** Nombre de questions réussies du premier coup dans une partie (bilans de niveau, entraînement). */
+export const reussies = (r: ResultatActivite): number => r.bonnes ?? r.resultats.filter((x) => x.ok).length;
 export interface PropsActivite {
   niveau: Niveau;
   mode: ModeConsigne;

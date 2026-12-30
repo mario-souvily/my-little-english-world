@@ -27,6 +27,9 @@ CE QUE CONTIENT L'APPLI
 • des îles de saison : Halloween, Noël, Pâques, l'été à la plage
 • des fiches à imprimer (cartes de mots, coloriages, écriture), une sauvegarde pour changer de téléphone, et toute l'appli en français ou en espagnol
 • un compagnon qui grandit, avec sa maison à décorer grâce aux étoiles gagnées
+• un entraînement libre sur ce qui est déjà appris, sans refaire les leçons : ce qui a été raté revient en premier
+• un mémo à consulter quand on veut : les mots appris en images, les premières règles et conjugaisons, avec une recherche
+• un bilan de 10 questions à la fin de chaque niveau, pour savoir si l'on peut passer au suivant
 • un album d'autocollants : un autocollant par mot appris
 • les mots de votre famille : ajoutez vos propres mots avec vos photos (le chat, mamie, le doudou)
 • une chasse au trésor chaque jour : trois choses à trouver en vrai dans la maison, en anglais
@@ -71,6 +74,9 @@ WHAT'S INSIDE
 • seasonal islands: Halloween, Christmas, Easter, summer at the beach
 • printable sheets (word cards, colouring pages, handwriting), a backup to change phones, and the whole app in French or Spanish
 • a companion that grows, with a house to decorate using the stars your child earns
+• free training on what has already been learnt, without redoing lessons: what was missed comes back first
+• a memo to look things up at any time: learnt words with pictures, first rules and verb tables, with a search box
+• a 10-question test at the end of each level, to know when to move on
 • a sticker album: one sticker for every word learnt
 • your family's words: add your own words with your own photos
 • a daily treasure hunt: three things to find around the house, in English

@@ -16,7 +16,7 @@ Fichiers à déposer : `icone-512.png`, `banniere-1024x500.png`, 8 images de `ca
 
 My English World accompagne les 9-15 ans en anglais, du tout début jusqu'au début du niveau B1, à raison de dix minutes par jour.
 
-Le parcours est fait de six paliers. Chacun travaille les cinq compétences : le vocabulaire, la grammaire, l'écoute, la lecture et la prise de parole. À la fin d'un palier, un bilan de douze questions ouvre le suivant. Celui qui connaît déjà les bases peut passer le premier bilan tout de suite et commencer plus haut.
+Le parcours est fait de six paliers. Chacun travaille les cinq compétences : le vocabulaire, la grammaire, l'écoute, la lecture et la prise de parole. À la fin d'un palier, un bilan de 25 questions ouvre le suivant. Celui qui connaît déjà les bases peut passer le premier bilan tout de suite et commencer plus haut.
 
 CE QUE CONTIENT L'APPLI
 • 6 paliers : Starter (A1), Explorer (A1+), Traveller (A2), Adventurer (A2), Challenger (A2+), Champion (début du B1)
@@ -27,6 +27,9 @@ CE QUE CONTIENT L'APPLI
 • « je m'enregistre et je m'écoute » : on répète une phrase au micro et on compare sa voix au modèle (rien n'est conservé)
 • une voix anglaise enregistrée, la même sur tous les appareils
 • aucun clavier : tout se fait en touchant, on ne peut pas se tromper sur une faute de frappe
+• un entraînement libre : 10 questions sur ce qui est déjà fait, ce qui a été raté d'abord, sans refaire les leçons
+• un mémo : les règles et les conjugaisons déjà vues (dont 40 verbes irréguliers), les mots appris, et une recherche
+• un bilan de 25 questions à la fin de chaque palier : 19 bonnes réponses ouvrent le suivant
 • des points, 19 badges et une série de jours pour garder le rythme
 • deux tranches d'âge, 9-11 ans et 12-15 ans : les plus grands ont plus de réponses au choix et écoutent avant de lire
 • toute l'appli en français ou en espagnol
@@ -52,7 +55,7 @@ VIE PRIVÉE
 
 My English World helps 9-to-15-year-olds learn English from the very first words to early B1, ten minutes a day. Instructions and translations are in French or Spanish.
 
-The course has six levels. Each one trains five skills: vocabulary, grammar, listening, reading and speaking. A twelve-question test at the end of each level unlocks the next one. Learners who already know the basics can take the first test straight away.
+The course has six levels. Each one trains five skills: vocabulary, grammar, listening, reading and speaking. A 25-question test at the end of each level unlocks the next one. Learners who already know the basics can take the first test straight away.
 
 WHAT'S INSIDE
 • 6 levels: Starter (A1), Explorer (A1+), Traveller (A2), Adventurer (A2), Challenger (A2+), Champion (early B1)
@@ -63,6 +66,9 @@ WHAT'S INSIDE
 • record yourself and listen back: repeat a sentence and compare with the model (nothing is kept)
 • a recorded British voice, the same on every device
 • no keyboard: everything is done by tapping
+• free training: 10 questions on what you have already done, missed items first, without redoing lessons
+• a memo: the rules and verb tables you have seen (including 40 irregular verbs), the words you have learnt, and a search box
+• a 25-question test at the end of each level: 19 correct answers open the next one
 • points, 19 badges and a daily streak
 • two age ranges, 9-11 and 12-15
 • up to 4 players on one device

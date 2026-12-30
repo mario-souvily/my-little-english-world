@@ -16,6 +16,15 @@ import { missionsDuJour } from "../src/metier/chasse";
 import { joursDeLaSemaine, semaineDe } from "../src/metier/defis";
 import { RARES, accessible } from "../src/metier/recompenses";
 import * as R from "../src/metier/recompenses";
+import * as P from "../src/contenus/parcours";
+import * as En from "../src/metier/entrainement";
+import * as Me from "../src/metier/memo";
+import { TABLEAUX, tableauxGrands, tableauxPetits } from "../src/contenus/conjugaisons";
+import { ILES_GRAMMAIRE, REGLES_GRAMMAIRE } from "../src/contenus/grammaire";
+import { TOUTES_LES_ETAPES } from "../src/grands/contenu";
+import { fichierVoix } from "../src/metier/voix";
+import { ES } from "../src/contenus/traductions-es";
+import { CONSIGNES } from "../src/metier/consignes";
 import * as S from "../src/donnees/stockage";
 import { imageDe } from "../src/contenus/images";
 import { HISTOIRES_PERSO, amiFr, personnaliser } from "../src/contenus/histoires-perso";
@@ -87,7 +96,7 @@ ok(ILES.length > 0);
 ok(parentDe("/") === null); ok(parentDe("/parents/") === "/"); ok(parentDe("/duo/") === "/"); ok(parentDe("/enfant/alessia/") === "/");
 ok(parentDe("/carte/alessia/") === "/enfant/alessia/"); ok(parentDe("/lecon/alessia/animaux-1/") === "/carte/alessia/");
 ok(parentDe("/jeux/alessia/") === "/carte/alessia/"); ok(parentDe("/jeux/alessia/memory/") === "/jeux/alessia/"); ok(parentDe("/histoires/eleanor/jingle-bells/") === "/histoires/eleanor/");
-ok(parentDe("/maison/alessia/") === "/carte/alessia/"); ok(parentDe("/album/alessia/") === "/carte/alessia/"); ok(parentDe("/mesmots/alessia/") === "/jeux/alessia/"); ok(parentDe("/revision/alessia/") === "/jeux/alessia/");
+ok(parentDe("/maison/alessia/") === "/carte/alessia/"); ok(parentDe("/album/alessia/") === "/carte/alessia/"); ok(parentDe("/mesmots/alessia/") === "/jeux/alessia/"); ok(parentDe("/revision/alessia/") === "/carte/alessia/" && parentDe("/memo/alessia/") === "/carte/alessia/" && parentDe("/bilan/alessia/2/") === "/carte/alessia/" && parentDe("/g/enfant1/memo/") === "/g/enfant1/", "entraînement, mémo et bilan remontent à la carte (ADR-041)");
 
 // ---------- ADR-030 : chasse au trésor, défis, histoires personnalisées, mot du jour ----------
 // Chasse : 3 missions, stables dans la journée, différentes d'un jour à l'autre, jamais de mot écarté
@@ -203,5 +212,58 @@ ok(parentDe("/chasse/alessia/") === "/carte/alessia/" && parentDe("/voiture/ales
   ok(R.acheterOeuf(E) && R.solde(S.lireProgres(E)) === avant - R.PRIX_OEUF && S.lireProgres(E).oeuf!.id === "o-2" && R.amisNes(S.lireProgres(E), E).length === 1, "deuxième œuf");
   R.choisirAmi(E, "f-inconnu"); R.choisirAmi(E, R.ordreAmis(E)[1].id);
   ok(R.amiActif(S.lireProgres(E), E)!.id === ne.id, "on ne choisit qu'un ami déjà né");
+}
+
+// ---------- ADR-041 (30/12/2026) : entraînement libre, mémo, bilans de fin de niveau ----------
+{
+  // Bilan : seuil et étoiles
+  ok(P.seuilPour(10) === 7 && P.seuilPour(6) === 5 && P.seuilPour(3) === 3, "7 sur 10, et la même part avec moins de questions");
+  ok([6, 7, 8, 9, 10].map((b) => P.etoilesDuBilan(b, 10)).join() === "0,1,1,2,3" && P.etoilesDuBilan(0, 0) === 0, "étoiles du bilan");
+  // Matière : jamais une question sur une leçon non faite
+  const rien = {};
+  ok(P.NIVEAUX.every((n) => !En.assezDeMatiere(n.n, rien) && En.manches(n.n, rien, {}, "grand", 10, "hasard").length === 0), "rien de fait : rien à travailler");
+  const un = { "politesse-1": 3, "couleurs-1": 2 };
+  const m1 = En.matiere(1, un);
+  ok(m1.mots.length >= 6 && m1.mots.every((m) => ["politesse", "couleurs"].includes(m.cat)) && En.assezDeMatiere(1, un) && !En.assezDeMatiere(2, un), "niveau 1 : seulement les mots des leçons faites");
+  const e1 = En.manches(1, un, {}, "petit", 10, "hasard");
+  ok(e1.length === 1 && e1[0].sorte === "ecoute" && En.tailleManche(e1[0]) === Math.min(10, m1.mots.length) && e1[0].questions.every((q) => q.choix.length === 2 && m1.mots.some((m) => m.en === q.mot.en)), "manche d'écoute : deux dessins pour les petits");
+  // « rates » : ce qui a été raté revient en premier
+  const tous = P.GROUPES.filter((g) => g.niveau === 1 && !g.bonus).flatMap((g) => g.etapes).slice(0, 12);
+  const fait12 = Object.fromEntries(tous.map((e) => [e.id, 1]));
+  const cible = En.matiere(1, fait12).mots[20].en;
+  for (let i = 0; i < 5; i++) { const q = En.manches(1, fait12, { [cible]: { ok: 0, ko: 4 } }, "grand", 8, "rates")[0]; ok(q.sorte === "ecoute" && q.questions.length === 8 && q.questions.some((x) => x.mot.en === cible), "le mot le plus raté est toujours dans l'entraînement"); }
+  // Niveaux 3, 4 et 5
+  const n3 = { "dialogue-bonjour": 3, "dialogue-age": 2, "dialogue-cava": 1 };
+  const d3 = En.manches(3, n3, {}, "grand", 10, "hasard");
+  ok(d3.length === 1 && d3[0].sorte === "dialogue" && d3[0].dialogue.questions.length >= 3 && d3[0].dialogue.questions.every((q) => !q.libre) && d3[0].dialogue.repliques.length === 0, "niveau 3 : des questions de dialogues faits, jamais de question libre");
+  ok(En.repartir([5, 5, 5], 10).join() === "4,3,3" && En.repartir([1, 0, 9], 10).join() === "1,0,9" && En.repartir([2, 2, 2], 10).join() === "2,2,2" && En.repartir([0, 0, 0], 10).join() === "0,0,0", "répartition entre les trois activités de lecture");
+  const n4 = { "sons-1": 1, "lire-1": 2, "epeler-1": 3, "tracer-1": 3 };
+  const l4 = En.manches(4, n4, {}, "grand", 10, "hasard");
+  ok(l4.map((x) => x.sorte === "lecture" && x.quoi).join() === "sons,lire,epeler" && l4.reduce((n, x) => n + En.tailleManche(x), 0) === 10, "niveau 4 : premières lettres, lecture, épellation (le tracé n'est pas noté)");
+  const n5 = { "g-pluriel-1": 2, "g-etre-1": 1 };
+  const g5 = En.manches(5, n5, {}, "petit", 10, "hasard");
+  ok(g5.length === 1 && g5[0].sorte === "grammaire" && g5[0].exercices.length >= 8 && En.MATIERES.length === 5, "niveau 5 : phrases à trou des leçons faites");
+  // Mémo
+  ok(Me.normaliser("  Écoute, ÇA ! ") === "ecoute ca" && Me.correspond("ECOU", "Écoute !") && Me.correspond("", "x") && !Me.correspond("chien", "cat", "chat") && Me.correspond("chat", "cat", "chat"), "recherche sans accent ni majuscule");
+  ok(Me.motsVus(rien).length === 0 && Me.motsVus(un).map((g) => g.cle).join() === "politesse,couleurs" && Me.motsVus(un)[0].mots.length >= 3, "mémo : les mots des leçons faites, île par île");
+  ok(Me.grammaireVue(rien).length === 0 && Me.grammaireVue(n5).map((f) => f.ile.cle).join() === "g-pluriel,g-etre" && Me.grammaireVue(n5)[1].tableaux[0].id === "be-present" && Me.grammaireVue(n5)[0].exemples.length === 2 && Me.grammaireVue(rien, true).length === ILES_GRAMMAIRE.length, "mémo : règle, exemples et tableau des îles commencées");
+  ok(ILES_GRAMMAIRE.every((g) => REGLES_GRAMMAIRE[g.cle]?.length === 2 && REGLES_GRAMMAIRE[g.cle].every((t) => t.length > 20)) && Object.keys(REGLES_GRAMMAIRE).length === ILES_GRAMMAIRE.length, "une règle (français, espagnol) par île de grammaire");
+  // Conjugaisons : identifiants, liens vers des leçons qui existent, voix et traductions
+  ok(new Set(TABLEAUX.map((t) => t.id)).size === TABLEAUX.length && TABLEAUX.length >= 20, "tableaux de conjugaison : identifiants uniques");
+  const etapesG = new Set(TOUTES_LES_ETAPES.filter((e) => e.section === "g").map((e) => e.id));
+  for (const t of TABLEAUX) {
+    ok(t.grands.length > 0 && t.grands.every((id) => etapesG.has(id)), `${t.id} : leçons de grammaire inconnues`);
+    ok(!t.petits || ILES_GRAMMAIRE.some((g) => g.cle === t.petits), `${t.id} : île de grammaire inconnue`);
+    ok(t.lignes.length >= 5 && new Set(t.lignes.map((l) => l.en)).size === t.lignes.length && t.note.fr && t.note.es && t.titreEn && t.titreFr && t.titreEs, `${t.id} : tableau complet`);
+    for (const l of t.lignes) ok(l.en && l.fr && l.es && fichierVoix(l.en), `${t.id} : voix ou traduction manquante pour « ${l.en} »`);
+  }
+  ok(tableauxGrands({}).length === 0 && tableauxGrands({ "p3-g-irreguliers": 1 }).map((t) => t.id).join() === "irreguliers" && tableauxGrands({}, true).length === TABLEAUX.length, "grands : un tableau apparaît quand sa leçon est faite");
+  ok(tableauxPetits({}).length === 0 && tableauxPetits({ "g-peut-2": 1 }).map((t) => t.id).join() === "can" && tableauxPetits({}, true).length === 3, "petits : trois tableaux, liés au niveau 5");
+  ok(TABLEAUX.find((t) => t.id === "irreguliers")!.lignes.length === 40 && TABLEAUX.find((t) => t.id === "irreguliers")!.lignes.every((l) => l.en.split(", ").length === 3), "40 verbes irréguliers, trois formes chacun");
+  // Consignes et espagnol
+  for (const c of ["entrainement", "bilan", "bilanRate", "memo"] as const) ok(CONSIGNES[c].fr && CONSIGNES[c].es && fichierVoix(CONSIGNES[c].en), `consigne « ${c} » : voix enregistrée`);
+  ok(En.MATIERES.every((m) => m.fr && m.es) && !!ES["Chercher un mot"]);
+  // Le bilan réussi est rangé avec les étoiles des leçons et compte dans le total
+  ok(R.totalEtoiles({ lecons: { [P.idBilan(1)]: 2 }, mots: {}, jours: [] }) === 2 && fusionnerProgres({ lecons: { [P.idBilan(1)]: 1 }, mots: {}, jours: [] }, { lecons: { [P.idBilan(1)]: 3 }, mots: {}, jours: [] })!.lecons[P.idBilan(1)] === 3, "bilan : étoiles comptées, fusion au maximum");
 }
 console.log("OK", n);

@@ -15,6 +15,7 @@ import { GROUPES, NIVEAUX } from "../../src/contenus/parcours";
 import { ILES } from "../../src/contenus/vocabulaire";
 import { PALIERS } from "../../src/grands/contenu";
 import { CONSIGNES } from "../../src/metier/consignes";
+import { TABLEAUX } from "../../src/contenus/conjugaisons";
 import { AGES, AMIS, CADEAUX, MAISONS, PELAGES, PIECES } from "../../src/metier/recompenses";
 
 /** `grands` : le texte ne sert qu'à My English World (scripts/alleger-petits.mjs retire sa voix de l'appli des petits). */
@@ -65,6 +66,8 @@ for (const p of PHRASES_APPLI) ajouter(p);
 // Avant le 29/12/2026 ces mots n'étaient pas enregistrés : ils étaient lus par la voix de synthèse du téléphone.
 for (const x of [...CADEAUX, ...PIECES, ...PELAGES, ...AMIS, ...AGES, ...MAISONS]) ajouter(x.en);
 ajouter("an egg");
+// Mémo (ADR-041) : les lignes des tableaux de conjugaison que l'appli des petits peut montrer (niveau 5).
+for (const t of TABLEAUX.filter((x) => x.petits)) for (const l of t.lignes) ajouter(l.en, "f", "phrase");
 // My English World (9-15 ans, src/grands) : mots, phrases à trou, textes, phrases à répéter, dialogues.
 pourLesGrands = true;
 for (const palier of PALIERS) for (const e of palier.etapes) {
@@ -77,6 +80,8 @@ for (const palier of PALIERS) for (const e of palier.etapes) {
     for (const q of e.dialogue.questions) { ajouter(q.en, "m"); for (const c of q.choix) ajouter(c.en); }
   }
 }
+// Mémo de My English World (ADR-041) : tous les tableaux de conjugaison (ceux des petits gardent leur voix chez eux).
+for (const t of TABLEAUX) for (const l of t.lignes) ajouter(l.en, "f", "phrase");
 pourLesGrands = false;
 // Phrases écrites en dur dans les composants : ["…", "en"], dire("…"), voixEn: "…", titre anglais des jeux.
 const fichiers = (rep: string): string[] => readdirSync(rep).flatMap((f) => { const c = join(rep, f); return statSync(c).isDirectory() ? fichiers(c) : /\.tsx?$/.test(f) ? [c] : []; });

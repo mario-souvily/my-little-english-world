@@ -247,3 +247,21 @@
 - **L'ordre des amis dépend de la clé de l'enfant** (`ordreAmis`) : ne change ni la formule ni la liste `AMIS` (ordre compris), sinon les amis déjà nés deviennent d'autres animaux.
 - **Les signes de l'âge dépassent du carré du compagnon** (arc-en-ciel, étoiles) : ne le mets pas dans un cadre serré qui coupe ce qui dépasse.
 
+## Entraînement, mémo, bilans de niveau (ADR-041)
+- **Identifiants des bilans** : `bilan-1` à `bilan-5` chez les petits (dans `Progres.lecons`, avec les leçons), `p<n>-bilan` chez les grands. Ne les change pas. Tout code qui parcourt `lecons` chez les petits rencontre maintenant ces clés : ne suppose pas qu'une clé est une leçon (`LECONS.filter(…)` et `GROUPES` restent justes ; `Object.keys(lecons).length` ne l'est plus).
+- **Un bilan non réussi n'enregistre aucune étoile** (`BilanNiveau.tsx`, `terminerBilan` chez les grands) : c'est ce qui garde la suite fermée. N'enregistre jamais « 0 étoile ».
+- **`niveauOuvert` (parcours.ts)** : la ligne « déjà commencé : on ne referme jamais » protège les enfants qui avaient avancé avant le 30/12/2026. Ne la retire pas, et ne la mets pas après le test du bilan.
+- **Les niveaux des petits ne sont pas une file** : le 5 suit le 2, le 4 dépend de l'île ABC. `bilanQuiOuvre` dit quel bilan ouvre quoi ; ne remplace pas par « bilan n ouvre n + 1 ».
+- **`matiere()` (entrainement.ts) ne doit ramasser que le FAIT.** Si tu ajoutes une sorte d'activité, ajoute-la là, sinon elle n'est ni entraînée ni testée au bilan (le tracé des lettres est laissé de côté exprès : il ne se note pas).
+- **Questions « libres » des dialogues** (« Do you like chocolate? ») : jamais dans un bilan ni un entraînement, toutes les réponses y sont justes.
+- **`sansEcoute` / `sansModeles`** (ActiviteDialogue, ActiviteGrammaire) : le « dialogue » d'un entraînement n'a AUCUNE réplique. Tout code de ces écrans qui lit `dialogue.repliques[i]` doit rester dans la phase d'écoute.
+- **Note d'un bilan = réponses bonnes DU PREMIER COUP** (`reussies`, commun.ts). Le dialogue ne remplit pas `resultats` (ses questions ne sont pas des « mots ») : il rend `bonnes`. Ne compte pas les erreurs à la place : une question peut en avoir deux.
+- **`strict` (Manches.tsx)** : au bilan, un mot raté n'est pas reposé (sinon il y aurait plus de dix questions). À l'entraînement il l'est : c'est voulu.
+- **Robots** : le même mot peut finir une manche et ouvrir la suivante (« cat » en première lettre puis en lecture). Pour attendre la question suivante, surveille le mot ET le numéro de manche (`data-manche-numero`), sinon le robot attend pour rien.
+- **Mémo : la traduction est toujours affichée**, même pour un enfant en mode « tout anglais ». Ne la cache pas « par cohérence » : la recherche se fait aussi en français.
+- **Conjugaisons (`conjugaisons.ts`)** : chaque tableau pointe vers des leçons de grammaire par leur identifiant (`grands`) ou une île (`petits`). Si une leçon est renommée (elle ne doit pas l'être), le test échoue. Toute ligne ajoutée doit être enregistrée (`scripts/voix`), puis `npx tsx scripts/voix/liste-grands.ts`.
+- **`REGLES_GRAMMAIRE` est dans `grammaire.ts`** (lu par les deux applis). Ne le remets pas dans `src/grands/` : l'appli des petits ne lit jamais ce dossier.
+- **Bilan des grands : 25 questions SANS doublon.** Au palier 1, un mot et deux phrases existent dans deux leçons ; `questionsBilan` les dédouble. Garde ce filtre si tu touches au tirage.
+- **`scripts/grands/alleger.mjs`** : `bilan` et `memo` (écrans des petits) sont dans la liste à retirer. Le script S'ARRÊTE sur un dossier inconnu : regarde sa dernière ligne (« out allégé et vérifié »), pas seulement que le build a fini.
+- **Mémo des grands : 150 mots affichés au plus** (`MOTS_MONTRES`), le reste par la recherche : 1 278 lignes d'un coup rament sur un vieux téléphone.
+

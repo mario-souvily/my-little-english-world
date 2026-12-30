@@ -73,6 +73,11 @@ export const CONSIGNES = {
   grammaire: { fr: "Regarde le dessin. Touche les mots pour les écouter, choisis le bon, puis touche le bouton vert.", en: "Choose the right word.", es: "Mira el dibujo. Toca las palabras para escucharlas, elige la correcta y toca el botón verde." },
   modeles: { fr: "Écoute bien les deux phrases. Ensuite, c'est à toi !", en: "Listen!", es: "Escucha bien las dos frases. ¡Luego te toca a ti!" },
   choixColoriage: { fr: "Choisis un dessin à colorier.", en: "Choose a picture!", es: "Elige un dibujo para colorear." },
+  // Entraînement libre, bilan de fin de niveau, mémo (ADR-041)
+  entrainement: { fr: "Choisis ce que tu veux travailler.", en: "Training time!", es: "Elige lo que quieres practicar." },
+  bilan: { fr: "C'est le bilan du niveau : dix questions. Écoute bien, et fais de ton mieux !", en: "Level test! Do your best!", es: "Es la prueba del nivel: diez preguntas. ¡Escucha bien y hazlo lo mejor que puedas!" },
+  bilanRate: { fr: "Tu y es presque ! Entraîne-toi encore un peu, puis réessaie.", en: "Almost! Train a little, then try again.", es: "¡Casi lo tienes! Practica un poco más y vuelve a intentarlo." },
+  memo: { fr: "Voici ton mémo. Touche un mot pour l'écouter.", en: "My memo!", es: "Este es tu memo. Toca una palabra para escucharla." },
   karaoke: { fr: "Chante avec la musique ! Les paroles s'allument.", en: "Sing along!", es: "¡Canta con la música! La letra se ilumina." },
 } as const;
 export type CleConsigne = keyof typeof CONSIGNES;

@@ -29,8 +29,8 @@ function autourDuTrou(e: ExerciceGrammaire): [string, string] {
   return [e.phrase.slice(0, debut), e.phrase.slice(debut + e.trou.length)];
 }
 
-export function ActiviteGrammaire({ exercices, niveau, mode, onFin }: PropsActivite & { exercices: ExerciceGrammaire[] }) {
-  const [phase, setPhase] = useState<"modeles" | "jeu">("modeles");
+export function ActiviteGrammaire({ exercices, niveau, mode, onFin, sansModeles = false }: PropsActivite & { exercices: ExerciceGrammaire[]; /** bilan et entraînement (ADR-041) : pas d'écran « Listen! », les phrases viennent de plusieurs leçons */ sansModeles?: boolean }) {
+  const [phase, setPhase] = useState<"modeles" | "jeu">(sansModeles ? "jeu" : "modeles");
   const [i, setI] = useState(0);
   const [choisi, setChoisi] = useState<string | null>(null);
   const [rates, setRates] = useState<string[]>([]);

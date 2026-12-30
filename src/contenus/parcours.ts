@@ -20,9 +20,13 @@
  *   - une étape déjà réussie reste toujours ouverte (important : l'ordre des îles a changé le 26/12/2026, des leçons
  *     déjà faites se retrouvent après des leçons nouvelles) ;
  *   - dans un niveau, une étape s'ouvre quand la précédente a une étoile ;
- *   - le niveau 2 s'ouvre quand la MOITIÉ du niveau 1 est faite, le niveau 3 quand la moitié du niveau 2 est faite ;
- *   - le niveau 4 (lire et écrire) s'ouvre quand l'île « ABC » est finie (il faut connaître les lettres) ;
- *   - le niveau 5 (grammaire) s'ouvre quand la moitié du niveau 2 est faite (il s'appuie sur les petites phrases) ;
+ *   - BILAN DE FIN DE NIVEAU (ADR-041, 30/12/2026, demande de Mario) : chaque niveau finit par un bilan de 10 questions
+ *     (BilanNiveau.tsx). Il peut être passé dès que la MOITIÉ du niveau est faite ; 7 bonnes réponses le réussissent ;
+ *   - le niveau 2 s'ouvre quand le bilan du niveau 1 est réussi ; les niveaux 3 (parler) et 5 (grammaire) quand le
+ *     bilan du niveau 2 est réussi (tous deux s'appuient sur les petites phrases) ;
+ *   - le niveau 4 (lire et écrire) s'ouvre quand l'île « ABC » est finie (il faut connaître les lettres) : inchangé ;
+ *   - les bilans des niveaux 3, 4 et 5 n'ouvrent rien (rien ne les suit) : ils donnent des étoiles et la coupe du niveau ;
+ *   - un niveau déjà commencé ne se referme JAMAIS (les enfants qui avaient avancé avant le 30/12/2026 ne perdent rien) ;
  *   - le parent peut tout ouvrir d'un coup (réglage « toutOuvert » de l'enfant, espace parent) : utile pour un enfant
  *     de 7 ans qui connaît déjà les mots et veut écrire.
  */
@@ -169,6 +173,38 @@ const etapesDuNiveau = (n: number): Etape[] => GROUPES.filter((g) => g.niveau ==
 type Etoiles = Record<string, number>;
 const faite = (id: string, lecons: Etoiles) => (lecons[id] ?? 0) > 0;
 
+/* ---------- Bilans de fin de niveau (ADR-041) ---------- */
+/** Nombre de questions d'un bilan, et bonnes réponses (du premier coup) qu'il faut pour le réussir. */
+export const QUESTIONS_BILAN = 10;
+export const SEUIL_BILAN = 7;
+/**
+ * Identifiant du bilan dans les progrès : ses étoiles sont rangées avec celles des leçons (Progres.lecons["bilan-2"]).
+ * NE LE CHANGE PAS. Conséquence voulue : un bilan réussi ajoute 1 à 3 étoiles au total de l'enfant.
+ */
+export const idBilan = (n: number) => `bilan-${n}`;
+export const bilanReussi = (n: number, lecons: Etoiles) => (lecons[idBilan(n)] ?? 0) > 0;
+/** Étapes du niveau et combien sont faites. */
+export function avancementNiveau(n: number, lecons: Etoiles): { faites: number; total: number } {
+  const etapes = etapesDuNiveau(n);
+  return { faites: etapes.filter((e) => faite(e.id, lecons)).length, total: etapes.length };
+}
+/** Le bilan du niveau peut-il être passé ? Oui dès que la moitié du niveau est faite (ou si le parent a tout ouvert). */
+export function bilanDisponible(n: number, lecons: Etoiles, toutOuvert = false): boolean {
+  const { faites, total } = avancementNiveau(n, lecons);
+  return toutOuvert || bilanReussi(n, lecons) || faites * 2 >= total;
+}
+/** Leçons qu'il reste à faire avant de pouvoir passer le bilan du niveau (0 = on peut). */
+export function resteAvantBilan(n: number, lecons: Etoiles): number {
+  const { faites, total } = avancementNiveau(n, lecons);
+  return Math.max(0, Math.ceil(total / 2) - faites);
+}
+/** Bonnes réponses qu'il faut sur `total` questions : 7 sur 10, et la même part si le bilan a moins de questions. */
+export const seuilPour = (total: number) => Math.ceil((total * SEUIL_BILAN) / QUESTIONS_BILAN);
+/** Étoiles du bilan : 3 sans faute, 2 avec une seule faute, 1 au seuil ; 0 = pas réussi (rien n'est enregistré). */
+export const etoilesDuBilan = (bonnes: number, total: number) => (total <= 0 || bonnes < seuilPour(total) ? 0 : bonnes >= total ? 3 : bonnes >= total - 1 ? 2 : 1);
+/** Le bilan qu'il faut réussir pour ouvrir le niveau n (0 = aucun : niveaux 1 et 4). */
+export const bilanQuiOuvre = (n: number): number => (n === 2 ? 1 : n === 3 || n === 5 ? 2 : 0);
+
 /** Un niveau est-il ouvert ? (voir l'en-tête) */
 export function niveauOuvert(n: number, lecons: Etoiles, toutOuvert = false): boolean {
   if (n <= 1 || toutOuvert) return true;
@@ -177,9 +213,8 @@ export function niveauOuvert(n: number, lecons: Etoiles, toutOuvert = false): bo
     const abc = GROUPES.find((g) => g.cle === "alphabet");
     return !!abc && abc.etapes.every((e) => faite(e.id, lecons));
   }
-  // Le niveau 5 (grammaire) suit les petites phrases : il s'ouvre à la moitié du niveau 2, sans attendre la lecture.
-  const avant = etapesDuNiveau(n === 5 ? 2 : n - 1);
-  return avant.filter((e) => faite(e.id, lecons)).length * 2 >= avant.length;
+  // Niveaux 2, 3 et 5 : il faut avoir réussi le bilan du niveau qui les précède (le 5 suit le 2, sans attendre la lecture).
+  return bilanReussi(bilanQuiOuvre(n), lecons);
 }
 
 export function estOuverte(id: string, lecons: Etoiles, toutOuvert = false): boolean {

@@ -8,6 +8,8 @@
  *    puis valide avec le bouton vert. Mauvaise réponse : elle se grise et la question est redite.
  *    Question « libre » (« Do you like chocolate? ») : toutes les réponses sont justes, c'est l'avis de l'enfant.
  * Niveau « petit » : deux réponses au choix seulement.
+ * `sansEcoute` (bilan de niveau et entraînement, ADR-041) : on passe directement aux questions ; le « dialogue » est
+ * alors une simple liste de questions prises dans plusieurs dialogues (metier/entrainement.ts).
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BoutonSon } from "@/composants/BoutonSon";
@@ -24,8 +26,9 @@ import { pointsAvancement, type PropsActivite } from "./commun";
 
 const AMIS = { lily: { animal: "cat", couleur: "#F58FB5", nom: "Lily" }, max: { animal: "dog", couleur: "#D9A066", nom: "Max" } } as const;
 
-export function ActiviteDialogue({ dialogue, niveau, mode, onFin }: PropsActivite & { dialogue: Dialogue }) {
-  const [phase, setPhase] = useState<"ecoute" | "atoi">("ecoute");
+export function ActiviteDialogue({ dialogue, niveau, mode, onFin, sansEcoute = false }: PropsActivite & { dialogue: Dialogue; /** bilan et entraînement (ADR-041) : seulement les questions « À toi », sans réécouter le dialogue */ sansEcoute?: boolean }) {
+  const [phase, setPhase] = useState<"ecoute" | "atoi">(sansEcoute ? "atoi" : "ecoute");
+  const bonnes = useRef(0); // questions réussies du premier coup
   const [i, setI] = useState(0);
   const [choisi, setChoisi] = useState<string | null>(null);
   const [rates, setRates] = useState<string[]>([]);
@@ -89,13 +92,14 @@ export function ActiviteDialogue({ dialogue, niveau, mode, onFin }: PropsActivit
     if (q.libre || choisi === bonne) {
       sonBravo();
       setGagne(true);
+      if (rates.length === 0) bonnes.current += 1;
       plusTard(() => dire(choisi), 300);
       plusTard(() => {
         setGagne(false);
         setChoisi(null);
         setRates([]);
         if (i + 1 < questions.length) setI(i + 1);
-        else onFin({ resultats: [], erreurs: erreurs.current });
+        else onFin({ resultats: [], erreurs: erreurs.current, bonnes: bonnes.current });
       }, 1900);
     } else {
       sonEssaieEncore();

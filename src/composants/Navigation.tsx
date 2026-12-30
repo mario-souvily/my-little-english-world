@@ -27,7 +27,7 @@ export function parentDe(chemin: string): string | null {
   if (!enfant) return "/"; // /parents/, /duo/
   if (ecran === "enfant") return "/";
   if (ecran === "carte" || ecran === "compagnon") return `/enfant/${enfant}/`;
-  if (ecran === "mesmots" || ecran === "revision") return `/jeux/${enfant}/`;
+  if (ecran === "mesmots") return `/jeux/${enfant}/`;
   if (ecran === "voiture") return `/histoires/${enfant}/`;
   if (ecran === "diplome") return `/album/${enfant}/`;
   if ((ecran === "histoires" || ecran === "jeux") && detail) return `/${ecran}/${enfant}/`; // une histoire, un jeu → leur liste

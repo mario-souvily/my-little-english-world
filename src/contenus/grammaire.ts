@@ -48,6 +48,22 @@ const ile = (cle: string, titres: string, couleur: string, emoji: string, lecons
   return { cle, titreEn, titreFr, titreEs, couleur, emoji, lecons: lecons.map((l) => l.map(ex)) };
 };
 
+/**
+ * La règle de chaque île, en une phrase : [français, espagnol]. L'enfant ne la voit JAMAIS pendant la leçon (ADR-038 :
+ * la grammaire se devine). Elle sert au MÉMO (Memo.tsx, ADR-041), que l'enfant qui sait lire ou son parent consulte
+ * hors leçon, et au palier 1 de My English World (src/grands/contenu.ts). Une règle par île : le test le vérifie.
+ */
+export const REGLES_GRAMMAIRE: Record<string, [string, string]> = {
+  "g-pluriel": ["Pour dire « plusieurs », on ajoute presque toujours un S à la fin du mot : one cat, two cats. Et ce S se prononce.", "Para decir «varios», casi siempre se añade una S al final: one cat, two cats. Y esa S se pronuncia."],
+  "g-a-an": ["« Un » ou « une » se dit A. Devant un mot qui commence par un son de voyelle (a, e, i, o, u), on dit AN : a banana, an apple.", "«Un» o «una» se dice A. Delante de una palabra que empieza por sonido de vocal se dice AN: a banana, an apple."],
+  "g-il-elle": ["HE pour un garçon ou un homme, SHE pour une fille ou une femme, IT pour un animal ou une chose.", "HE para un chico o un hombre, SHE para una chica o una mujer, IT para un animal o una cosa."],
+  "g-etre": ["Le verbe être : I AM, he / she / it IS, we / you / they ARE. Une seule chose : is. Plusieurs : are.", "El verbo ser o estar: I AM, he / she / it IS, we / you / they ARE. Una sola cosa: is. Varias: are."],
+  "g-aime": ["Au présent, le verbe prend un S avec he, she ou it : I like, mais Max likes.", "En presente, el verbo lleva una S con he, she o it: I like, pero Max likes."],
+  "g-peut": ["CAN veut dire « savoir faire » ou « pouvoir ». Le contraire est CAN'T. Le verbe qui suit ne change jamais : she can swim.", "CAN significa «saber hacer» o «poder». Lo contrario es CAN'T. El verbo que sigue no cambia nunca: she can swim."],
+  "g-ou": ["IN = dans, ON = sur, UNDER = sous. On les place avant le lieu : on the chair.", "IN = dentro de, ON = encima de, UNDER = debajo de. Van delante del lugar: on the chair."],
+  "g-questions": ["WHAT = quoi, WHO = qui, WHERE = où. Le mot de la question se met au début.", "WHAT = qué, WHO = quién, WHERE = dónde. La palabra de la pregunta va al principio."],
+};
+
 export const ILES_GRAMMAIRE: IleGrammaire[] = [
   ile("g-pluriel", "One or many?|Un ou plusieurs ?|¿Uno o varios?", "#5BA8F0", "🐾", [
     ["one dog|dog|dogs|dog@animaux|un chien|un perro", "two dogs|dogs|dog|two dogs@combien|deux chiens|dos perros", "one apple|apple|apples|apple@fruits|une pomme|una manzana", "four apples|apples|apple|four apples@combien|quatre pommes|cuatro manzanas", "five stars|stars|star|five stars@combien|cinq étoiles|cinco estrellas"],

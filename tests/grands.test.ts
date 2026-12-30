@@ -9,7 +9,7 @@ import { existsSync } from "node:fs";
 import { aUneImage } from "../src/contenus/images";
 import { BADGES, PALIERS, SECTIONS, TOUTES_LES_ETAPES, badgesGagnes, badgesMerites, etapeDe, etapeOuverte, meilleureSerie, palierDe, palierOuvert, points, serie } from "../src/grands/contenu";
 import { voixDesGrands } from "../scripts/voix/liste-grands";
-import { QUESTIONS_BILAN, SEUIL_BILAN, questionsBilan } from "../src/grands/Activites";
+import { QUESTIONS_BILAN, QUESTIONS_ENTRAINEMENT, SEUIL_BILAN, etoilesBilan, questionsBilan, questionsEntrainement } from "../src/grands/Activites";
 import { ES } from "../src/contenus/traductions-es";
 import { fichierVoix } from "../src/metier/voix";
 import { parentDe } from "../src/composants/Navigation";
@@ -34,6 +34,7 @@ for (const p of PALIERS) {
   ok(p.etapes.flatMap((e) => e.mots ?? []).length >= 20 && p.etapes.flatMap((e) => e.trous ?? []).length >= 20, `palier ${p.n} : assez de matière pour le bilan`);
   const q = questionsBilan(p, "fr");
   ok(q.length === QUESTIONS_BILAN && SEUIL_BILAN < QUESTIONS_BILAN, `palier ${p.n} : ${QUESTIONS_BILAN} questions au bilan`);
+  ok(QUESTIONS_BILAN === 25 && SEUIL_BILAN === 19 && new Set(q.map((x) => x.cle)).size === 25, `palier ${p.n} : 25 questions différentes, 19 pour réussir (ADR-041)`);
   for (const x of q) ok(x.choix.includes(x.bonne) && new Set(x.choix).size === x.choix.length && x.choix.length >= 2, `bilan : choix de « ${x.enonce} »`);
 }
 
@@ -139,4 +140,24 @@ for (const f of ["Ecrans.tsx", "Activites.tsx"]) {
 
 // --- Bouton retour d'Android ---
 ok(parentDe("/g/enfant1/") === "/" && parentDe("/g/reglages/") === "/" && parentDe("/g/enfant1/p2-g-negation/") === "/g/enfant1/", "retour : étape → tableau du joueur → accueil");
+// --- ADR-041 : entraînement libre (questions prises dans les étapes faites) et étoiles du bilan à 25 questions ---
+{
+  ok([18, 19, 21, 22, 24, 25].map((x) => etoilesBilan(x)).join() === "0,1,1,2,2,3", "bilan : 19 pour réussir, 22 pour deux étoiles, 25 pour trois");
+  const faites = TOUTES_LES_ETAPES.filter((e) => ["p1-v-couleurs-1", "p1-v-animaux-1", "p1-g-etre", "p2-g-present"].includes(e.id));
+  ok(faites.length === 4, "étapes de l'essai trouvées");
+  const motsFaits = new Set(faites.flatMap((e) => (e.mots ?? []).map((m) => m.en)));
+  const phrasesFaites = new Set(faites.flatMap((e) => (e.trous ?? []).map((t) => t.phrase)));
+  for (const langue of ["fr", "es"] as const) {
+    const v = questionsEntrainement("v", faites, {}, langue, "9-11");
+    ok(v.length === QUESTIONS_ENTRAINEMENT && v.every((q) => motsFaits.has(q.cle) && q.choix.length === 3 && q.choix.includes(q.bonne) && new Set(q.choix).size === 3), `entraînement vocabulaire (${langue}) : 10 mots déjà vus, 3 réponses pour les 9-11 ans`);
+    ok(v.some((q) => q.bonne === q.cle) && v.some((q) => q.bonne !== q.cle), "vocabulaire dans les deux sens");
+    const g = questionsEntrainement("g", faites, {}, langue, "12-15");
+    ok(g.length === QUESTIONS_ENTRAINEMENT && g.every((q) => phrasesFaites.has(q.cle) && q.choix.includes(q.bonne)), "entraînement grammaire : des phrases de leçons faites");
+    const m = questionsEntrainement("mix", faites, {}, langue, "12-15");
+    ok(m.length === QUESTIONS_ENTRAINEMENT && m.some((q) => motsFaits.has(q.cle)) && m.some((q) => phrasesFaites.has(q.cle)) && m.filter((q) => motsFaits.has(q.cle)).every((q) => q.choix.length === 4), "mix : des mots et des phrases, 4 réponses pour les 12-15 ans");
+  }
+  const rate = [...phrasesFaites][7];
+  for (let i = 0; i < 5; i++) ok(questionsEntrainement("g", faites, { [rate]: { ok: 0, ko: 3 } }, "fr", "9-11").some((q) => q.cle === rate), "la phrase la plus ratée revient toujours");
+  ok(questionsEntrainement("mix", [], {}, "fr", "9-11").length === 0, "rien de fait : aucune question");
+}
 console.log("OK", n);
