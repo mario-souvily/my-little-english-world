@@ -265,3 +265,9 @@
 - **`scripts/grands/alleger.mjs`** : `bilan` et `memo` (écrans des petits) sont dans la liste à retirer. Le script S'ARRÊTE sur un dossier inconnu : regarde sa dernière ligne (« out allégé et vérifié »), pas seulement que le build a fini.
 - **Mémo des grands : 150 mots affichés au plus** (`MOTS_MONTRES`), le reste par la recherche : 1 278 lignes d'un coup rament sur un vieux téléphone.
 
+## Version à partager (ADR-042)
+- **Trois APK par version, un seul se donne pour les petits** : `-partage` (édition publique, vide). `-test`, `-pc` et `-clara` sont l'édition de Mario : Alessia et Eléanor y sont déjà créées. Ne les envoie à personne d'autre.
+- **Ordre des étapes dans `apk.yml`** : édition famille, puis version à partager, puis My English World EN DERNIER (son script modifie le projet Android : nom, icône, widget retiré). N'insère rien après.
+- **L'identifiant `com.mariosouvily.littleenglish.partage` ne change jamais** : Android traite un autre identifiant comme une autre appli, et les progrès de la famille resteraient dans l'ancienne.
+- **La clé de test signe aussi la version à partager** : elle est dans le dépôt (privé). Si le dépôt devenait public, n'importe qui pourrait signer une fausse mise à jour : il faudrait d'abord changer de clé.
+

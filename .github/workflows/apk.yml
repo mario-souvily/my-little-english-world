@@ -1,5 +1,8 @@
 # Construit les APK Android à chaque envoi sur main (ADR-003) et les publie comme « version de test » :
 # my-little-english-world (3-8 ans) puis my-english-world (9-15 ans, ADR-039), dans la même version.
+# TROIS APK par version : -test (édition FAMILLE de Mario : Alessia et Eléanor déjà créées, à ne donner à personne),
+# -partage (édition PUBLIQUE des petits : démarre vide, à donner à la famille et aux amis, ADR-042) et
+# my-english-world-test (toujours en édition publique).
 # sur le téléphone, ouvre la page Releases du dépôt, télécharge le dernier .apk et installe-le par-dessus.
 # L'APK de test est signé avec la clé de test du dépôt (android/cles/test.keystore) : toujours la même,
 # donc chaque version s'installe par-dessus la précédente.
@@ -63,6 +66,33 @@ jobs:
         run: |
           npm run build:clara
           (cd out && zip -qr "../my-little-english-world-clara-${{ github.run_number }}.zip" .)
+      # ---- Version À PARTAGER de l'appli des petits (ADR-042) : l'édition PUBLIQUE, installable sans Google Play.
+      # Elle démarre VIDE (aucun enfant, aucun prénom), ne contacte aucun serveur et n'a pas le bouton de mise à jour.
+      # L'APK de test plus haut est l'édition FAMILLE (Alessia et Eléanor déjà créées) : il ne se donne à personne.
+      - name: "À partager : export statique, édition publique"
+        env:
+          NEXT_PUBLIC_EDITION: play
+          NEXT_PUBLIC_BUILD: ${{ github.run_number }}
+          NEXT_PUBLIC_CONTACT: ${{ vars.MLEW_CONTACT }}
+        run: |
+          rm -rf out .next
+          npm run build
+      - name: "À partager : ni prénom de la famille, ni adresse de serveur, ni clé"
+        run: |
+          if grep -rIl -i -E "alessia|el[ée]anor|supabase\.co|api\.github\.com|github_pat_|sb_publishable_" out; then
+            echo "::error::La version à partager contient un prénom de la famille, une adresse de serveur ou une clé (fichiers ci-dessus)."; exit 1
+          fi
+      - name: "À partager : version PC (site statique + lanceur Windows)"
+        run: |
+          mkdir -p pc-partage-zip/site && cp -r out/. pc-partage-zip/site/ && cp pc/* pc-partage-zip/
+          (cd pc-partage-zip && zip -qr "../my-little-english-world-partage-pc-${{ github.run_number }}.zip" .)
+      - name: "À partager : APK"
+        env:
+          MLEW_APP_ID: com.mariosouvily.littleenglish.partage # identifiant à part : s'installe À CÔTÉ de l'APK de test de Mario, et plus tard à côté de la version Google Play
+        run: |
+          npx cap sync android
+          (cd android && ./gradlew assembleDebug --no-daemon)
+          cp android/app/build/outputs/apk/debug/app-debug.apk "my-little-english-world-partage-${{ github.run_number }}.apk"
       # ---- Deuxième appli du dépôt : My English World, 9-15 ans (ADR-039). TOUJOURS APRÈS tout ce qui concerne
       # l'appli des petits : preparer-android.mjs modifie le projet Android (nom, icône, widget retiré).
       - name: "My English World : tests du contenu"
@@ -93,7 +123,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "test-${{ github.run_number }}" "my-little-english-world-test-${{ github.run_number }}.apk" "my-english-world-test-${{ github.run_number }}.apk" "my-english-world-pc-${{ github.run_number }}.zip" "my-little-english-world-pc-${{ github.run_number }}.zip" "my-little-english-world-clara-${{ github.run_number }}.zip" \
+          gh release create "test-${{ github.run_number }}" "my-little-english-world-test-${{ github.run_number }}.apk" "my-little-english-world-partage-${{ github.run_number }}.apk" "my-little-english-world-partage-pc-${{ github.run_number }}.zip" "my-english-world-test-${{ github.run_number }}.apk" "my-english-world-pc-${{ github.run_number }}.zip" "my-little-english-world-pc-${{ github.run_number }}.zip" "my-little-english-world-clara-${{ github.run_number }}.zip" \
             --title "Version de test ${{ github.run_number }}" \
-            --notes "Deux applis : my-little-english-world (3-8 ans) et my-english-world (9-15 ans). APK de test (clé de test). Installe-le par-dessus la version précédente. Version PC : dézippe le .zip et lance Lancer-My-Little-English-World.cmd. Commit ${{ github.sha }}." \
+            --notes "Deux applis : my-little-english-world (3-8 ans) et my-english-world (9-15 ans). À DONNER À LA FAMILLE : my-little-english-world-partage (démarre vide, aucun prénom) et my-english-world-test. NE PAS DONNER : my-little-english-world-test, -pc et -clara (édition de Mario, Alessia et Eléanor déjà créées). APK signés avec la clé de test. Installe-le par-dessus la version précédente. Version PC : dézippe le .zip et lance Lancer-My-Little-English-World.cmd. Commit ${{ github.sha }}." \
             --prerelease
